@@ -1,23 +1,23 @@
 import axios from 'axios';
 
 /**
- * Singleton da API: Centraliza todas as chamadas HTTP do projeto.
- * A baseURL é alimentada por variáveis de ambiente para facilitar o deploy.
+ * API Singleton: Centralizes all HTTP calls in the project.
+ * The baseURL is fed by environment variables to facilitate deployment.
  */
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL, 
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// 1. INTERCEPTOR DE SAÍDA
-// O 'async' permite que futuras integrações (como refresh tokens) funcionem sem quebrar o código.
+// 1. REQUEST INTERCEPTOR
+// The 'async' allows future integrations (like refresh tokens) to work without breaking the code.
 api.interceptors.request.use(async (config) => {
-  // Verificação de segurança vital para Next.js: impede erros de "window is not defined" no servidor.
+  // Vital security check for Next.js: prevents "window is not defined" errors on the server.
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token'); 
-    
+    const token = localStorage.getItem('token');
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -25,26 +25,26 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// 2. INTERCEPTOR DE ENTRADA
+// 2. RESPONSE INTERCEPTOR
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Erro 401: Ocorre quando o token é inválido, expirou ou o usuário não está logado.
+    // 401 Error: Occurs when the token is invalid, expired, or the user is not logged in.
     if (error.response?.status === 401) {
       if (typeof window !== 'undefined') {
-        // Limpeza de estado: evita que um token "morto" cause loops de erro no frontend.
-        localStorage.removeItem('token'); 
-        
-        // Redirecionamento limpo: força o recarregamento da aplicação na tela de login.
-        window.location.href = '/login';  
+        // State cleanup: prevents a "dead" token from causing error loops in the frontend.
+        localStorage.removeItem('token');
+
+        // Clean redirect: forces the application to reload on the login screen.
+        window.location.href = '/login';
       }
     }
-    
+
     // Debug
     if (!error.response) {
       console.error(
-        '❌ Erro de Conexão: Não foi possível alcançar o servidor. ' +
-        'Verifique se o Backend está rodando e se a URL no .env está correta.'
+        '❌ Connection Error: Could not reach the server. ' +
+        'Check if the Backend is running and if the URL in .env is correct.'
       );
     }
 
