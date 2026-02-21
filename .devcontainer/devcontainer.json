@@ -1,0 +1,45 @@
+{
+  "name": "Dev - Frontend FRIDA - Next.js",
+  // We use a fast official Microsoft image for Node.js
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-20-bullseye",
+  "features": {
+    // Ensures Git is installed and up to date
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  // Port where Next.js runs
+  "forwardPorts": [
+    3000
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint", // The "Flake8" of JS
+        "esbenp.prettier-vscode", // The "Black" of JS
+        "bradlc.vscode-tailwindcss", // TAILWIND AUTOCOMPLETE (Essential!)
+        // --- GENERAL UTILITIES ---
+        "github.copilot", // Your usual buddy
+        "github.copilot-chat",
+        "mechatroner.rainbow-csv",
+        "eamodio.gitlens" // Shows who edited the line (git blame)
+      ],
+      "settings": {
+        // Auto formatting (same as your Black)
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        // Specific rules for React/Typescript
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescriptreact]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        // Tailwind settings
+        "tailwindCSS.emmetCompletions": true,
+        "editor.quickSuggestions": {
+          "strings": true
+        }
+      }
+    }
+  },
+  "postCreateCommand": "npm install"
+}

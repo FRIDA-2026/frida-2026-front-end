@@ -1,0 +1,53 @@
+export default function LoginPage() {
+  return (
+    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+        
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+            Frida <span className="text-blue-600">2026</span>
+          </h1>
+          <p className="text-sm text-slate-500 mt-2">
+            Acesso ao repositório de dados anonimizados
+          </p>
+        </div>
+
+        <form className="space-y-6">
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              E-mail Institucional
+            </label>
+            <input 
+              type="email" 
+              placeholder="pesquisador@instituicao.edu.br"
+              className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Senha de Acesso
+            </label>
+            <input 
+              type="password" 
+              placeholder="••••••••"
+              className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            />
+          </div>
+
+          <button 
+            type="button"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md"
+          >
+            Entrar no Sistema
+          </button>
+        </form>
+
+        <div className="mt-6 text-center text-sm text-slate-500">
+          Não possui credenciais? <a href="#" className="text-blue-600 font-semibold hover:underline">Solicite acesso</a>
+        </div>
+
+      </div>
+    </main>
+  );
+}
