@@ -1,11 +1,11 @@
 import { api } from "@/lib/api";
 
-//Login request payload
+// Login request payload
 interface LoginPayload {
   email: string;
   password: string;
 }
-//Login request payload
+// Registration request payload
 interface RegisterPayload {
   name: string;
   email: string;
@@ -16,19 +16,18 @@ interface RegisterPayload {
  */
 export const authService = {
 
-  //Sends credentials to the backend.
-   // The backend must return a Set-Cookie (httpOnly) token.
+  // Sends credentials to the backend.
   async login(data: LoginPayload) {
     const response = await api.post("/auth/login", data);
     return response.data;
   },
 
-  //Creates a new user account.
+  // Creates a new user account.
   async register(data: RegisterPayload) {
     const response = await api.post("/auth/register", data);
     return response.data;
   },
-  //Calls backend to clear authentication cookie and redirects to login page.
+  // Calls backend to clear authentication cookie and redirects to login page.
   async logout() {
     await api.post("/auth/logout");
 

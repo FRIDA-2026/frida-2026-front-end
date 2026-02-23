@@ -22,10 +22,10 @@ export default function LoginPage() {
     try {
       await authService.login({ email, password });
 
-      // Se login for bem-sucedido, redireciona
+      // If login is successful, redirects
       router.push("/painel");
     } catch (error) {
-      setErrorMessage("E-mail ou senha inválidos");
+      setErrorMessage("Invalid email or password");
     } finally {
       setLoading(false);
     }
@@ -40,29 +40,29 @@ export default function LoginPage() {
             Frida <span className="text-blue-600">2026</span>
           </h1>
           <p className="text-sm text-slate-500 mt-2">
-            Acesso ao repositório de dados anonimizados
-          </p>
+            Access to the anonymized data repository          
+            </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
-              E-mail Institucional
+              Institutional Email 
             </label>
             <input 
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="pesquisador@instituicao.edu.br"
-              className=" text-slate-900 w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              placeholder="researcher@institution.edu"
+              className="text-slate-900 w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Senha de Acesso
+              Password 
             </label>
             <input 
               type="password"
@@ -70,7 +70,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className=" text-slate-900 w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              className="text-slate-900 w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
           </div>
 
@@ -85,14 +85,14 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md"
           >
-            {loading ? "Entrando..." : "Entrar no Sistema"}
+            {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Não possui credenciais?{" "}
+          Don't have credentials?{" "}
           <Link href="/register" className="text-blue-600 font-semibold hover:underline">
-            Cadastre-se
+            Sign up
           </Link>
         </div>
 

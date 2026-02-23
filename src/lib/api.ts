@@ -18,7 +18,7 @@ export const api = axios.create({
 });
 
 // RESPONSE INTERCEPTOR
-//Redirects to login on 401 responses.
+// Redirects to login on 401 responses.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -31,7 +31,7 @@ api.interceptors.response.use(
     if (!error.response) {
       if (process.env.NODE_ENV !== 'production') {
         console.error(
-          '❌ Connection Error: Could not reach the server. ' +
+          'Connection Error: Could not reach the server. ' +
           'Check if the Backend is running and if the URL in .env is correct.'
         );
       }

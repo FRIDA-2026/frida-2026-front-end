@@ -20,7 +20,7 @@ export default function RegisterPage() {
     setErrorMessage("");
 
     if (password !== confirmPassword) {
-      setErrorMessage("As senhas não coincidem");
+      setErrorMessage("Passwords do not match");
       return;
     }
 
@@ -30,7 +30,7 @@ export default function RegisterPage() {
       await authService.register({ name, email, password });
       router.push("/login");
     } catch (error) {
-      setErrorMessage("Erro ao cadastrar usuário");
+      setErrorMessage("Error registering user");
     } finally {
       setLoading(false);
     }
@@ -45,23 +45,23 @@ export default function RegisterPage() {
             Frida <span className="text-blue-600">2026</span>
           </h1>
           <h2 className="text-xl font-semibold text-slate-800 mt-4">
-            Criar nova conta
+            Create new account
           </h2>
           <p className="text-sm text-slate-500 mt-2">
-            Preencha os dados para solicitar acesso ao repositório
+            Enter the required data to request access.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
-          {/* NOME COMPLETO */}
+          {/* Full Name */}
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">
-              Nome Completo
+             Full Name
             </label>
             <input
               type="text"
-              placeholder="Seu nome aqui"
+              placeholder="Your name here"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -72,11 +72,11 @@ export default function RegisterPage() {
           {/* EMAIL */}
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">
-              E-mail Institucional
+              Institutional Email
             </label>
             <input
               type="email"
-              placeholder="pesquisador@instituicao.edu.br"
+              placeholder="researcher@institution.edu"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -84,11 +84,11 @@ export default function RegisterPage() {
             />
           </div>
 
-          {/* SENHAS */}
+          {/* Password */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Senha
+                Password
               </label>
               <input
                 type="password"
@@ -102,7 +102,7 @@ export default function RegisterPage() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Confirmar
+                Confirm Password
               </label>
               <input
                 type="password"
@@ -126,15 +126,15 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md mt-4"
           >
-            {loading ? "Cadastrando..." : "Cadastrar"}
+            {loading ? "Signing up..." : "Sign up"}
           </button>
 
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Já possui conta?{" "}
+          Already have an account?{" "}
           <Link href="/login" className="text-blue-600 font-semibold hover:underline">
-            Faça login
+            Sign in
           </Link>
         </div>
 
