@@ -1,21 +1,29 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-/** Proxy-based route protection (Next.js v16).
+/**
+ * Proxy-based route protection (Next.js v16).
+ *
  * Authentication is validated via httpOnly cookies.
- * We do NOT use localStorage because the proxy runs on the server
- * and can only access cookies.
+ * Token storage is not handled via localStorage,
+ * since the proxy runs on the server and only has access to cookies.
  */
-
 export function proxy(request: NextRequest) {
   const token = request.cookies.get("token")?.value;
+  const { pathname } = request.nextUrl;
+
+  const protectedRoutes = ["/painel"]; // Add new private routes here
+
+  const isProtectedRoute = protectedRoutes.some((route) =>
+    pathname.startsWith(route)
+  );
 
   const isAuthPage =
-    request.nextUrl.pathname.startsWith("/login") ||
-    request.nextUrl.pathname.startsWith("/register");
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register");
 
-  //Redirect unauthenticated users trying to access protected routes.
-  if (!token && request.nextUrl.pathname.startsWith("/painel")) {
+  // Redirect unauthenticated users
+  if (!token && isProtectedRoute) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -28,5 +36,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/painel/:path*", "/login", "/register"],
+  matcher: [
+    "/painel/:path*",
+    "/login",
+    "/register",
+  ],
 };
