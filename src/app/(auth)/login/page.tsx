@@ -1,3 +1,5 @@
+import SignInButton from "../../../../components/sign-in-page/sign-in-button";
+
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
@@ -35,12 +37,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <button 
-            type="button"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md"
-          >
-            Entrar no Sistema
-          </button>
+          <SignInButton />
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
