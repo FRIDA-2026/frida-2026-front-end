@@ -1,3 +1,4 @@
+import handleLogin from "@/actions/auth";
 import SignInButton from "../../../components/buttons/SignInButton";
 
 export default function LoginPage() {
@@ -14,7 +15,10 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form className="space-y-6">
+        <form
+          action={handleLogin}
+          className="space-y-6"
+        >
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
               E-mail Institucional
