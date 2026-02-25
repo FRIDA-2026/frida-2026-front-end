@@ -1,4 +1,4 @@
-import SignInButton from "../../../../components/sign-in-page/sign-in-button";
+import SignInButton from "../../../components/buttons/SignInButton";
 
 export default function LoginPage() {
   return (
