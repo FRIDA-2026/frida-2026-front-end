@@ -20,6 +20,7 @@ export default function LoginPage() {
               E-mail Institucional
             </label>
             <input 
+              name="email"
               type="email" 
               placeholder="pesquisador@instituicao.edu.br"
               className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
@@ -30,7 +31,8 @@ export default function LoginPage() {
             <label className="block text-sm font-semibold text-slate-700 mb-2">
               Senha de Acesso
             </label>
-            <input 
+            <input
+              name="password"
               type="password" 
               placeholder="••••••••"
               className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
