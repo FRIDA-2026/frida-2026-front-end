@@ -2,7 +2,7 @@
 
 import { loginSchema } from "@/schemas/loginSchema";
 
-export default async function handleLogin(formData: FormData) {
+export default async function handleLogin(prevState: any, formData: FormData) {
   
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
