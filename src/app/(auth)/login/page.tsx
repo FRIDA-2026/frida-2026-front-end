@@ -34,6 +34,9 @@ export default function LoginPage() {
               placeholder="pesquisador@instituicao.edu.br"
               className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
+            {state?.errors?.email && (
+              <label className="text-red-500 text-sm">{state.errors.email[0]}</label>
+            )}
           </div>
 
           <div>
@@ -46,8 +49,11 @@ export default function LoginPage() {
               placeholder="••••••••"
               className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
+            {state?.errors?.password&& (
+              <label className="text-red-500 text-sm">{state.errors.password[0]}</label>
+            )}
           </div>
-
+          
           <SignInButton
             isPending={isPending}
           />
