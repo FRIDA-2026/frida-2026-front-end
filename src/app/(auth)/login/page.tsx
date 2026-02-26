@@ -1,7 +1,7 @@
-'use client'
+"use client"
 
 import handleLogin from "@/actions/auth";
-import { useActionState } from 'react'
+import { useActionState } from "react"
 import SignInButton from "../../../components/buttons/SignInButton";
 
 export default function LoginPage() {
@@ -16,7 +16,7 @@ export default function LoginPage() {
             Frida <span className="text-blue-600">2026</span>
           </h1>
           <p className="text-sm text-slate-500 mt-2">
-            Acesso ao repositório de dados anonimizados
+            Access to the anonymized data repository
           </p>
         </div>
 
@@ -27,12 +27,12 @@ export default function LoginPage() {
         >
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
-              E-mail Institucional
+              Institutional Email
             </label>
             <input 
               name="email"
               type="email" 
-              placeholder="pesquisador@instituicao.edu.br"
+              placeholder="researcher@institution.edu"
               className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
             {state?.errors?.email && (
@@ -42,7 +42,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Senha de Acesso
+              Password
             </label>
             <input
               name="password"
@@ -62,7 +62,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Não possui credenciais? <a href="#" className="text-blue-600 font-semibold hover:underline">Solicite acesso</a>
+          Dont have an account? <a href="#" className="text-blue-600 font-semibold hover:underline">Sign up</a>
         </div>
 
       </div>

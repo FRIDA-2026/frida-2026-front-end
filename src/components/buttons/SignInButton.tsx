@@ -9,7 +9,7 @@ export default function SignInButton({ isPending }: SignInButtonProps) {
       disabled={isPending}
       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer"
     >
-      {isPending ? 'Validando...' : 'Entrar no Sistema'}
+      {isPending ? "Signing in..." : "Sign in"}
     </button>
   )
 }
