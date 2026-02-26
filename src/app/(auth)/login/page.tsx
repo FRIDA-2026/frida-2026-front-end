@@ -6,6 +6,9 @@ import SignInButton from "../../../components/buttons/SignInButton";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(handleLogin, null);
+  const inputClassName = "w-full px-4 py-3 rounded-lg text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all " 
+  const normalInputBorders = "border border-slate-300";
+  const errorInputBorders = "border border-red-500"
   
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
@@ -31,9 +34,11 @@ export default function LoginPage() {
             </label>
             <input 
               name="email"
-              type="email" 
+              type="email"
               placeholder="researcher@institution.edu"
-              className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              className={
+                state?.errors?.email ? inputClassName + errorInputBorders : inputClassName + normalInputBorders
+              }
             />
             {state?.errors?.email && (
               <label className="text-red-500 text-sm">{state.errors.email.errors[0]}</label>
@@ -48,7 +53,9 @@ export default function LoginPage() {
               name="password"
               type="password" 
               placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              className={
+                state?.errors?.password ? inputClassName + errorInputBorders : inputClassName + normalInputBorders
+              }
             />
             {state?.errors?.password&& (
               <label className="text-red-500 text-sm">{state.errors.password.errors[0]}</label>
