@@ -36,7 +36,7 @@ export default function LoginPage() {
               className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
             {state?.errors?.email && (
-              <label className="text-red-500 text-sm">{state.errors.email[0]}</label>
+              <label className="text-red-500 text-sm">{state.errors.email.errors[0]}</label>
             )}
           </div>
 
@@ -51,7 +51,7 @@ export default function LoginPage() {
               className="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
             {state?.errors?.password&& (
-              <label className="text-red-500 text-sm">{state.errors.password[0]}</label>
+              <label className="text-red-500 text-sm">{state.errors.password.errors[0]}</label>
             )}
           </div>
           

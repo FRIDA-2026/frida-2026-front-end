@@ -1,6 +1,7 @@
 'use server'
 
 import { loginSchema } from "@/schemas/loginSchema";
+import { z } from "zod";
 
 export default async function handleLogin(prevState: any, formData: FormData) {
   
@@ -9,7 +10,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   
   if (!validatedLoginFields.success) {
     return {
-      errors: validatedLoginFields.error.flatten().fieldErrors,
+      errors: z.treeifyError(validatedLoginFields.error).properties,
       message: "Dados inválidos. Verifique os campos."
     }
   }
