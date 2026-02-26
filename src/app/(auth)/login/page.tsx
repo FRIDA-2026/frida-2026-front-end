@@ -14,7 +14,7 @@ export default function LoginPage() {
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
         
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
             Frida <span className="text-blue-600">2026</span>
           </h1>
@@ -23,6 +23,14 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {state?.errors && (
+          <div className="flex items-center justify-center mb-6
+            bg-red-500 rounded-lg p-2
+            ">
+            <label className="text-white text-center font-bold text-md">{state.message}</label>
+          </div>
+        )}
+        
         <form
           action={formAction}
           className="space-y-6"
@@ -57,10 +65,11 @@ export default function LoginPage() {
                 state?.errors?.password ? inputClassName + errorInputBorders : inputClassName + normalInputBorders
               }
             />
-            {state?.errors?.password&& (
+            {state?.errors?.password && (
               <label className="text-red-500 text-sm">{state.errors.password.errors[0]}</label>
             )}
           </div>
+          
           
           <SignInButton
             isPending={isPending}

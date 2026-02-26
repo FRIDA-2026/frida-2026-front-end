@@ -15,7 +15,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   if (!validatedLoginFields.success) {
     return {
       errors: z.treeifyError(validatedLoginFields.error).properties,
-      message: "Invalid data. Verify camps"
+      message: "Invalid data. Verify highlighted camps"
     }
   }
   
@@ -31,7 +31,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
     const data = await response.json();
     if (!response.ok) {
       return {
-        error: data.message,
+        errors: data.message,
         message: "Failed to authenticate. Try again."
       }
     }
@@ -41,7 +41,8 @@ export default async function handleLogin(prevState: any, formData: FormData) {
     
   } catch (e) {
     return {
-      message: "Failed while connecting to server. Try again later."
+      errors: e,
+      message: "Failed while trying to connect to server. Try again later."
     }
   }
   
