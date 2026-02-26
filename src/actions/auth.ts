@@ -10,6 +10,8 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
   
+  let successfullLogin = false;
+  
   if (!validatedLoginFields.success) {
     return {
       errors: z.treeifyError(validatedLoginFields.error).properties,
@@ -34,10 +36,17 @@ export default async function handleLogin(prevState: any, formData: FormData) {
       }
     }
     
-    // Success.
+    // TODO: set cookies after successfull authentication
+    successfullLogin = true;
+    
   } catch (e) {
     return {
       message: "Failed while connecting to server. Try again later."
     }
   }
+  
+  if (successfullLogin) {
+    redirect("/")
+  }
+  
 }
