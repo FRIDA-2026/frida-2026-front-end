@@ -23,6 +23,7 @@ export default function LoginPage() {
         <form
           action={formAction}
           className="space-y-6"
+          noValidate
         >
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
