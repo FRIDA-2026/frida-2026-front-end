@@ -1,7 +1,8 @@
 "use server"
 
 import { loginSchema } from "@/schemas/loginSchema";
-import { redirect } from "next/navigation"
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { z } from "zod";
 
 export default async function handleLogin(prevState: any, formData: FormData) {
@@ -29,19 +30,26 @@ export default async function handleLogin(prevState: any, formData: FormData) {
     });
     
     const data = await response.json();
-    if (!response.ok) {
+    if (!response.ok || !data.token) {
       return {
         errors: data.message,
         message: "Failed to authenticate. Try again."
       }
     }
     
-    // TODO: set cookies after successfull authentication
-    successfullLogin = true;
+    const cookieStore = await cookies();
+    cookieStore.set("auth_token", data.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 // Token expires after one day
+    })
     
+    successfullLogin = true;
   } catch (e) {
     return {
-      errors: e,
+      errors: "Something went wrong",
       message: "Failed while trying to connect to server. Try again later."
     }
   }
@@ -49,5 +57,4 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   if (successfullLogin) {
     redirect("/")
   }
-  
 }
