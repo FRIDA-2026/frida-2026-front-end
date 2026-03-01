@@ -48,7 +48,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
     cookieStore.set("auth_token", data.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "strict",
       path: "/",
       maxAge: 60 * 60, // Token expires after one hour
     });
