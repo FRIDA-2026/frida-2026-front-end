@@ -7,6 +7,13 @@ import { z } from "zod";
 
 export default async function handleLogin(prevState: any, formData: FormData) {
   const backend_url = process.env.BACKEND_URL;
+  
+  if (!backend_url) {
+    return {
+      errors: "BACKEND_URL environment variable not set",
+      message: "BACKEND_URL environment variable not set"
+    }
+  }
 
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
