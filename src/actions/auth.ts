@@ -11,7 +11,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
 
-  let successfullLogin = false;
+  let successfulLogin = false;
 
   if (!validatedLoginFields.success) {
     return {
@@ -46,7 +46,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
       maxAge: 60 * 60 * 24, // Token expires after one day
     });
 
-    successfullLogin = true;
+    successfulLogin = true;
   } catch (e) {
     return {
       errors: "Something went wrong",
@@ -54,7 +54,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
     };
   }
 
-  if (successfullLogin) {
+  if (successfulLogin) {
     redirect("/");
   }
 }
