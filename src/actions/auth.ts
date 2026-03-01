@@ -5,7 +5,15 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
 
-export default async function handleLogin(prevState: any, formData: FormData) {
+interface loginState {
+ errors?: { 
+   [key: string]: { errors: string[] }
+ } | string, 
+ message?: string
+}
+
+export default async function handleLogin(prevState: loginState, formData: FormData): Promise<loginState>{
+
   const backend_url = process.env.BACKEND_URL;
   
   if (!backend_url) {
@@ -64,4 +72,6 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   if (successfulLogin) {
     redirect("/");
   }
+  
+  return {}
 }
