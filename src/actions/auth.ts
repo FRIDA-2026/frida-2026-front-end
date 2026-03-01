@@ -16,7 +16,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
   if (!validatedLoginFields.success) {
     return {
       errors: z.treeifyError(validatedLoginFields.error).properties,
-      message: "Invalid data. Verify highlighted camps",
+      message: "Invalid data. Verify highlighted fields",
     };
   }
 
