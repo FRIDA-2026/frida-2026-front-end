@@ -50,7 +50,7 @@ export default async function handleLogin(prevState: any, formData: FormData) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24, // Token expires after one day
+      maxAge: 60 * 60, // Token expires after one hour
     });
 
     successfulLogin = true;
