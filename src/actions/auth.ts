@@ -23,6 +23,8 @@ export default async function handleLogin(prevState: loginState | null, formData
   let successfulLogin = false;
 
   if (!validatedLoginFields.success) {
+    console.log(z.treeifyError(validatedLoginFields.error).properties);
+    
     return {
       errors: z.treeifyError(validatedLoginFields.error).properties,
       message: "Invalid data. Verify highlighted fields",

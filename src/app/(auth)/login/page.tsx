@@ -45,10 +45,12 @@ export default function LoginPage() {
               type="email"
               placeholder="researcher@institution.edu"
               className={
-                state?.errors?.email ? inputClassName + errorInputBorders : inputClassName + normalInputBorders
+                typeof state?.errors !== "string" && state?.errors?.email?.errors[0]
+                  ? inputClassName + errorInputBorders
+                  : inputClassName + normalInputBorders
               }
             />
-            {state?.errors?.email && (
+            {typeof state?.errors !== "string" && state?.errors?.email && (
               <label className="text-red-500 text-sm">{state.errors.email.errors[0]}</label>
             )}
           </div>
@@ -62,10 +64,12 @@ export default function LoginPage() {
               type="password" 
               placeholder="••••••••"
               className={
-                state?.errors?.password ? inputClassName + errorInputBorders : inputClassName + normalInputBorders
+                typeof state?.errors !== "string" && state?.errors?.password?.errors[0]
+                  ? inputClassName + errorInputBorders
+                  : inputClassName + normalInputBorders
               }
             />
-            {state?.errors?.password && (
+            {typeof state?.errors !== "string" && state?.errors?.password && (
               <label className="text-red-500 text-sm">{state.errors.password.errors[0]}</label>
             )}
           </div>
