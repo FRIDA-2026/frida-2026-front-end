@@ -26,13 +26,6 @@ export default async function handleLogin(prevState: loginState | null, formData
   try {
     const data = await loginRequest({ email, password });
     
-    if (!data.token) {
-      return {
-        errors: "Auth token not recieved from server.",
-        message: "Auth token not recieved from server."
-      }
-    }
-
     const cookieStore = await cookies();
     cookieStore.set("auth_token", data.token, {
       httpOnly: true,
