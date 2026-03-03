@@ -36,10 +36,13 @@ export default async function handleLogin(prevState: loginState | null, formData
     });
 
     successfulLogin = true;
-  } catch (e: any) {
+  } catch (e) {
+    const message = e instanceof Error
+      ? e.message
+      : "Something went wrong."
     return {
-      errors: e.message,
-      message: e.message
+      errors: message,
+      message: message
     };
   }
 
