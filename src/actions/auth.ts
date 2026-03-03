@@ -4,13 +4,7 @@ import { loginSchema } from "@/schemas/loginSchema";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
-
-interface loginState {
- errors?: { 
-   [key: string]: { errors: string[] }
- } | string, 
- message?: string
-}
+import { loginState } from "@/models/handleLogin";
 
 export default async function handleLogin(prevState: loginState, formData: FormData): Promise<loginState>{
 
