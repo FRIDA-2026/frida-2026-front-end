@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { loginState } from "@/models/handleLogin";
 
-export default async function handleLogin(prevState: loginState, formData: FormData): Promise<loginState>{
+export default async function handleLogin(prevState: loginState | null, formData: FormData): Promise<loginState>{
 
   const backend_url = process.env.BACKEND_URL;
   
