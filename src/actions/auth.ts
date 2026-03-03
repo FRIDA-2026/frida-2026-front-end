@@ -5,17 +5,9 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { loginState } from "@/models/handleLogin";
+import { loginRequest } from "@/services/authService";
 
 export default async function handleLogin(prevState: loginState | null, formData: FormData): Promise<loginState>{
-
-  const backend_url = process.env.BACKEND_URL;
-  
-  if (!backend_url) {
-    return {
-      errors: "BACKEND_URL environment variable not set",
-      message: "BACKEND_URL environment variable not set"
-    }
-  }
 
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
@@ -23,8 +15,6 @@ export default async function handleLogin(prevState: loginState | null, formData
   let successfulLogin = false;
 
   if (!validatedLoginFields.success) {
-    console.log(z.treeifyError(validatedLoginFields.error).properties);
-    
     return {
       errors: z.treeifyError(validatedLoginFields.error).properties,
       message: "Invalid data. Verify highlighted fields",
@@ -34,18 +24,13 @@ export default async function handleLogin(prevState: loginState | null, formData
   const { email, password } = validatedLoginFields.data;
 
   try {
-    const response = await fetch(`${backend_url}/api/v1/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-    if (!response.ok || !data.token) {
+    const data = await loginRequest({ email, password });
+    
+    if (!data.token) {
       return {
-        errors: data.message,
-        message: "Failed to authenticate. Try again.",
-      };
+        errors: "Auth token not recieved from server.",
+        message: "Auth token not recieved from server."
+      }
     }
 
     const cookieStore = await cookies();
@@ -58,10 +43,10 @@ export default async function handleLogin(prevState: loginState | null, formData
     });
 
     successfulLogin = true;
-  } catch (e) {
+  } catch (e: any) {
     return {
-      errors: "Something went wrong",
-      message: "Failed while trying to connect to server. Try again later.",
+      errors: e.message,
+      message: e.message
     };
   }
 
