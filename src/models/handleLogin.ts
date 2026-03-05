@@ -1,6 +1,6 @@
 export interface loginState {
-  errors?: {
+  error?: string;
+  details?: {
     [key: string]: { errors: string[] }
-  } | string, 
-  message?: string
+  };
 }
