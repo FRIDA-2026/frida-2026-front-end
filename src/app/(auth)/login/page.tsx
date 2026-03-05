@@ -23,11 +23,11 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {state?.errors && (
+        {state?.error && (
           <div className="flex items-center justify-center mb-6
             bg-red-500 rounded-lg p-2
             ">
-            <label className="text-white text-center font-bold text-md">{state.message}</label>
+            <label className="text-white text-center font-bold text-md">{state.error}</label>
           </div>
         )}
         
@@ -45,13 +45,13 @@ export default function LoginPage() {
               type="email"
               placeholder="researcher@institution.edu"
               className={
-                typeof state?.errors !== "string" && state?.errors?.email?.errors[0]
+                state?.details?.email?.errors[0]
                   ? inputClassName + errorInputBorders
                   : inputClassName + normalInputBorders
               }
             />
-            {typeof state?.errors !== "string" && state?.errors?.email && (
-              <label className="text-red-500 text-sm">{state.errors.email.errors[0]}</label>
+            {state?.details?.email && (
+              <label className="text-red-500 text-sm">{state.details.email.errors[0]}</label>
             )}
           </div>
 
@@ -64,13 +64,13 @@ export default function LoginPage() {
               type="password" 
               placeholder="••••••••"
               className={
-                typeof state?.errors !== "string" && state?.errors?.password?.errors[0]
+                state?.details?.password?.errors[0]
                   ? inputClassName + errorInputBorders
                   : inputClassName + normalInputBorders
               }
             />
-            {typeof state?.errors !== "string" && state?.errors?.password && (
-              <label className="text-red-500 text-sm">{state.errors.password.errors[0]}</label>
+            {state?.details?.password && (
+              <label className="text-red-500 text-sm">{state.details.password.errors[0]}</label>
             )}
           </div>
           
