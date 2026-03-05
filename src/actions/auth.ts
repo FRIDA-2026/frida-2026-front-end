@@ -16,8 +16,8 @@ export default async function handleLogin(prevState: loginState | null, formData
 
   if (!validatedLoginFields.success) {
     return {
-      errors: z.treeifyError(validatedLoginFields.error).properties,
-      message: "Invalid data. Verify highlighted fields",
+      error: "Invalid data. Verify highlighted fields",
+      details: z.treeifyError(validatedLoginFields.error).properties,
     };
   }
 
@@ -37,12 +37,11 @@ export default async function handleLogin(prevState: loginState | null, formData
 
     successfulLogin = true;
   } catch (e) {
-    const message = e instanceof Error
+    const error = e instanceof Error
       ? e.message
       : "Something went wrong."
     return {
-      errors: message,
-      message: message
+      error: error,
     };
   }
 
