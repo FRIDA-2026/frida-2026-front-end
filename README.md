@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+**Testing /test-table**
 
-## Getting Started
+**Originally:**
 
-First, run the development server:
+The way the frontend was implemented, it uses the auth_token cookie to authenticate requests to the backend as a security measure. If the token does not exist, the system automatically redirects to /login, where the user must authenticate to obtain a valid token.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The /test-table route contains an authentication guard (token check) that runs before rendering or loading the page data.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Original Authentication Flow
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+1) In usersService.ts, the listUsers() function calls getAuthTokenFromCookies().
+2) If the auth_token cookie does not exist, the service throws an error:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+if (!token) {
+  throw new Error("Missing auth_token cookie. Please login again.")
+}
 
-## Learn More
+3) In page.tsx, this error is caught and the application redirects to /login (original project behavior).
 
-To learn more about Next.js, take a look at the following resources:
+**Adjustment Made:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To allow accessing /test-table without authentication (without a token), the original redirect was commented out and replaced with the logic below:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+catch (e: any) {
+  if (String(e?.message || "").includes("Missing auth_token")) {
+    // No token: do not redirect and do not break the page, just return an empty table
+    data = { items: [], total: 0 }
+  } else {
+    // Other errors are still displayed normally
+    throw e
+  }
 
-## Deploy on Vercel
+With this change:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Without token: the page loads normally and shows “No results”
+- With token: the page fetches data from the backend and displays the items in the table.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**How to Test and Display Results:**
+
+To view real data in the table, it is necessary to have a valid ACCESS TOKEN from the backend. To obtain it, you must generate users in the backend and use Swagger to obtain a valid access_token. Then follow the steps below:
+
+1) Open the page http://localhost:3000/test-table
+2) Open DevTools Press F12 → Console tab and run:
+
+document.cookie = "auth_token=YOUR_ACCESS_TOKEN_HERE; path=/; SameSite=Lax";
+
+3) Reload the page Press F5. If the token is valid, the table will load data from the backend.
+
+**Invalid or Expired Token (401 Error):**
+
+If an invalid or expired token is used, the backend will return 401 Unauthorized, and the interface may show an error such as:
+
+Failed to fetch users (401)
+
+To fix this
+
+1) Remove the old cookie. You can clear it directly from the Console:
+
+document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
+Or:
+
+DevTools → Application → Cookies → select the domain → delete auth_token
+
+2) Generate a new access_token in the backend.
+
+3) Paste it again in the Console and reload the page (F5).
+
+**Notes:**
+
+-> Pasting the token in the Console does not automatically reload the page. You must press F5, because page.tsx runs on the server.
+
+-> Clearing Next.js / Turbopack Cache (Windows / PowerShell). If you notice strange behavior (broken hot reload, UI not updating, or “ghost” errors), it may help to clear the cache.
+
+1) Clear Next/Turbopack cache
+Remove-Item -Recurse -Force .next -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force node_modules\.cache -ErrorAction SilentlyContinue
+
+2) Run without Turbopack (for testing): npm run dev -- --no-turbo
+
+3) Run normally again: npm run dev
+
+-> Installing UI Components (shadcn/ui) Run:
+npx shadcn@latest add button input badge dropdown-menu table
+
