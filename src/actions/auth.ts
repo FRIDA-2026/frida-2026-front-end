@@ -27,14 +27,22 @@ export default async function handleLogin(prevState: loginState | null, formData
     const data = await loginRequest({ email, password });
     
     const cookieStore = await cookies();
-    cookieStore.set("auth_token", data.token, {
+    cookieStore.set("access_token", data.access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: 60 * 60, // Token expires after one hour
+      maxAge: 60 * 60, // Access token expires after one hour
     });
-
+    
+    cookieStore.set("refresh_token", data.refresh_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api/v1/auth/refresh-token",
+      maxAge: 60 * 60 * 24 * 7 // Refresh token expires after seven days
+    })
+    
     successfulLogin = true;
   } catch (e) {
     const error = e instanceof Error

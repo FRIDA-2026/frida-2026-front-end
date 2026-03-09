@@ -16,7 +16,7 @@ export async function loginRequest(credentials: z.infer<typeof loginSchema>) {
   });
 
   const data = await response.json();
-  if (!response.ok || !data.token) {
+  if (!response.ok || !data.access_token) {
     throw new Error("Failed to authenticate. Try again.");
   }
   
