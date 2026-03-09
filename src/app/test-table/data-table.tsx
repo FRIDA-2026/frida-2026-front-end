@@ -61,7 +61,7 @@ export function DataTable<TData>({
       {/* Search centered */}
       <div className="flex justify-center">
         <Input
-          placeholder="Buscar por email..."
+          placeholder="Search by email..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           className="w-full max-w-sm text-center"
@@ -85,7 +85,7 @@ export function DataTable<TData>({
                             type="button"
                             className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
                             onClick={onToggleEmailSort}
-                            title={`Ordenar email (${emailSort === "asc" ? "A→Z" : "Z→A"})`}
+                            title={`Sort email (${emailSort === "asc" ? "A→Z" : "Z→A"})`}
                           >
                             <ArrowUpDown className="h-4 w-4" />
                           </button>
@@ -112,7 +112,7 @@ export function DataTable<TData>({
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Nenhum resultado.
+                  No results.
                 </TableCell>
               </TableRow>
             )}
@@ -126,7 +126,7 @@ export function DataTable<TData>({
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Itens por página:</span>
+            <span className="text-sm text-muted-foreground">Items per page:</span>
             <select
               className="h-9 rounded-md border bg-background px-2 text-sm"
               value={itemsPerPage}
@@ -145,11 +145,11 @@ export function DataTable<TData>({
           </Button>
 
           <div className="text-sm">
-            Página {page} de {totalPages}
+            Page {page} of {totalPages}
           </div>
 
           <Button variant="outline" size="sm" onClick={onNextPage} disabled={page >= totalPages}>
-            Próxima
+            Next
           </Button>
         </div>
       </div>

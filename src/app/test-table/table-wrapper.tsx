@@ -34,15 +34,15 @@ export function TableWrapper<TData extends UserLike>({
 
   const [emailSort, setEmailSort] = React.useState<EmailSort>("asc")
 
-  // input é instantâneo
+  // instant input
   const [searchDraft, setSearchDraft] = React.useState(search)
 
-  // mantém draft sincronizado com a URL quando navegar (back/forward)
+  //  keeps (draft) synchronized with the (URL) when navigating (back/forward)
   React.useEffect(() => {
     setSearchDraft(search)
   }, [search])
 
-  // valor "deferred" para side-effects (URL/fetch), sem travar a UI
+  // value "deferred" for side-effects (URL/fetch), 
   const deferredSearch = React.useDeferredValue(searchDraft)
 
   const pushParams = React.useCallback(
@@ -58,10 +58,10 @@ export function TableWrapper<TData extends UserLike>({
     [router, sp]
   )
 
-  // Atualiza a URL com debounce, MAS a UI já mudou porque usa searchDraft
+  // Update the URL with debounce
   React.useEffect(() => {
     const t = window.setTimeout(() => {
-      // só faz push se realmente mudou (evita loop)
+      // Only push if a change has actually been made (avoids loops).
       if (deferredSearch !== search) {
         pushParams({ page: "1", search: deferredSearch })
       }
@@ -71,7 +71,7 @@ export function TableWrapper<TData extends UserLike>({
   }, [deferredSearch, pushParams, search])
 
   const onSearchChange = React.useCallback((value: string) => {
-    setSearchDraft(value) // instantâneo
+    setSearchDraft(value) // instant
   }, [])
 
   const onPerPageChange = React.useCallback(
@@ -91,14 +91,14 @@ export function TableWrapper<TData extends UserLike>({
     pushParams({ page: String(Math.min(totalPages, page + 1)) })
   }, [page, pushParams, totalPages])
 
-  // filtro usa searchDraft (instantâneo, sem delay)
+  // filter uses searchDraft 
   const filteredData = React.useMemo(() => {
     const q = (searchDraft ?? "").trim().toLowerCase()
     if (!q) return data
     return data.filter((u) => u.email.toLowerCase().includes(q))
   }, [data, searchDraft])
 
-  // sort por email
+  // sort by email
   const sortedData = React.useMemo(() => {
     const copy = [...filteredData]
     copy.sort((a, b) => a.email.localeCompare(b.email, "pt-BR"))
@@ -109,9 +109,9 @@ export function TableWrapper<TData extends UserLike>({
   const columns = React.useMemo(
     () =>
       buildUserColumns({
-        onEdit: (u) => alert(`Editar (placeholder): ${(u as any).email}`),
-        onSoftDeleteNotImplemented: (u) => alert(`Soft delete — não implementado: ${(u as any).email}`),
-        onHardDeleteNotImplemented: (u) => alert(`Hard delete — não implementado: ${(u as any).email}`),
+        onEdit: (u) => alert(`Edit (placeholder): ${(u as any).email}`),
+        onSoftDeleteNotImplemented: (u) => alert(`Soft delete — Not implemented: ${(u as any).email}`),
+        onHardDeleteNotImplemented: (u) => alert(`Hard delete — Not implemented: ${(u as any).email}`),
       }) as ColumnDef<TData, any>[],
     []
   )
@@ -123,8 +123,8 @@ export function TableWrapper<TData extends UserLike>({
       total={sortedData.length}
       page={1}
       perPage={Math.max(1, sortedData.length)}
-      search={searchDraft}                 // INPUT SEM DELAY
-      onSearchChange={onSearchChange}      // INPUT SEM DELAY
+      search={searchDraft}                 // INPUT WITHOUT DELAY
+      onSearchChange={onSearchChange}      // INPUT WITHOUT DELAY
       onPrevPage={onPrevPage}
       onNextPage={onNextPage}
       itemsPerPage={perPage}

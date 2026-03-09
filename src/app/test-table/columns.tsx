@@ -22,7 +22,7 @@ export function buildUserColumns(opts: {
   return [
     {
       accessorKey: "first_name",
-      header: "Nome",
+      header: "Name",
       cell: ({ row }) => {
         const u = row.original
         const fullName = [u.first_name, u.middle_name, u.last_name].filter(Boolean).join(" ")
@@ -45,7 +45,7 @@ export function buildUserColumns(opts: {
       return <Badge variant="secondary">N/A</Badge> // ou "—"
     }
 
-    return raw ? <Badge>Ativo</Badge> : <Badge variant="outline">Inativo</Badge>
+    return raw ? <Badge>Active</Badge> : <Badge variant="outline">Inactive</Badge>
   },
 },
     {
@@ -58,7 +58,7 @@ export function buildUserColumns(opts: {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Abrir menu</span>
+                <span className="sr-only">Open menu</span>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -73,7 +73,7 @@ export function buildUserColumns(opts: {
 
               <DropdownMenuItem onClick={() => opts.onSoftDeleteNotImplemented(user)}>
                 <UserX className="mr-2 h-4 w-4" />
-                Desativar (soft delete) — não implementado
+                Disable (soft delete) — not implemented
               </DropdownMenuItem>
 
               <DropdownMenuItem
@@ -81,7 +81,7 @@ export function buildUserColumns(opts: {
                 onClick={() => opts.onHardDeleteNotImplemented(user)}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Excluir (hard delete) — não implementado
+                Hard delete — not implemented
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

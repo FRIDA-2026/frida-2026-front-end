@@ -17,7 +17,7 @@ function asNumber(v: string | string[] | undefined, fallback: number) {
 }
 
 function looksLikeEmailQuery(q: string) {
-  // manda pro backend só quando parece email mesmo (evita email=admin => zero resultados)
+// Sends to the backend only when an email address appears (avoids email=admin => zero results)
   return q.includes("@")
 }
 
@@ -25,7 +25,7 @@ export default async function TestTablePage({ searchParams }: PageProps) {
   const sp = (await searchParams) ?? {}
 
   const page = asNumber(sp.page, 1)
-  const perPage = asNumber(sp.per_page, 5) // default 5 igual seu modelo
+  const perPage = asNumber(sp.per_page, 5) // default 5
   const search = asString(sp.search).trim()
 
   const limit = perPage
@@ -40,7 +40,7 @@ export default async function TestTablePage({ searchParams }: PageProps) {
       email: search && looksLikeEmailQuery(search) ? search : undefined,
     })
     data = { items: res.items, total: res.total }
-    // Aqui é caso vc tenha o token (funcionamente normal)
+    // This is if you have the token (normal operation)
  /* } catch (e: any) {
     if (String(e?.message || "").includes("Missing auth_token")) {
      redirect("/login")
@@ -49,13 +49,13 @@ export default async function TestTablePage({ searchParams }: PageProps) {
   }
 */
 
-//pra poder acesar tes-table sem um token
+//to access (tes-table) without a token
   } catch (e: any) {
     if (String(e?.message || "").includes("Missing auth_token")) {
-      // Sem token: não redireciona e não quebra, só mostra vazio
+      // Without a token: it doesn't redirect and doesn't break the code, it just shows an empty space.
       data = { items: [], total: 0 }
     } else {
-      // Outros erros continuam aparecendo
+      // Without a token: it doesn't redirect and doesn't break the code, it just shows an empty space.
       throw e
     }
   }
