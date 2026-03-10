@@ -36,18 +36,18 @@ export function buildUserColumns(opts: {
       cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
     },
     {
-  accessorKey: "is_active",
-  header: "Status",
-  cell: ({ row }) => {
-    const raw = (row.original as any).is_active
+      accessorKey: "is_active",
+      header: "Status",
+      cell: ({ row }) => {
+        const raw = row.original.is_active
 
-    if (raw === undefined || raw === null) {
-      return <Badge variant="secondary">N/A</Badge> // ou "—"
-    }
+        if (raw === undefined || raw === null) {
+          return <Badge variant="secondary">N/A</Badge> // ou "—"
+        }
 
-    return raw ? <Badge>Active</Badge> : <Badge variant="outline">Inactive</Badge>
-  },
-},
+        return raw ? <Badge>Active</Badge> : <Badge variant="outline">Inactive</Badge>
+      },
+    },
     {
       id: "actions",
       header: "Actions",
@@ -66,7 +66,7 @@ export function buildUserColumns(opts: {
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => opts.onEdit(user)}>
                 <Pencil className="mr-2 h-4 w-4" />
-                Editar
+                Edit
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
