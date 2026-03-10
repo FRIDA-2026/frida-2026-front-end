@@ -60,5 +60,9 @@ export async function listUsers(params: ListUsersParams): Promise<UsersListRespo
     )
   }
 
+  if (data == null) {
+    throw new Error("Unexpected empty response from server.")
+  }
+
   return data
 }
