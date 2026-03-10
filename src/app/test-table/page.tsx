@@ -1,5 +1,6 @@
 import { listUsers, type User } from "@/services/usersService"
-import { redirect } from "next/navigation"
+import { TableWrapper } from "./table-wrapper"
+/*import { redirect } from "next/navigation"*/
 
 type PageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>
@@ -59,8 +60,6 @@ export default async function TestTablePage({ searchParams }: PageProps) {
       throw e
     }
   }
-
-  const TableWrapper = await import("./table-wrapper").then((m) => m.TableWrapper)
 
   return (
     <div className="container mx-auto py-10 space-y-4">
