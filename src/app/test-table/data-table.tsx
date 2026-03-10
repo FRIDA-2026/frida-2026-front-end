@@ -122,7 +122,7 @@ export function DataTable<TData>({
 
       {/* Footer like your model */}
       <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">Total: {total}</div>
+        <div className="text-sm text-muted-foreground">Registered users: {total}</div>
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export function DataTable<TData>({
               value={itemsPerPage}
               onChange={(e) => onPerPageChange(Number(e.target.value))}
             >
-              {[1, 10, 25, 50].map((n) => (
+              {[5, 10, 25, 50].map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
