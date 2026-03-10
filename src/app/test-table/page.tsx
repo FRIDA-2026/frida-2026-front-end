@@ -50,7 +50,7 @@ export default async function TestTablePage({ searchParams }: PageProps) {
   }
 */
 
-//to access (tes-table) without a token
+//to access (test-table) without a token
   } catch (e: any) {
     if (String(e?.message || "").includes("Missing auth_token")) {
       // Without a token: it doesn't redirect and doesn't break the code, it just shows an empty space.

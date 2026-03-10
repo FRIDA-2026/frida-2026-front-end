@@ -24,7 +24,7 @@ type Props<TData> = {
   emailSort: "asc" | "desc"
   onToggleEmailSort: () => void
 
-  // pagination buttons (mantive)
+  // pagination buttons 
   page: number
   perPage: number
   total: number
@@ -141,7 +141,7 @@ export function DataTable<TData>({
           </div>
 
           <Button variant="outline" size="sm" onClick={onPrevPage} disabled={page <= 1}>
-            Anterior
+            Previous
           </Button>
 
           <div className="text-sm">
