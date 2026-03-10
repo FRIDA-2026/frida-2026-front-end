@@ -106,23 +106,32 @@ export function TableWrapper<TData extends UserLike>({
     return copy
   }, [filteredData, emailSort])
 
+  const handleEdit = React.useCallback((u: UserLike) => {
+    alert(`Edit (placeholder): ${u.email}`)
+  }, [])
+  const handleSoftDeleteNotImplemented = React.useCallback((u: UserLike) => {
+    alert(`Soft delete — Not implemented: ${u.email}`)
+  }, [])
+  const handleHardDeleteNotImplemented = React.useCallback((u: UserLike) => {
+    alert(`Hard delete — Not implemented: ${u.email}`)
+  }, [])
   const columns = React.useMemo(
     () =>
       buildUserColumns({
-        onEdit: (u) => alert(`Edit (placeholder): ${(u as any).email}`),
-        onSoftDeleteNotImplemented: (u) => alert(`Soft delete — Not implemented: ${(u as any).email}`),
-        onHardDeleteNotImplemented: (u) => alert(`Hard delete — Not implemented: ${(u as any).email}`),
+        onEdit: handleEdit,
+        onSoftDeleteNotImplemented: handleSoftDeleteNotImplemented,
+        onHardDeleteNotImplemented: handleHardDeleteNotImplemented,
       }) as ColumnDef<TData, any>[],
-    []
+    [handleEdit, handleSoftDeleteNotImplemented, handleHardDeleteNotImplemented]
   )
 
   return (
     <DataTable
       columns={columns}
       data={sortedData}
-      total={sortedData.length}
-      page={1}
-      perPage={Math.max(1, sortedData.length)}
+      total={_totalFromServer}
+      page={page}
+      perPage={perPage}
       search={searchDraft}                 // INPUT WITHOUT DELAY
       onSearchChange={onSearchChange}      // INPUT WITHOUT DELAY
       onPrevPage={onPrevPage}
