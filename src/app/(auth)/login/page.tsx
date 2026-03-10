@@ -27,7 +27,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-center mb-6
             bg-red-500 rounded-lg p-2
             ">
-            <label className="text-white text-center font-bold text-md">{state.error}</label>
+            <p className="text-white text-center font-bold text-md">{state.error}</p>
           </div>
         )}
         
@@ -51,7 +51,7 @@ export default function LoginPage() {
               }
             />
             {state?.details?.email && (
-              <label className="text-red-500 text-sm">{state.details.email.errors[0]}</label>
+              <p className="text-red-500 text-sm">{state.details.email.errors[0]}</p>
             )}
           </div>
 
@@ -70,7 +70,7 @@ export default function LoginPage() {
               }
             />
             {state?.details?.password && (
-              <label className="text-red-500 text-sm">{state.details.password.errors[0]}</label>
+              <p role="alert" className="text-red-500 text-sm">{state.details.password.errors[0]}</p>
             )}
           </div>
           
@@ -82,7 +82,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Don`t have an account? <a href="#" className="text-blue-600 font-semibold hover:underline">Sign up</a>
+          Don&apos;t have an account? <a href="#" className="text-blue-600 font-semibold hover:underline">Sign up</a>
         </div>
 
       </div>

@@ -1,4 +1,4 @@
-export interface loginState {
+export interface LoginState {
   error?: string;
   details?: {
     [key: string]: { errors: string[] }

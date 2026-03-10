@@ -4,10 +4,10 @@ import { loginSchema } from "@/schemas/loginSchema";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { loginState } from "@/models/handleLogin";
+import { LoginState } from "@/models/handleLogin";
 import { loginRequest } from "@/services/authService";
 
-export default async function handleLogin(prevState: loginState | null, formData: FormData): Promise<loginState>{
+export default async function handleLogin(prevState: LoginState | null, formData: FormData): Promise<LoginState>{
 
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
@@ -39,7 +39,7 @@ export default async function handleLogin(prevState: loginState | null, formData
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      path: "/api/v1/auth/refresh-token",
+      path: "/",
       maxAge: 60 * 60 * 24 * 7 // Refresh token expires after seven days
     })
     
