@@ -68,6 +68,12 @@ DevTools → Application → Cookies → select the domain → delete auth_token
 
 **Notes:**
 
+-> Before running the project locally, execute the command: npm install
+
+Create a file called .env.local in the project root and add: BACKEND_URL=http://localhost:8000
+
+Then, run it with: npm run dev
+
 -> Pasting the token in the Console does not automatically reload the page. You must press F5, because page.tsx runs on the server.
 
 -> Clearing Next.js / Turbopack Cache (Windows / PowerShell). If you notice strange behavior (broken hot reload, UI not updating, or “ghost” errors), it may help to clear the cache.
@@ -80,6 +86,4 @@ Remove-Item -Recurse -Force node_modules\.cache -ErrorAction SilentlyContinue
 
 3) Run normally again: npm run dev
 
--> Installing UI Components (shadcn/ui) Run:
-npx shadcn@latest add button input badge dropdown-menu table
 
