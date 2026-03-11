@@ -1,36 +1,12 @@
 "use client"
 
 import * as React from "react"
-import type { ColumnDef } from "@tanstack/react-table"
+import type { DataTableProps } from "@/models/dataTableProps"
 import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { ArrowUpDown } from "lucide-react"
-
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-
-type Props<TData> = {
-  columns: ColumnDef<TData, any>[]
-  data: TData[]
-
-  search: string
-  onSearchChange: (value: string) => void
-
-  // footer controls
-  itemsPerPage: number
-  onPerPageChange: (value: number) => void
-
-  // email sort ui
-  emailSort: "asc" | "desc"
-  onToggleEmailSort: () => void
-
-  // pagination buttons 
-  page: number
-  perPage: number
-  total: number
-  onPrevPage: () => void
-  onNextPage: () => void
-}
 
 export function DataTable<TData>({
   columns,
@@ -46,7 +22,7 @@ export function DataTable<TData>({
   total,
   onPrevPage,
   onNextPage,
-}: Props<TData>) {
+}: DataTableProps<TData>) {
   const table = useReactTable({
     data,
     columns,
@@ -58,7 +34,7 @@ export function DataTable<TData>({
 
   return (
     <div className="space-y-4">
-      {/* Search centered */}
+      {/* Search */}
       <div className="flex justify-center">
         <Input
           placeholder="Search by email..."
@@ -74,22 +50,23 @@ export function DataTable<TData>({
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((header) => {
-                  const isEmailHeader = header.column.columnDef.header === "Email"
+                  // Uses the column ID instead of the header text to detect the email column.
+                  const isEmailHeader = header.column.id === "email"
                   return (
                     <TableHead key={header.id}>
                       <div className="flex items-center gap-2">
                         {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-
-                        {isEmailHeader ? (
+                        {isEmailHeader && (
                           <button
                             type="button"
                             className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
                             onClick={onToggleEmailSort}
                             title={`Sort email (${emailSort === "asc" ? "A→Z" : "Z→A"})`}
+                            aria-label={`Sort email ${emailSort === "asc" ? "descending" : "ascending"}`}
                           >
                             <ArrowUpDown className="h-4 w-4" />
                           </button>
-                        ) : null}
+                        )}
                       </div>
                     </TableHead>
                   )
@@ -120,10 +97,9 @@ export function DataTable<TData>({
         </Table>
       </div>
 
-      {/* Footer like your model */}
+      {/* Footer */}
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">Registered users: {total}</div>
-
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Items per page:</span>
