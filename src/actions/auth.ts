@@ -7,6 +7,7 @@ import { z } from "zod";
 import { LoginState } from "@/models/LoginState";
 import { LoginResponse } from "@/models/LoginResponse";
 import { loginRequest } from "@/services/authService";
+import { setAuthCookies } from "@/lib/auth/cookies";
 
 export default async function handleLogin(prevState: LoginState | null, formData: FormData): Promise<LoginState>{
 
@@ -26,23 +27,7 @@ export default async function handleLogin(prevState: LoginState | null, formData
 
   try {
     const data: LoginResponse = await loginRequest({ email, password });
-    
-    const cookieStore = await cookies();
-    cookieStore.set("access_token", data.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 60 * 60, // Access token expires after one hour
-    });
-    
-    cookieStore.set("refresh_token", data.refresh_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7 // Refresh token expires after seven days
-    })
+    await setAuthCookies(data);
     
     successfulLogin = true;
   } catch (e) {
