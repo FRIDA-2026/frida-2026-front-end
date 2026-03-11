@@ -1,9 +1,10 @@
 import { loginSchema } from "@/schemas/loginSchema";
+import { LoginResponse } from "@/models/LoginResponse";
 import { z } from "zod";
 
 const BACKEND_URL = process.env.BACKEND_URL;
 
-export async function loginRequest(credentials: z.infer<typeof loginSchema>) {
+export async function loginRequest(credentials: z.infer<typeof loginSchema>): Promise<LoginResponse> {
   
   if (!BACKEND_URL) {
     throw new Error("BACKEND_URL environment variable was not set.")
@@ -15,7 +16,7 @@ export async function loginRequest(credentials: z.infer<typeof loginSchema>) {
     body: JSON.stringify(credentials),
   });
 
-  const data = await response.json();
+  const data: LoginResponse = await response.json();
   if (!response.ok || !data.access_token) {
     throw new Error("Failed to authenticate. Try again.");
   }
