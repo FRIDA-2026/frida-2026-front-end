@@ -3,7 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, Pencil, UserX, Trash2 } from "lucide-react"
 
-import type { User } from "@/services/usersService"
+import type { User } from "@/models/user"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
