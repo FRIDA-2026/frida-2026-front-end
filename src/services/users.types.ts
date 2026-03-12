@@ -12,4 +12,5 @@ export type ListUsersParams = {
   limit: number
   offset: number
   email?: string
+  email__like?: string
 }
