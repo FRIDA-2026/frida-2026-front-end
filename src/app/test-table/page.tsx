@@ -1,10 +1,8 @@
-import { listUsers, type User } from "@/services/usersService"
+import { listUsers } from "@/services/usersService"
+import type { User } from "@/models/user"
 import { TableWrapper } from "./table-wrapper"
 /*import { redirect } from "next/navigation"*/
-
-type PageProps = {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>
-}
+import type { PageProps } from "@/models/pageProps"
 
 function asString(v: string | string[] | undefined) {
   if (!v) return ""
@@ -17,16 +15,12 @@ function asNumber(v: string | string[] | undefined, fallback: number) {
   return Number.isFinite(n) && n > 0 ? n : fallback
 }
 
-function looksLikeEmailQuery(q: string) {
-// Sends to the backend only when an email address appears (avoids email=admin => zero results)
-  return q.includes("@")
-}
-
 export default async function TestTablePage({ searchParams }: PageProps) {
-  const sp = (await searchParams) ?? {}
+  // unwrap searchParams if it's a Promise
+  const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {}
 
   const page = asNumber(sp.page, 1)
-  const perPage = asNumber(sp.per_page, 5) // default 5
+  const perPage = asNumber(sp.per_page, 5)
   const search = asString(sp.search).trim()
 
   const limit = perPage
@@ -38,7 +32,7 @@ export default async function TestTablePage({ searchParams }: PageProps) {
     const res = await listUsers({
       limit,
       offset,
-      email: search && looksLikeEmailQuery(search) ? search : undefined,
+      email__like: search || undefined,
     })
     data = { items: res.items, total: res.total }
     // This is if you have the token (normal operation)
@@ -53,10 +47,8 @@ export default async function TestTablePage({ searchParams }: PageProps) {
 //to access (test-table) without a token
   } catch (e: any) {
     if (String(e?.message || "").includes("Missing auth_token")) {
-      // Without a token: it doesn't redirect and doesn't break the code, it just shows an empty space.
-      data = { items: [], total: 0 }
+      data = { items: [], total: 0 } // show empty data if no token
     } else {
-      // Without a token: it doesn't redirect and doesn't break the code, it just shows an empty space.
       throw e
     }
   }
