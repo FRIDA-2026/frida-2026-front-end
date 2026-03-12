@@ -2,7 +2,6 @@
 
 import { loginSchema } from "@/schemas/loginSchema";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { z } from "zod";
 import { LoginState } from "@/models/LoginState";
 import { LoginResponse } from "@/models/LoginResponse";
