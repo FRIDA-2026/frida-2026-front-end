@@ -14,6 +14,7 @@ export async function listUsers(params: ListUsersParams): Promise<UsersListRespo
   url.searchParams.set("limit", String(params.limit))
   url.searchParams.set("offset", String(params.offset))
   if (params.email) url.searchParams.set("email", params.email)
+  if (params.email__like) url.searchParams.set("email__like", params.email__like)
 
   const res = await fetch(url.toString(), {
     method: "GET",
