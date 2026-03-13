@@ -1,8 +1,8 @@
 import { listUsers } from "@/services/usersService"
 import type { User } from "@/models/user"
-import { TableWrapper } from "./table-wrapper"
+import { TableWrapper } from "@/components/data-table/table-wrapper"
 /*import { redirect } from "next/navigation"*/
-import type { PageProps } from "@/models/pageProps"
+import type { TestTablePageProps } from "@/models/TestTablePageProps"
 
 function asString(v: string | string[] | undefined) {
   if (!v) return ""
@@ -15,7 +15,7 @@ function asNumber(v: string | string[] | undefined, fallback: number) {
   return Number.isFinite(n) && n > 0 ? n : fallback
 }
 
-export default async function TestTablePage({ searchParams }: PageProps) {
+export default async function TestTablePage({ searchParams }: TestTablePageProps) {
   // unwrap searchParams if it's a Promise
   const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {}
 
