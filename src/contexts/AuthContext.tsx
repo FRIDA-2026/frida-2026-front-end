@@ -1,7 +1,9 @@
 "use client"
 
 import { User } from "@/models/user";
-import { createContext, ReactNode, useCallback, useEffect, useState } from "react";
+import { getAuthTokenFromCookies } from "@/utils/auth";
+import { createContext, useContext, ReactNode, useCallback, useEffect, useState } from "react";
+
 
 interface AuthState {
     user: User | null
@@ -10,11 +12,6 @@ interface AuthState {
     refresh: () => Promise<void>
 }
 
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`)
-    if (parts.length === 2) return parts.pop()?.split(";").shift();
-}
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -25,8 +22,7 @@ export function AuthProvider({children}: {children: ReactNode}){
     const fetchUser = useCallback(async () => {
         try {
             const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
-            const accessToken = getCookie("access_token");
-            console.log(accessToken)
+            const accessToken = await getAuthTokenFromCookies();
             const res = await fetch(`${BACKEND_URL}/api/v1/users/me`, {
                 method: "GET",
                 headers: { 
@@ -42,8 +38,7 @@ export function AuthProvider({children}: {children: ReactNode}){
             }
 
             const data = await res.json();
-            console.log(data)
-            setUser(data.user)
+            setUser(data);
         } catch (e) {
             setUser(null);
         } finally {
@@ -67,6 +62,14 @@ export function AuthProvider({children}: {children: ReactNode}){
         {children}
         </AuthContext.Provider>
     )
+}
+
+export function useAuth(): AuthState {
+    const ctx = useContext(AuthContext);
+    if (!ctx){
+        throw new Error ("useAuth must be used inside <AuthProvider>");
+    }
+    return ctx;
 }
 
 

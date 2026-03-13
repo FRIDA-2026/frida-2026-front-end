@@ -11,7 +11,6 @@ export default function Navbar(){
                 className="text-neutral-900 font-semibold text-lg cursor-pointer px-5 py-2"
                 onClick={() => {redirect("/")}}
             >Frida-2026</button>
-
             <div className="flex gap-4 ml-auto">
                 <button 
                     className="text-neutral-900 font-semibold text-base cursor-pointer
