@@ -2,11 +2,22 @@
 
 import * as React from "react"
 import type { DataTableProps } from "@/models/dataTableProps"
-import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table"
+import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table"
 import { ArrowUpDown } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
 export function DataTable<TData>({
   columns,
@@ -20,6 +31,7 @@ export function DataTable<TData>({
   page,
   perPage,
   total,
+  onPageChange,
   onPrevPage,
   onNextPage,
 }: DataTableProps<TData>) {
@@ -29,7 +41,7 @@ export function DataTable<TData>({
     getCoreRowModel: getCoreRowModel(),
   })
 
-  const totalPages = Math.max(1, Math.ceil(total / perPage))
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
   const rows = table.getRowModel().rows
 
   return (
@@ -40,7 +52,7 @@ export function DataTable<TData>({
           placeholder="Search by email..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full max-w-sm text-center"
+          className="w-full max-w-sm text-center border-slate-200"
         />
       </div>
 
@@ -53,9 +65,17 @@ export function DataTable<TData>({
                   // Uses the column ID instead of the header text to detect the email column.
                   const isEmailHeader = header.column.id === "email"
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead
+                      key={header.id}
+                      className="bg-blue-600 text-white font-bold"
+                    >
                       <div className="flex items-center gap-2">
-                        {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
                         {isEmailHeader && (
                           <button
                             type="button"
@@ -64,7 +84,7 @@ export function DataTable<TData>({
                             title={`Sort email (${emailSort === "asc" ? "A→Z" : "Z→A"})`}
                             aria-label={`Sort email ${emailSort === "asc" ? "descending" : "ascending"}`}
                           >
-                            <ArrowUpDown className="h-4 w-4" />
+                            <ArrowUpDown className="h-4 w-4 text-white" />
                           </button>
                         )}
                       </div>
@@ -78,7 +98,7 @@ export function DataTable<TData>({
           <TableBody>
             {rows.length ? (
               rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow key={row.id} className="hover:bg-muted/50">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -99,33 +119,68 @@ export function DataTable<TData>({
 
       {/* Footer */}
       <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">Registered users: {total}</div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Items per page:</span>
-            <select
-              className="h-9 rounded-md border bg-background px-2 text-sm"
-              value={itemsPerPage}
-              onChange={(e) => onPerPageChange(Number(e.target.value))}
-            >
-              {[5, 10, 25, 50].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Items per page:</span>
+          <select
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            value={itemsPerPage}
+            onChange={(e) => onPerPageChange(Number(e.target.value))}
+          >
+            {[1, 10, 25, 50].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <Button variant="outline" size="sm" onClick={onPrevPage} disabled={page <= 1}>
-            Previous
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onPrevPage}
+            disabled={page === 1}
+            className="h-9 w-9"
+          >
+            ‹
           </Button>
 
-          <div className="text-sm">
-            Page {page} of {totalPages}
-          </div>
+          {Array.from({ length: totalPages }, (_, i) => i + 1)
+            .filter((p) => {
+              return p === 1 || p === totalPages || Math.abs(p - page) <= 1;
+            })
+            .map((p, i, arr) => {
+              const prev = arr[i - 1];
 
-          <Button variant="outline" size="sm" onClick={onNextPage} disabled={page >= totalPages}>
-            Next
+              return (
+                <React.Fragment key={p}>
+                  {prev && p - prev > 1 && (
+                    <span className="px-2 text-muted-foreground">...</span>
+                  )}
+
+                  <Button
+                    variant={p === page ? 'default' : 'outline'}
+                    className={`h-9 w-9 rounded-full ${
+                      p === page
+                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        : ''
+                    }`}
+                    onClick={() => onPageChange(p)}
+                  >
+                    {p}
+                  </Button>
+                </React.Fragment>
+              );
+            })}
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onNextPage}
+            disabled={page === totalPages}
+            className="h-9 w-9"
+          >
+            ›
           </Button>
         </div>
       </div>

@@ -16,8 +16,8 @@ import {
 
 export function buildUserColumns(opts: {
   onEdit: (user: User) => void
-  onSoftDeleteNotImplemented: (user: User) => void
-  onHardDeleteNotImplemented: (user: User) => void
+  onSoftDelete: (user: User) => Promise<void>
+  onHardDelete: (user: User) => Promise<void>
 }): ColumnDef<User>[] {
   return [
     {
@@ -36,18 +36,51 @@ export function buildUserColumns(opts: {
       cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
     },
     {
-      accessorKey: "is_active",
+      accessorKey: "status",
       header: "Status",
       cell: ({ row }) => {
-        const raw = row.original.is_active
+        const status = row.original.status;
 
-        if (raw === undefined || raw === null) {
-          return <Badge variant="secondary">N/A</Badge> // ou "—"
+        const statusConfig = {
+          ACTIVE: {
+            label: "Active",
+            dot: "bg-emerald-500",
+            text: "text-emerald-700",
+          },
+          DISABLED: {
+            label: "Disabled",
+            dot: "bg-amber-500",
+            text: "text-amber-700",
+          },
+          DELETED: {
+            label: "Deleted",
+            dot: "bg-rose-500",
+            text: "text-rose-700",
+          },
+          PENDING: {
+            label: "Pending",
+            dot: "bg-sky-500",
+            text: "text-sky-700",
+          },
+        } as const;
+
+        const cfg = statusConfig[status] ?? {
+          label: status,
+          dot: "bg-gray-400",
+          text: "text-gray-600",
         }
 
-        return raw ? <Badge>Active</Badge> : <Badge variant="outline">Inactive</Badge>
+        return (
+          <div className="flex items-center gap-2 px-1">
+            <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
+            <span className={`text-sm font-medium ${cfg.text}`}>
+              {cfg.label}
+            </span>
+          </div>
+        );
       },
     },
+
     {
       id: "actions",
       header: "Actions",
@@ -71,17 +104,17 @@ export function buildUserColumns(opts: {
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={() => opts.onSoftDeleteNotImplemented(user)}>
+              <DropdownMenuItem onClick={() => opts.onSoftDelete(user)}>
                 <UserX className="mr-2 h-4 w-4" />
-                Disable (soft delete) — not implemented
+                Disable (soft delete)
               </DropdownMenuItem>
 
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
-                onClick={() => opts.onHardDeleteNotImplemented(user)}
+                onClick={() => opts.onHardDelete(user)}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Hard delete — not implemented
+                Hard delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
