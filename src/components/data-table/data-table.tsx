@@ -126,7 +126,7 @@ export function DataTable<TData>({
             value={itemsPerPage}
             onChange={(e) => onPerPageChange(Number(e.target.value))}
           >
-            {[1, 10, 25, 50].map((n) => (
+            {[5, 10, 25, 50].map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>
