@@ -16,6 +16,7 @@ export type DataTableProps<TData> = {
   page: number
   perPage: number
   total: number
+  onPageChange: (page: number) => void
   onPrevPage: () => void
   onNextPage: () => void
 }
