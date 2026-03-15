@@ -1,10 +1,10 @@
-**Testing /test-table**
+**Testing /userlist**
 
 **Originally:**
 
 The way the frontend was implemented, it uses the auth_token cookie to authenticate requests to the backend as a security measure. If the token does not exist, the system automatically redirects to /login, where the user must authenticate to obtain a valid token.
 
-The /test-table route contains an authentication guard (token check) that runs before rendering or loading the page data.
+The /userlist route contains an authentication guard (token check) that runs before rendering or loading the page data.
 
 Original Authentication Flow
 
@@ -19,7 +19,7 @@ if (!token) {
 
 **Adjustment Made:**
 
-To allow accessing /test-table without authentication (without a token), the original redirect was commented out and replaced with the logic below:
+To allow accessing /userlist without authentication (without a token), the original redirect was commented out and replaced with the logic below:
 
 catch (e: any) {
   if (String(e?.message || "").includes("Missing auth_token")) {
@@ -39,7 +39,7 @@ With this change:
 
 To view real data in the table, it is necessary to have a valid ACCESS TOKEN from the backend. To obtain it, you must generate users in the backend and use Swagger to obtain a valid access_token. Then follow the steps below:
 
-1) Open the page http://localhost:3000/test-table
+1) Open the page http://localhost:3000/userlist
 2) Open DevTools Press F12 → Console tab and run:
 
 document.cookie = "auth_token=YOUR_ACCESS_TOKEN_HERE; path=/; SameSite=Lax";
