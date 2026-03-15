@@ -1,14 +1,17 @@
-import "server-only"
-import { getAuthTokenFromCookies } from "@/utils/auth"
 import type { ListUsersParams, UsersListResponse } from "./users.types"
+import type { User } from "@/models/user"
 
-const BACKEND_URL = process.env.BACKEND_URL
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL
 
-export async function listUsers(params: ListUsersParams): Promise<UsersListResponse> {
-  if (!BACKEND_URL) throw new Error("BACKEND_URL environment variable was not set.")
-
-  const token = await getAuthTokenFromCookies()
+function requireConfig(token?: string) {
+  if (!BACKEND_URL) throw new Error("API URL not configured")
   if (!token) throw new Error("Missing auth_token")
+}
+
+export async function listUsers(params: ListUsersParams, token: string): Promise<UsersListResponse> {
+  requireConfig(token)
+
+    const API = BACKEND_URL!
 
   const url = new URL(`${BACKEND_URL}/api/v1/users/`)
   url.searchParams.set("limit", String(params.limit))
@@ -20,6 +23,7 @@ export async function listUsers(params: ListUsersParams): Promise<UsersListRespo
     method: "GET",
     headers: {
       "Content-Type": "application/json",
+      "Accept": "application/json",
       Authorization: `Bearer ${token}`,
     },
     cache: "no-store",
@@ -37,4 +41,53 @@ export async function listUsers(params: ListUsersParams): Promise<UsersListRespo
   }
 
   return data as UsersListResponse
+}
+
+export async function updateUser(userId: string, data: Partial<User>, token: string) {
+  requireConfig(token)
+
+  const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!res.ok) throw new Error(await res.text())
+  return await res.json()
+}
+
+export async function softDeleteUser(userId: string, token: string) {
+  requireConfig(token)
+
+  const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!res.ok) throw new Error(await res.text())
+  return true
+}
+
+export async function hardDeleteUser(userId: string, token: string) {
+  requireConfig(token)
+
+  const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}/permanent`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!res.ok) throw new Error(await res.text())
+  return true
 }
