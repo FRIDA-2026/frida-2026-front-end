@@ -1,50 +1,88 @@
+"use client"
+
+import handleLogin from "@/actions/auth";
+import { useActionState } from "react"
+import SignInButton from "../../../components/buttons/SignInButton";
+
 export default function LoginPage() {
+  const [state, formAction, isPending] = useActionState(handleLogin, null);
+  const inputClassName = "w-full px-4 py-3 rounded-lg text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all " 
+  const normalInputBorders = "border border-slate-300";
+  const errorInputBorders = "border border-red-500"
+  
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
         
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
             Frida <span className="text-blue-600">2026</span>
           </h1>
           <p className="text-sm text-slate-500 mt-2">
-            Acesso ao repositório de dados anonimizados
+            Access to the anonymized data repository
           </p>
         </div>
 
-        <form className="space-y-6">
+        {state?.error && (
+          <div className="flex items-center justify-center mb-6
+            bg-red-500 rounded-lg p-2
+            ">
+            <p className="text-white text-center font-bold text-md">{state.error}</p>
+          </div>
+        )}
+        
+        <form
+          action={formAction}
+          className="space-y-6"
+          noValidate
+        >
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
-              E-mail Institucional
+              Institutional Email
             </label>
             <input 
-              type="email" 
-              placeholder="pesquisador@instituicao.edu.br"
-              className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              name="email"
+              type="email"
+              placeholder="researcher@institution.edu"
+              className={
+                state?.details?.email?.errors[0]
+                  ? inputClassName + errorInputBorders
+                  : inputClassName + normalInputBorders
+              }
             />
+            {state?.details?.email && (
+              <p className="text-red-500 text-sm">{state.details.email.errors[0]}</p>
+            )}
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">
-              Senha de Acesso
+              Password
             </label>
-            <input 
+            <input
+              name="password"
               type="password" 
               placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              className={
+                state?.details?.password?.errors[0]
+                  ? inputClassName + errorInputBorders
+                  : inputClassName + normalInputBorders
+              }
             />
+            {state?.details?.password && (
+              <p role="alert" className="text-red-500 text-sm">{state.details.password.errors[0]}</p>
+            )}
           </div>
-
-          <button 
-            type="button"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md"
-          >
-            Entrar no Sistema
-          </button>
+          
+          
+          <SignInButton
+            isPending={isPending}
+          />
+          
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Não possui credenciais? <a href="#" className="text-blue-600 font-semibold hover:underline">Solicite acesso</a>
+          Don&apos;t have an account? <a href="#" className="text-blue-600 font-semibold hover:underline">Sign up</a>
         </div>
 
       </div>
