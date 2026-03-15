@@ -3,6 +3,7 @@ import type { User } from "@/models/user"
 import { TableWrapper } from "@/components/data-table/table-wrapper"
 /*import { redirect } from "next/navigation"*/
 import type { TestTablePageProps } from "@/models/TestTablePageProps"
+import { getAuthTokenFromCookies } from "@/utils/auth-server"
 
 function asString(v: string | string[] | undefined) {
   if (!v) return ""
@@ -28,12 +29,18 @@ export default async function TestTablePage({ searchParams }: TestTablePageProps
 
   let data: { items: User[]; total: number }
 
+  const token = (await getAuthTokenFromCookies()) ?? ""
+
   try {
-    const res = await listUsers({
-      limit,
-      offset,
-      email__like: search || undefined,
-    })
+    const res = await listUsers(
+      {
+        limit,
+        offset,
+        email__like: search || undefined,
+      },
+      token
+    )
+
     data = { items: res.items, total: res.total }
     // This is if you have the token (normal operation)
  /* } catch (e: any) {
@@ -55,7 +62,7 @@ export default async function TestTablePage({ searchParams }: TestTablePageProps
 
   return (
     <div className="container mx-auto py-10 space-y-4">
-      <h1 className="text-xl font-semibold text-center">User Management (test-table)</h1>
+      <h1 className="text-xl font-semibold text-center">User Management (userlist)</h1>
 
       <TableWrapper
         data={data.items}
