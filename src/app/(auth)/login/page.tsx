@@ -1,7 +1,7 @@
 "use client"
 
 import handleLogin from "@/actions/auth";
-import { useActionState } from "react"
+import { useActionState, useEffect } from "react"
 import SignInButton from "../../../components/buttons/SignInButton";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,10 +15,12 @@ export default function LoginPage() {
   const normalInputBorders = "border border-slate-300";
   const errorInputBorders = "border border-red-500";
 
-  if (state?.type === "success") {
-    refresh();
-    router.push("/");
-  }
+  useEffect(() => {
+    if (state?.type === "success") {
+      refresh();
+      router.push("/");
+    }
+  })
 
   return (
     <main className="min-h-screen flex items-center justify-center p-4">
