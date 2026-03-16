@@ -93,7 +93,7 @@ export default function LoginPage() {
           <SignInButton
             isPending={isPending}
           />
-          
+
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
