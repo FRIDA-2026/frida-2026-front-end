@@ -14,6 +14,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+   const STATUS_CONFIG: Record<string, { label: string; dot: string; text: string }> = {
+   ACTIVE: {
+     label: "Active",
+     dot: "bg-emerald-500",
+     text: "text-emerald-700",
+   },
+   DISABLED: {
+     label: "Disabled",
+     dot: "bg-amber-500",
+     text: "text-amber-700",
+   },
+   DELETED: {
+     label: "Deleted",
+     dot: "bg-rose-500",
+     text: "text-rose-700",
+   },
+   PENDING: {
+     label: "Pending",
+     dot: "bg-sky-500",
+     text: "text-sky-700",
+   },
+ }
+
+
 export function buildUserColumns(opts: {
   onEdit: (user: User) => void
   onSoftDelete: (user: User) => Promise<void>
@@ -41,30 +65,8 @@ export function buildUserColumns(opts: {
       cell: ({ row }) => {
         const status = row.original.status;
 
-        const statusConfig = {
-          ACTIVE: {
-            label: "Active",
-            dot: "bg-emerald-500",
-            text: "text-emerald-700",
-          },
-          DISABLED: {
-            label: "Disabled",
-            dot: "bg-amber-500",
-            text: "text-amber-700",
-          },
-          DELETED: {
-            label: "Deleted",
-            dot: "bg-rose-500",
-            text: "text-rose-700",
-          },
-          PENDING: {
-            label: "Pending",
-            dot: "bg-sky-500",
-            text: "text-sky-700",
-          },
-        } as const;
 
-        const cfg = statusConfig[status] ?? {
+        const cfg = STATUS_CONFIG[status] ?? {
           label: status,
           dot: "bg-gray-400",
           text: "text-gray-600",

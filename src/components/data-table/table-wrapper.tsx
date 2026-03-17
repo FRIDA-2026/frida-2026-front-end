@@ -8,7 +8,6 @@ import type { User } from "@/models/user"
 import { DataTable } from "./data-table"
 import { buildUserColumns } from "./columns"
 import { softDeleteUser, hardDeleteUser } from "@/services/usersService"
-import { getTokenFromCookie } from "@/utils/auth-client"
 
 type EmailSort = "asc" | "desc"
 
@@ -18,13 +17,20 @@ type Props = {
   page: number
   perPage: number
   search: string
+  sort:"asc" | "desc" //novo
 }
 
-export function TableWrapper({ data, total, page, perPage, search }: Props) {
+export function TableWrapper({ data, total, page, perPage, search, sort }: Props) {
   const router = useRouter()
-  const sp = useSearchParams()
-  const sortParam = sp?.get("sort")
-  const emailSort: EmailSort = sortParam === "desc" ? "desc" : "asc"
+
+const sp = useSearchParams()
+  const emailSort: EmailSort = sort
+/*
+const onToggleEmailSort = React.useCallback(() => {
+  const nextOrder = orderParam === "asc" ? "desc" : "asc"
+  pushParams({ sort: sortParam, order: nextOrder })
+}, [sortParam, orderParam, pushParams])
+*/
 
   const [searchDraft, setSearchDraft] = React.useState(search)
 
@@ -45,7 +51,8 @@ export function TableWrapper({ data, total, page, perPage, search }: Props) {
 
       const qs = params.toString()
 
-      router.replace(qs ? `/userlist?${qs}` : "/userlist", { scroll: false })
+     const pathname = window.location.pathname;
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     },
     [router, sp]
   )
@@ -83,56 +90,41 @@ export function TableWrapper({ data, total, page, perPage, search }: Props) {
 
   const onToggleEmailSort = React.useCallback(() => {
     const next = emailSort === "asc" ? "desc" : "asc"
-    pushParams({ sort: next })
+    pushParams({ sort: next, sort_by: "email", page: "1" })
   }, [emailSort, pushParams])
 
-  const sortedData = React.useMemo(() => {
+  // Não precisa de sortedData, use data direto
+  /* const sortedData = React.useMemo(() => {
     const copy = [...data]
     copy.sort((a, b) => a.email.localeCompare(b.email))
 
     if (emailSort === "desc") copy.reverse()
 
     return copy
-  }, [data, emailSort])
+  }, [data, emailSort])*/
 
-  function requireToken(): string | null {
-    const token = getTokenFromCookie()
 
-    if (!token) {
-      alert("Token not found. Please log in again.")
-      return null
-    }
-
-    return token
-  }
-
-  const handleSoftDelete = React.useCallback(
-    async (u: User) => {
-      const token = requireToken()
-      if (!token) return
-
-      if (
-        !window.confirm(
-          `Are you sure you want to disable (soft delete) the user ${u.email}?`
-        )
-      )
-        return
-
-      try {
-        await softDeleteUser(String(u.id), token)
-        router.refresh()
-      } catch (err: any) {
-        alert("Error disabling user: " + (err?.message ?? "Unknown error"))
-      }
-    },
-    [router]
-  )
-
-  const handleHardDelete = React.useCallback(
+ const handleSoftDelete = React.useCallback(
   async (u: User) => {
-    const token = requireToken()
-    if (!token) return
+    if (
+      !window.confirm(
+        `Are you sure you want to disable (soft delete) the user ${u.email}?`
+      )
+    )
+      return
 
+    try {
+      await softDeleteUser(String(u.id))
+      router.refresh()
+    } catch (err: any) {
+      alert("Error disabling user: " + (err?.message ?? "Unknown error"))
+    }
+  },
+  [router]
+)
+
+const handleHardDelete = React.useCallback(
+  async (u: User) => {
     // You can only hard delete if it has already been soft deleted.
     if (u.status !== "DELETED") {
       alert("You can only permanently delete users who have already been soft deleted.")
@@ -147,7 +139,7 @@ export function TableWrapper({ data, total, page, perPage, search }: Props) {
       return
 
     try {
-      await hardDeleteUser(String(u.id), token)
+      await hardDeleteUser(String(u.id))
       router.refresh()
     } catch (err: any) {
       alert(
@@ -174,7 +166,7 @@ export function TableWrapper({ data, total, page, perPage, search }: Props) {
   return (
     <DataTable<User>
       columns={columns}
-      data={sortedData}
+      data={data}
       total={total}
       page={page}
       perPage={perPage}
