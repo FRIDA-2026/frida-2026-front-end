@@ -145,7 +145,7 @@ export default function SignUpPage() {
 
                         <div className="mt-4">
                             <SignUpButton
-                                isPending={false}
+                                isPending={isPending}
                             />
                         </div>
 
