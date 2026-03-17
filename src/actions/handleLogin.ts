@@ -3,7 +3,7 @@
 import { loginSchema } from "@/schemas/loginSchema";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { LoginState } from "@/models/LoginState";
+import { LoginState } from "@/models/auth/LoginState";
 import { LoginResponse } from "@/models/LoginResponse";
 import { loginRequest } from "@/services/authService";
 import { setAuthCookies } from "@/lib/auth/cookies";

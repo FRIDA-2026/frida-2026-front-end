@@ -1,6 +1,6 @@
 "use client"
 
-import handleLogin from "@/actions/auth";
+import handleLogin from "@/actions/handleLogin";
 import { useActionState } from "react"
 import { useRouter } from "next/navigation";
 import SignInButton from "../../../components/buttons/SignInButton";
