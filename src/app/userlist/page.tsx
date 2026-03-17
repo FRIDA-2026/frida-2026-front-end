@@ -1,35 +1,30 @@
 import { listUsers } from "@/services/usersService"
 import type { User } from "@/models/user"
 import { TableWrapper } from "@/components/data-table/table-wrapper"
-/*import { redirect } from "next/navigation"*/
-import type { TestTablePageProps } from "@/models/TestTablePageProps"
+import { redirect } from "next/navigation"
+import type { UserListPageProps } from "@/models/UserListPageProps"
 import { getAuthTokenFromCookies } from "@/utils/auth-server"
+import { asString, asNumber } from "@/utils/params"
 
-function asString(v: string | string[] | undefined) {
-  if (!v) return ""
-  return Array.isArray(v) ? v[0] ?? "" : v
-}
-
-function asNumber(v: string | string[] | undefined, fallback: number) {
-  const s = asString(v)
-  const n = Number(s)
-  return Number.isFinite(n) && n > 0 ? n : fallback
-}
-
-export default async function TestTablePage({ searchParams }: TestTablePageProps) {
+export default async function UserListPage({ searchParams }: UserListPageProps) {
   // unwrap searchParams if it's a Promise
   const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {}
 
   const page = asNumber(sp.page, 1)
-  const perPage = asNumber(sp.per_page, 5)
+  const perPage = asNumber(sp.per_page, 10)
   const search = asString(sp.search).trim()
+const sort = asString(sp.sort) === "desc" ? "desc" : "asc" 
 
   const limit = perPage
   const offset = (page - 1) * limit
 
   let data: { items: User[]; total: number }
 
-  const token = (await getAuthTokenFromCookies()) ?? ""
+  const token = await getAuthTokenFromCookies()
+
+  if (!token) {
+    redirect("/login")
+  }
 
   try {
     const res = await listUsers(
@@ -37,27 +32,15 @@ export default async function TestTablePage({ searchParams }: TestTablePageProps
         limit,
         offset,
         email__like: search || undefined,
+        sort_by: "email",   // ← novo
+        order: sort,        // ← novo
       },
       token
     )
 
     data = { items: res.items, total: res.total }
-    // This is if you have the token (normal operation)
- /* } catch (e: any) {
-    if (String(e?.message || "").includes("Missing auth_token")) {
-     redirect("/login")
-    }
-    throw e
-  }
-*/
-
-//to access (test-table) without a token
   } catch (e: any) {
-    if (String(e?.message || "").includes("Missing auth_token")) {
-      data = { items: [], total: 0 } // show empty data if no token
-    } else {
-      throw e
-    }
+    throw e
   }
 
   return (
@@ -70,6 +53,7 @@ export default async function TestTablePage({ searchParams }: TestTablePageProps
         page={page}
         perPage={perPage}
         search={search}
+        sort={sort} 
       />
     </div>
   )
