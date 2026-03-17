@@ -13,4 +13,6 @@ export type ListUsersParams = {
   offset: number
   email?: string
   email__like?: string
+  sort_by?: string     // campo de ordenação, ex: "email"
+  order?: "asc" | "desc" // direção da ordenação
 }
