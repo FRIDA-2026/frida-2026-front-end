@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 interface FormInputFieldProps {
     name: string,
@@ -21,8 +22,10 @@ export default function FormInputField({name, label, error, errorDetails, isSecr
     } else {
         hide = false;
     }
-
+    
     const [ isCensored, setIsCensored ] = useState<boolean>(hide);
+    const eyeSvgPath = isCensored  ? "/FormInputField/eye-closed-svgrepo-com.svg" : "/FormInputField/eye-svgrepo-com.svg";
+
     function toggleCensor(){
         setIsCensored(!isCensored);
     }
@@ -50,7 +53,11 @@ export default function FormInputField({name, label, error, errorDetails, isSecr
                     />
                     <button type="button" onClick={toggleCensor}
                         className="text-slate-900 ml-auto pl-2"
-                    >Show</button>
+                    >
+                        <Image src={eyeSvgPath} alt="Show/Hide Password" width={18} height={18}/>
+                    </button>
+
+
                 </div>
                 <p className="text-red-500 text-sm">{errorDetails}</p>
             </div>
