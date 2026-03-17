@@ -11,7 +11,7 @@ interface FormInputFieldProps {
 }
 
 export default function FormInputField({name, label, error, errorDetails, isSecret = false}: FormInputFieldProps){
-    const inputClassName = "w-full px-4 py-3 rounded-lg text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all " 
+    const inputClassName = "flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all " 
     const normalInputBorders = "border border-2 border-slate-200";
     const errorInputBorders = "border border-red-500";
 
@@ -32,22 +32,26 @@ export default function FormInputField({name, label, error, errorDetails, isSecr
             <>
             <div className="flex-1">
                 <p className="text-slate-900 font-semibold">{label}</p>
-                <input
-                    name={name}
-                    type={
-                        isCensored
-                        ? "password"
-                        : undefined
-                    }
+                <div
                     className={
                         error
                         ? inputClassName + errorInputBorders
                         : inputClassName + normalInputBorders
                     }
-                />
-                <button type="button" onClick={toggleCensor}
-                    className="text-slate-900"
-                >Show</button>
+                >
+                    <input
+                        name={name}
+                        type={
+                            isCensored
+                            ? "password"
+                            : undefined
+                        }
+                        className="flex-1 min-w-0 bg-transparent outline-none border-none"
+                    />
+                    <button type="button" onClick={toggleCensor}
+                        className="text-slate-900 ml-auto pl-2"
+                    >Show</button>
+                </div>
                 <p className="text-red-500 text-sm">{errorDetails}</p>
             </div>
         </>)
@@ -56,14 +60,23 @@ export default function FormInputField({name, label, error, errorDetails, isSecr
             <>
             <div className="flex-1">
                 <p className="text-slate-900 font-semibold">{label}</p>
-                <input
-                    name={name}
-                    className={
-                        error
-                        ? inputClassName + errorInputBorders
-                        : inputClassName + normalInputBorders
-                    }
-                />
+                    <div
+                        className={
+                            error
+                            ? inputClassName + errorInputBorders
+                            : inputClassName + normalInputBorders
+                        }
+                    >
+                        <input
+                            name={name}
+                            type={
+                                isCensored
+                                ? "password"
+                                : undefined
+                            }
+                            className="flex-1 min-w-0 bg-transparent outline-none border-none"
+                        />
+                    </div>
                 <p className="text-red-500 text-sm">{errorDetails}</p>
             </div>
         </>
