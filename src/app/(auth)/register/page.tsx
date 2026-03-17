@@ -4,11 +4,19 @@ import handleRegister from "@/actions/handleRegister";
 import ErrorBox from "@/components/alerts/ErrorBox";
 import SignUpButton from "@/components/buttons/SignUpButton";
 import FormInputField from "@/components/fields/FormInputField";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function SignUpPage() {
     const [state, formAction, isPending] = useActionState(handleRegister, null);
+    const router = useRouter();
 
+    useEffect(() => {
+        if (state?.type === "success") {
+            // refresh(); //used to update navbar
+            router.push("/");
+        }
+    })
 
     return (
         <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
@@ -39,32 +47,32 @@ export default function SignUpPage() {
                     <div className="flex flex-col gap-4">
                         <div className="flex gap-7">
                             <FormInputField
-                                name="firstName"
+                                name="first_name"
                                 label="First Name"
-                                error={state?.type === "fail" && !!state?.details?.firstName}
+                                error={state?.type === "fail" && !!state?.details?.first_name}
                                 errorDetails={
-                                        state?.type === "fail" && state?.details?.firstName
-                                            ? state.details.firstName.errors[0]
+                                        state?.type === "fail" && state?.details?.first_name
+                                            ? state.details.first_name.errors[0]
                                             : undefined
                                     }
                             />
                             <FormInputField
-                                name="middleName"
+                                name="middle_name"
                                 label="Middle Name (Optional)"
-                                error={state?.type === "fail" && !!state?.details?.middleName}
+                                error={state?.type === "fail" && !!state?.details?.middle_name}
                                 errorDetails={
-                                        state?.type === "fail" && state?.details?.middleName
-                                            ? state.details.middleName.errors[0]
+                                        state?.type === "fail" && state?.details?.middle_name
+                                            ? state.details.middle_name.errors[0]
                                             : undefined
                                     }
                             />
                             <FormInputField
-                                name="lastName"
+                                name="last_name"
                                 label="Last Name"
-                                error={state?.type === "fail" && !!state?.details?.lastName}
+                                error={state?.type === "fail" && !!state?.details?.last_name}
                                 errorDetails={
-                                        state?.type === "fail" && state?.details?.lastName
-                                            ? state.details.lastName.errors[0]
+                                        state?.type === "fail" && state?.details?.last_name
+                                            ? state.details.last_name.errors[0]
                                             : undefined
                                     }
                             />
@@ -97,12 +105,12 @@ export default function SignUpPage() {
                             />
                     
                             <FormInputField 
-                                name="confirmPassword"
+                                name="password_confirmation"
                                 label="Confirm password"
-                                error={state?.type === "fail" && !!state?.details?.confirmPassword}
+                                error={state?.type === "fail" && !!state?.details?.password_confirmation}
                                 errorDetails={
-                                        state?.type === "fail" && state?.details?.confirmPassword
-                                            ? state.details.confirmPassword.errors[0]
+                                        state?.type === "fail" && state?.details?.password_confirmation
+                                            ? state.details.password_confirmation.errors[0]
                                             : undefined
                                     }
                             />
@@ -111,12 +119,12 @@ export default function SignUpPage() {
 
                         <div>
                             <FormInputField 
-                                name="securityQuestion"
+                                name="security_question"
                                 label="Security question"
-                                error={state?.type === "fail"  && !!state?.details?.securityQuestion}
+                                error={state?.type === "fail"  && !!state?.details?.security_question}
                                 errorDetails={
-                                        state?.type === "fail" && state?.details?.securityQuestion
-                                            ? state.details.securityQuestion.errors[0]
+                                        state?.type === "fail" && state?.details?.security_question
+                                            ? state.details.security_question.errors[0]
                                             : undefined
                                     }
                             />
@@ -124,12 +132,12 @@ export default function SignUpPage() {
 
                         <div>
                             <FormInputField 
-                                name="securityAnswer"
+                                name="security_answer"
                                 label="Security Answer"
-                                error={state?.type === "fail" && !!state?.details?.securityAnswer}
+                                error={state?.type === "fail" && !!state?.details?.security_answer}
                                 errorDetails={
-                                        state?.type === "fail" && state?.details?.securityAnswer
-                                            ? state.details.securityAnswer.errors[0]
+                                        state?.type === "fail" && state?.details?.security_answer
+                                            ? state.details.security_answer.errors[0]
                                             : undefined
                                     }
                             />

@@ -2,6 +2,7 @@
 
 import { RegisterState } from "@/models/auth/RegisterState";
 import { registerSchema } from "@/schemas/registerSchema";
+import { registerRequest } from "@/services/auth/registerService";
 import { z } from "zod";
 
 export default async function handleRegister(prevState: RegisterState | null, formData: FormData): Promise<RegisterState>{
@@ -17,15 +18,37 @@ export default async function handleRegister(prevState: RegisterState | null, fo
     }
 
     const { 
-        firstName, 
-        middleName, 
-        lastName, 
+        first_name, 
+        middle_name, 
+        last_name, 
         email, 
         password, 
-        confirmPassword, 
-        securityQuestion, 
-        securityAnswer
+        password_confirmation, 
+        security_question, 
+        security_answer
     } = validatedRegisterFields.data;
+
+    try {
+        await registerRequest({
+            first_name, 
+            middle_name, 
+            last_name, 
+            email, 
+            password, 
+            password_confirmation, 
+            security_question, 
+            security_answer
+        })
+
+    } catch (e) {
+        const error = e instanceof Error
+            ? e.message
+            : "Something went wrong"
+        return {
+            type: "fail",
+            error: error
+        };
+    }
 
     return {
         type: "success"

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LoginState } from "@/models/auth/LoginState";
 import { LoginResponse } from "@/models/LoginResponse";
-import { loginRequest } from "@/services/authService";
+import { loginRequest } from "@/services/auth/loginService";
 import { setAuthCookies } from "@/lib/auth/cookies";
 
 export default async function handleLogin(prevState: LoginState | null, formData: FormData): Promise<LoginState>{
