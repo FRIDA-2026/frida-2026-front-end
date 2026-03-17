@@ -3,9 +3,10 @@
 import handleRegister from "@/actions/handleRegister";
 import ErrorBox from "@/components/alerts/ErrorBox";
 import SignUpButton from "@/components/buttons/SignUpButton";
-import FormInputField from "@/components/fields/FormInputField";
-import { useActionState, useEffect } from "react";
+import FormInputField from "@/components/inputFields/FormInputField";
+import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import RequirementCircle from "@/components/misc/RequirementCircle";
 
 export default function SignUpPage() {
     const [state, formAction, isPending] = useActionState(handleRegister, null);
@@ -18,9 +19,27 @@ export default function SignUpPage() {
         }
     })
 
+    const [ passwordField, setPasswordField ] = useState<string>("");
+
+    const [ characterReq, setCharacterReq ] = useState<boolean>(false);
+    const [ upperCaseReq, setUpperCaseReq ] = useState<boolean>(false);
+    const [ lowerCaseReq, setLowerCaseReq ] = useState<boolean>(false);
+    const [ specialCharReq, setSpecialCharReq ] = useState<boolean>(false);
+
+    function handlePasswordChange(event: ChangeEvent<HTMLInputElement>){
+        const value = event.target.value;
+        
+        setCharacterReq(value.length >= 8);
+        setUpperCaseReq(/[A-Z]/.test(value));
+        setLowerCaseReq(/[a-z]/.test(value));
+        setSpecialCharReq(/[!@#$%^&*]/.test(value));
+
+        setPasswordField(value);
+    }
+
     return (
         <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-            <div className="max-w-5xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+            <div className="max-w-6xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10">
                 
                 <div className="text-left mb-6">
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
@@ -97,6 +116,8 @@ export default function SignUpPage() {
                                 name="password"
                                 label="Password"
                                 isSecret={true}
+                                onChange={handlePasswordChange}
+                                value={passwordField}
                                 error={state?.type === "fail" && !!state?.details?.password}
                                 errorDetails={
                                         state?.type === "fail" && state?.details?.password
@@ -117,6 +138,25 @@ export default function SignUpPage() {
                                     }
                             />
 
+                        </div>
+
+                        <div className="grid grid-cols-2 grid-rows-2 gap-2">
+                            <RequirementCircle
+                                label="At least 8 characters"
+                                check={characterReq}
+                            />
+                            <RequirementCircle
+                                label="One upper case letter"
+                                check={upperCaseReq}
+                            />
+                            <RequirementCircle
+                                label="One lower case letter"
+                                check={lowerCaseReq}
+                            />
+                            <RequirementCircle
+                                label="One special character (@, !, #, $, %, ^, &, *)"
+                                check={specialCharReq}
+                            />
                         </div>
 
                         <div>

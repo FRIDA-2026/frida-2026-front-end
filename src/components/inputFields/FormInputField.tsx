@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ChangeEventHandler, useState } from "react";
 import Image from "next/image";
 
 interface FormInputFieldProps {
@@ -9,11 +9,13 @@ interface FormInputFieldProps {
     error: boolean,
     errorDetails?: string,
     isSecret?: boolean,
+    onChange?: ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined,
+    value?: string | number | readonly string[] | undefined,
 }
 
-export default function FormInputField({name, label, error, errorDetails, isSecret = false}: FormInputFieldProps){
+export default function FormInputField({name, label, error, errorDetails, isSecret, onChange, value}: FormInputFieldProps){
     const inputClassName = "flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all " 
-    const normalInputBorders = "border border-2 border-slate-200";
+    const normalInputBorders = "border-2 border-slate-200";
     const errorInputBorders = "border border-red-500";
 
     let hide: boolean;
@@ -44,6 +46,8 @@ export default function FormInputField({name, label, error, errorDetails, isSecr
                 >
                     <input
                         name={name}
+                        onChange={onChange}
+                        value={value}
                         type={
                             isCensored
                             ? "password"
@@ -75,6 +79,8 @@ export default function FormInputField({name, label, error, errorDetails, isSecr
                         }
                     >
                         <input
+                            onChange={onChange}
+                            value={value}
                             name={name}
                             type={
                                 isCensored
