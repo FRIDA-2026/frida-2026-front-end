@@ -96,6 +96,7 @@ export default function SignUpPage() {
                             <FormInputField 
                                 name="password"
                                 label="Password"
+                                isSecret={true}
                                 error={state?.type === "fail" && !!state?.details?.password}
                                 errorDetails={
                                         state?.type === "fail" && state?.details?.password
@@ -107,6 +108,7 @@ export default function SignUpPage() {
                             <FormInputField 
                                 name="password_confirmation"
                                 label="Confirm password"
+                                isSecret={true}
                                 error={state?.type === "fail" && !!state?.details?.password_confirmation}
                                 errorDetails={
                                         state?.type === "fail" && state?.details?.password_confirmation
