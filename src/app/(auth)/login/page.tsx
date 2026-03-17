@@ -2,10 +2,12 @@
 
 import handleLogin from "@/actions/auth";
 import { useActionState } from "react"
+import { useRouter } from "next/navigation";
 import SignInButton from "../../../components/buttons/SignInButton";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(handleLogin, null);
+  const router = useRouter();
   const inputClassName = "w-full px-4 py-3 rounded-lg text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all " 
   const normalInputBorders = "border border-slate-300";
   const errorInputBorders = "border border-red-500"
@@ -82,7 +84,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Don&apos;t have an account? <a href="#" className="text-blue-600 font-semibold hover:underline">Sign up</a>
+          Don&apos;t have an account? <a onClick={() => router.push("/register")} className="text-blue-600 font-semibold hover:underline hover:cursor-pointer">Sign up</a>
         </div>
 
       </div>
