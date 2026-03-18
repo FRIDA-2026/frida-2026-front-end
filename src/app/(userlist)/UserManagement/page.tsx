@@ -32,8 +32,8 @@ const sort = asString(sp.sort) === "desc" ? "desc" : "asc"
         limit,
         offset,
         email__like: search || undefined,
-        sort_by: "email",   // ← novo
-        order: sort,        // ← novo
+        sort_by: "email",   
+        order: sort,        
       },
       token
     )
