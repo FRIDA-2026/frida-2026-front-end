@@ -6,7 +6,7 @@ import { getAuthTokenFromCookies } from "@/utils/auth-server"
 
 
 const authToken = await getAuthTokenFromCookies()
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL
+const BACKEND_URL = process.env.BACKEND_URL
 
 function requireConfig() {
   if (!BACKEND_URL) {
@@ -104,7 +104,7 @@ export async function softDeleteUser(userId: string) {
     method: "DELETE",
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${authToken}`, // <-- ENVIE O TOKEN NO HEADER
+      Authorization: `Bearer ${authToken}`, 
     },
     credentials: "include",
   })
@@ -126,7 +126,7 @@ export async function hardDeleteUser(userId: string) {
     method: "DELETE",
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${authToken}`, // <-- ENVIE O TOKEN NO HEADER
+      Authorization: `Bearer ${authToken}`, 
     },
     credentials: "include",
   })
