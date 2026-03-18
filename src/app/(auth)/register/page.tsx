@@ -40,7 +40,7 @@ export default function SignUpPage() {
 
     return (
       <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <div className="flex gap-10 bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10">
+        <div className="flex animate-fade-up [animation-delay:200ms] gap-10 bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10">
           <RegisterPageBanner />
               <div>
                 <div className="text-left mt-6 mb-6">
