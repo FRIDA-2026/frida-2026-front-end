@@ -17,7 +17,7 @@ type Props = {
   page: number
   perPage: number
   search: string
-  sort:"asc" | "desc" //novo
+  sort:"asc" | "desc" 
 }
 
 export function TableWrapper({ data, total, page, perPage, search, sort }: Props) {
@@ -25,12 +25,6 @@ export function TableWrapper({ data, total, page, perPage, search, sort }: Props
 
 const sp = useSearchParams()
   const emailSort: EmailSort = sort
-/*
-const onToggleEmailSort = React.useCallback(() => {
-  const nextOrder = orderParam === "asc" ? "desc" : "asc"
-  pushParams({ sort: sortParam, order: nextOrder })
-}, [sortParam, orderParam, pushParams])
-*/
 
   const [searchDraft, setSearchDraft] = React.useState(search)
 
@@ -38,7 +32,6 @@ const onToggleEmailSort = React.useCallback(() => {
     setSearchDraft(search)
   }, [search])
 
-  const deferredSearch = React.useDeferredValue(searchDraft)
 
   const pushParams = React.useCallback(
     (patch: Record<string, string>) => {
@@ -59,13 +52,13 @@ const onToggleEmailSort = React.useCallback(() => {
 
   React.useEffect(() => {
     const t = window.setTimeout(() => {
-      if (deferredSearch !== search) {
-        pushParams({ page: "1", search: deferredSearch })
-      }
-    }, 300)
+    if (searchDraft !== search) {
+      pushParams({ page: "1", search: searchDraft });
+    }
+  }, 300);
 
-    return () => window.clearTimeout(t)
-  }, [deferredSearch, pushParams, search])
+  return () => window.clearTimeout(t);
+}, [searchDraft, pushParams, search]);
 
   const onSearchChange = React.useCallback((value: string) => {
     setSearchDraft(value)
@@ -92,16 +85,6 @@ const onToggleEmailSort = React.useCallback(() => {
     const next = emailSort === "asc" ? "desc" : "asc"
     pushParams({ sort: next, sort_by: "email", page: "1" })
   }, [emailSort, pushParams])
-
-  // Não precisa de sortedData, use data direto
-  /* const sortedData = React.useMemo(() => {
-    const copy = [...data]
-    copy.sort((a, b) => a.email.localeCompare(b.email))
-
-    if (emailSort === "desc") copy.reverse()
-
-    return copy
-  }, [data, emailSort])*/
 
 
  const handleSoftDelete = React.useCallback(
