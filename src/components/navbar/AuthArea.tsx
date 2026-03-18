@@ -15,9 +15,9 @@ export default function AuthArea() {
 
     if (isAuthenticated) {
       return (
-        <label className="font-semibold text-base text-neutral-900">
+        <p className="font-semibold text-base text-neutral-900">
           Welcome back, {user?.first_name}
-        </label>
+        </p>
       )
     }
 
