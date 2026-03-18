@@ -1,0 +1,42 @@
+export default function RegisterPageBanner() {
+  const benefits = [
+      { id: 1, icon: "🔒", text: "Anonnymization with mathematical differential privacy" },
+      { id: 2, icon: "⚡", text: "Fast dataset uploading and publishing" },
+      { id: 3, icon: "📜", text: "Comformity with privacy laws" },
+  ];
+  
+  return (
+    <div className="rounded-lg relative overflow-hidden min-w-sm max-w-sm px-10 py-10 bg-linear-to-r from-blue-700 to-blue-500">
+      
+      <div className="absolute inset-0 opacity-[0.20] bg-[linear-gradient(#5EEAD4_1px,transparent_1px),linear-gradient(90deg,#5EEAD4_1px,transparent_1px)] bg-size-[32px_32px]" />
+      <div className="text-left">
+        
+        <h2 className="font-bold text-xl mb-10">Frida 2026</h2>
+        
+        <div className="grid col-1 gap-1.5">
+            <h1 className="font-bold text-3xl">Open Science,</h1>
+            <h1 className="font-bold text-3xl text-blue-200">protected</h1>
+            <h1 className="font-bold text-3xl">identities.</h1>
+            
+            <p className="font-semibold italic mt-3">Publish or download annonymized datasets with mathematical privacy guarantees. No burocracy, no risk of comformity.</p>
+        </div>
+        
+          
+        <div className="grid col-1 gap-3 border border-[#ffffff1a] mt-7 bg-[#ffffff0d] px-2 py-3 rounded-lg">
+          <p className="font-bold text-lg mb-2">Our service offers:</p>
+          {benefits.map((benefit) => (
+            <div
+              className="flex gap-2"
+              key={benefit.id}
+            >
+              <p>{benefit.icon}</p>
+              <p
+                className="font-semibold italic text-sm"
+              >{benefit.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

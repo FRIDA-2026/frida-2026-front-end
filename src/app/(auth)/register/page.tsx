@@ -7,6 +7,7 @@ import FormInputField from "@/components/inputFields/FormInputField";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RequirementCircle from "@/components/misc/RequirementCircle";
+import RegisterPageBanner from "@/components/misc/RegisterPageBanner";
 
 export default function SignUpPage() {
     const [state, formAction, isPending] = useActionState(handleRegister, null);
@@ -38,16 +39,14 @@ export default function SignUpPage() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-            <div className="max-w-6xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10">
-                
-                <div className="text-left mb-6">
+      <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+        <div className="flex gap-10 bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10">
+          <RegisterPageBanner />
+              <div>
+                <div className="text-left mt-6 mb-6">
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
                         Create an Account
                     </h1>
-                    <p className="mt-2 text-xl font-bold text-slate-900">
-                        Frida <span className="text-blue-600">2026</span>
-                    </p>
                 </div>
                 
                 {
@@ -140,7 +139,7 @@ export default function SignUpPage() {
 
                         </div>
 
-                        <div className="grid grid-cols-2 grid-rows-2 gap-2">
+                        <div className="grid grid-cols-2 grid-rows-2 gap-2 [&>*:nth-child(even)]:ml-3">
                             <RequirementCircle
                                 label="At least 8 characters"
                                 check={characterReq}
@@ -190,10 +189,9 @@ export default function SignUpPage() {
                                 isPending={isPending}
                             />
                         </div>
-
-
                     </div>
-                </form> 
+                </form>
+            </div>
             </div>
         </main>
     )
