@@ -20,7 +20,7 @@ export default function LoginPage() {
       refresh();
       router.push("/");
     }
-  })
+  }, [state?.type, refresh, router])
 
   return (
     <main className="min-h-screen flex items-center justify-center p-4">
