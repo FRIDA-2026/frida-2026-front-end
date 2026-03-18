@@ -11,7 +11,7 @@ export default function RequirementCircle({ label, check }: RequirementCirclePro
         <div className="flex gap-2 items-center">
             <div className={check ? checkedClassNames : uncheckedClassNames}>
             </div>
-            <p className="text-slate-800">{label}</p>
+            <p className="text-slate-600">{label}</p>
         </div>
     )
 

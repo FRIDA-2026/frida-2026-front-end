@@ -136,7 +136,6 @@ export default function SignUpPage() {
                                             : undefined
                                     }
                             />
-
                         </div>
 
                         <div className="grid grid-cols-2 grid-rows-2 gap-2 [&>*:nth-child(even)]:ml-3">
