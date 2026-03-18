@@ -57,7 +57,7 @@ export default function LoginPage() {
               type="email"
               placeholder="researcher@institution.edu"
               className={
-                state?.type === "fail"
+                state?.type === "fail" && state?.details?.email
                   ? inputClassName + errorInputBorders
                   : inputClassName + normalInputBorders
               }
@@ -77,8 +77,7 @@ export default function LoginPage() {
               type="password" 
               placeholder="••••••••"
               className={
-                state?.type === "fail" &&
-                state?.details?.password?.errors[0]
+                state?.type === "fail" && state?.details?.password
                   ? inputClassName + errorInputBorders
                   : inputClassName + normalInputBorders
             }
