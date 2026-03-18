@@ -14,7 +14,7 @@ export default function LoginPage() {
   
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+      <div className="animate-fade-up [animation-delay:300ms] max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
         
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
