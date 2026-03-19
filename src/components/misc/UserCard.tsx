@@ -7,16 +7,22 @@ interface UserCardProps {
 
 export default function UserCard({ firstName, middleName, lastName, email }: UserCardProps) {
   return (
-    <div className="flex flex-col items-center w-2xl">
-      <div className="relative w-full flex justify-center">
-        <div className="bg-blue-600 w-full h-40 rounded-xl" />
-          <div className="absolute -bottom-12 flex items-center justify-center">
-            <div className="w-32 h-32 rounded-full ring-4 hover:ring-blue-500 ease-in-out transition-all hover:scale-110 duration-250 ring-white overflow-hidden shadow-md bg-gray-400">
-              
+    
+  <div className="flex w-full animate-fade-up [animation-delay:200ms] gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10 items-center">
+    <div className="flex items-center w-sm">
+        <div className="relative w-full flex justify-center">
+          <div className="absolute inset-0 opacity-[0.20] bg-[linear-gradient(#5EEAD4_1px,transparent_1px),linear-gradient(90deg,#5EEAD4_1px,transparent_1px)] bg-size-[32px_32px]" />
+          <div className="bg-linear-to-r from-blue-700 to-blue-500 w-full h-32 rounded-xl" />
+            <div className="absolute -bottom-12 flex items-center justify-center">
+              <div className="w-32 h-32 rounded-full ring-4 hover:ring-blue-500 ease-in-out transition-all hover:scale-110 duration-250 ring-white overflow-hidden shadow-md bg-gray-400">
             </div>
-
           </div>
-
+        </div>
+      </div>
+      
+      <div className="flex flex-col gap-1">
+        <p className="text-slate-900 font-bold text-3xl">{firstName} {middleName && middleName} {lastName}</p>
+        <p className="text-slate-600 text-lg">{email}</p>
       </div>
     </div>
   )
