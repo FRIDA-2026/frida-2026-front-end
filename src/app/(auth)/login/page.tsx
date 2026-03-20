@@ -96,7 +96,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
-          Don&apos;t have an account? <a href="#" className="text-blue-600 font-semibold hover:underline">Sign up</a>
+          Don&apos;t have an account? <a onClick={() => router.push("/register")} className="text-blue-600 font-semibold hover:underline hover:cursor-pointer">Sign up</a>
         </div>
 
       </div>
