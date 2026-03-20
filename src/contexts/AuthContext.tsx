@@ -1,7 +1,7 @@
 "use client"
 
 import { User } from "@/models/user";
-import { createContext, useContext, ReactNode, useCallback, useEffect, useState } from "react";
+import { createContext, useContext, ReactNode, useCallback, useEffect, useState, useMemo } from "react";
 
 interface AuthState {
     user: User | null
@@ -9,7 +9,6 @@ interface AuthState {
     isLoading: boolean
     refresh: () => Promise<void>
 }
-
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -30,16 +29,16 @@ export function AuthProvider({children}: {children: ReactNode}){
     useEffect(() => {
         fetchUser();
     }, [fetchUser])
+  
+    const contextValue = useMemo(() => ({
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      refresh: fetchUser
+    }), [user, isLoading, fetchUser])
 
     return (
-        <AuthContext.Provider
-            value={{
-                user,
-                isAuthenticated: !!user,
-                isLoading,
-                refresh: fetchUser
-            }}
-        >
+        <AuthContext.Provider value={contextValue}>
         {children}
         </AuthContext.Provider>
     )
