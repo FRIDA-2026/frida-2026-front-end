@@ -1,4 +1,4 @@
-"use server";
+import "server-only"
 
 import { getAuthTokenFromCookies } from "@/utils/auth";
 import { NextResponse } from "next/server";
