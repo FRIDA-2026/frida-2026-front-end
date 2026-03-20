@@ -19,8 +19,15 @@ export function AuthProvider({children}: {children: ReactNode}){
     const fetchUser = useCallback(async () => {
         try {
           const res = await fetch("/api/me");
+          
+          if (!res.ok) {
+            throw new Error("Not signed in or server error");
+          }
+          
           const data = await res.json();
           setUser(data);
+        } catch (e) {
+          setUser(null);
         } finally {
             setIsLoading(false);
         }
