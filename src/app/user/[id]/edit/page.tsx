@@ -44,8 +44,7 @@ export default function EditMyselfPage() {
       <div className="flex flex-col max-w-4xl gap-11 items-center justify-center p-14">
         
         <div className="animate-fade-up [animation-delay:150ms] text-left mr-auto flex flex-col gap-3">
-          <p className="text-slate-900 font-bold text-3xl">Profile</p>
-          <p className="text-slate-600 text-lg">Manage how your name appears to others on the platform.</p>
+          <p className="text-slate-900 font-bold text-3xl">Edit Profile</p>
         </div>
         
         <UserCard 
