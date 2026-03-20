@@ -22,7 +22,12 @@ export async function GET() {
                 return NextResponse.json(null, {status: res.status})
             }
             const data = await res.json();
-            return NextResponse.json(data);
+            const safeUser = {
+              id: data.id,
+              first_name: data.first_name,
+              email: data.email
+            }
+            return NextResponse.json(safeUser);
         } catch {
             return NextResponse.json(null, {status: 500})
         };
