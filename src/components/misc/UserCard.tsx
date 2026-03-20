@@ -13,8 +13,8 @@ export default function UserCard({ firstName, middleName, lastName, email }: Use
         <div className="relative w-full flex justify-center">
           <div className="absolute inset-0 opacity-[0.20] bg-[linear-gradient(#5EEAD4_1px,transparent_1px),linear-gradient(90deg,#5EEAD4_1px,transparent_1px)] bg-size-[32px_32px]" />
           <div className="bg-linear-to-r from-blue-700 to-blue-500 w-full h-32 rounded-xl" />
-            <div className="absolute -bottom-12 flex items-center justify-center">
-              <div className="w-32 h-32 rounded-full ring-4 hover:ring-blue-500 ease-in-out transition-all hover:scale-110 duration-250 ring-white overflow-hidden shadow-md bg-gray-400">
+            <div className="absolute -bottom-6 flex items-center justify-center">
+              <div className="w-28 h-28 rounded-full ring-4 hover:ring-blue-500 ease-in-out transition-all hover:scale-110 duration-250 ring-white overflow-hidden shadow-md bg-gray-400">
             </div>
           </div>
         </div>
@@ -23,6 +23,10 @@ export default function UserCard({ firstName, middleName, lastName, email }: Use
       <div className="flex flex-col gap-1">
         <p className="text-slate-900 font-bold text-3xl">{firstName} {middleName && middleName} {lastName}</p>
         <p className="text-slate-600 text-lg">{email}</p>
+      </div>
+      
+      <div className="ml-auto bg-blue-200 px-3 py-2 rounded-lg">
+        <p className="text-blue-700">Preview</p>
       </div>
     </div>
   )

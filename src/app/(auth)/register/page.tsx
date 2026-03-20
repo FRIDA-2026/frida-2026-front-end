@@ -18,7 +18,7 @@ export default function SignUpPage() {
             // refresh(); //used to update navbar
             router.push("/");
         }
-    })
+    }, [state?.type, router])
 
     const [ passwordField, setPasswordField ] = useState<string>("");
 
