@@ -64,7 +64,7 @@ export default function LoginPage() {
             />
             {state?.type === "fail" && 
               state?.details?.email && (
-              <p className="text-red-500 text-sm">{state.details.email.errors[0]}</p>
+              <p role="alert" className="text-red-500 text-sm">{state.details.email.errors[0]}</p>
             )}
           </div>
 
