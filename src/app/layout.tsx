@@ -30,9 +30,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
-            <Navbar />
+          <Navbar />
+          <main className="pt-22">
             {children}
-
+          </main>
         </AuthProvider>
       </body>
     </html>
