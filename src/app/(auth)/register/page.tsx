@@ -26,16 +26,18 @@ export default function SignUpPage() {
     const [ upperCaseReq, setUpperCaseReq ] = useState<boolean>(false);
     const [ lowerCaseReq, setLowerCaseReq ] = useState<boolean>(false);
     const [ specialCharReq, setSpecialCharReq ] = useState<boolean>(false);
-
+    const [ numberReq, setNumberReq] = useState<boolean>(false);
+  
     function handlePasswordChange(event: ChangeEvent<HTMLInputElement>){
-        const value = event.target.value;
-        
-        setCharacterReq(value.length >= 8);
-        setUpperCaseReq(/[A-Z]/.test(value));
-        setLowerCaseReq(/[a-z]/.test(value));
-        setSpecialCharReq(/[!@#$%^&*]/.test(value));
+      const value = event.target.value;
+      
+      setCharacterReq(value.length >= 8);
+      setUpperCaseReq(/[A-Z]/.test(value));
+      setLowerCaseReq(/[a-z]/.test(value));
+      setSpecialCharReq(/[!@#$%^&*]/.test(value));
+      setNumberReq(/[0-9]/.test(value))
 
-        setPasswordField(value);
+      setPasswordField(value);
     }
 
     return (
@@ -138,23 +140,31 @@ export default function SignUpPage() {
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 grid-rows-2 gap-2 [&>*:nth-child(even)]:ml-3">
-                            <RequirementCircle
-                                label="At least 8 characters"
-                                check={characterReq}
-                            />
-                            <RequirementCircle
-                                label="One upper case letter"
-                                check={upperCaseReq}
-                            />
-                            <RequirementCircle
-                                label="One lower case letter"
-                                check={lowerCaseReq}
-                            />
-                            <RequirementCircle
-                                label="One special character (@, !, #, $, %, ^, &, *)"
-                                check={specialCharReq}
-                            />
+                        <div className="flex flex-col gap-3">
+                          <p className="text-slate-600">Password must contain at least:</p>
+                  
+                          <div className="grid grid-cols-2 grid-rows-3 gap-1 [&>*:nth-child(even)]:ml-3">
+                              <RequirementCircle
+                                  label="8 characters"
+                                  check={characterReq}
+                              />
+                              <RequirementCircle
+                                  label="One number"
+                                  check={numberReq}
+                              />
+                              <RequirementCircle
+                                  label="One upper case letter"
+                                  check={upperCaseReq}
+                              />
+                              <RequirementCircle
+                                  label="One lower case letter"
+                                  check={lowerCaseReq}
+                              />
+                              <RequirementCircle
+                                  label="One special character (@, !, #, $, %, ^, &, *)"
+                                  check={specialCharReq}
+                              />
+                          </div>
                         </div>
 
                         <div>
