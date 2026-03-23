@@ -1,16 +1,23 @@
 "use client"
 
 import handleRegister from "@/actions/handleRegister";
-import ErrorBox from "@/components/alerts/ErrorBox";
 import SignUpButton from "@/components/buttons/SignUpButton";
 import FormInputField from "@/components/inputFields/FormInputField";
-import { ChangeEvent, useActionState, useState } from "react";
+import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import RequirementCircle from "@/components/misc/RequirementCircle";
 import RegisterPageBanner from "@/components/misc/RegisterPageBanner";
 import Image from "next/image";
+import { useToast } from "@/components/toastNotification/Toast";
 
 export default function SignUpPage() {
   const [state, formAction, isPending] = useActionState(handleRegister, null);
+  
+  const toast = useToast();
+  useEffect(() => {
+    if (state?.type === "fail" && state?.error) {
+      toast.error(state.error);
+    }
+  }, [state, toast])
 
   const [ passwordField, setPasswordField ] = useState<string>("");
 
@@ -65,14 +72,6 @@ export default function SignUpPage() {
                   </h1>
               </div>
               
-              {
-                  state?.type === "fail" && state?.error && (
-                      <ErrorBox
-                          message={state.error}
-                      />
-                  )
-              }
-
               <form
                   action={formAction}
                   noValidate

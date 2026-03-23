@@ -53,10 +53,8 @@ export default function EditUserForm({ user }: EditUserFormProps) {
     if (state?.type === "fail" && state?.error) {
       toast.error(state.error);
     }
-    
     if (state?.type === "success") {
       toast.success("Updated user information.");
-      
     }
   }, [state, toast])
   
