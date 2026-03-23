@@ -6,7 +6,6 @@ import FormInputField from "@/components/inputFields/FormInputField"
 import UserCard from "@/components/misc/UserCard"
 import { useToast } from "@/components/toastNotification/Toast";
 import { getUserResponse } from "@/models/getUserResponse";
-import { redirect } from "next/navigation";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 
 interface EditUserFormProps {
@@ -63,10 +62,10 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   
   return (
     <main className="flex flex-col items-center min-h-screen bg-slate-50">
-      <div className="flex flex-col min-w-4xl max-w-4xl gap-11 items-center justify-center p-14">
+      <div className="flex flex-col w-full max-w-4xl gap-8 items-center justify-center p-4 sm:p-8 md:p-14">
         
         <div className="animate-fade-up [animation-delay:150ms] text-left mr-auto flex flex-col gap-3">
-          <p className="text-slate-900 font-bold text-3xl">Edit Profile</p>
+          <p className="text-slate-900 font-bold text-2xl sm:text-3xl">Edit Profile</p>
         </div>
         
         <UserCard 
@@ -76,17 +75,11 @@ export default function EditUserForm({ user }: EditUserFormProps) {
           email={user.email}
         />
         
-        <div
-          className="flex flex-col animate-fade-up [animation-delay:250ms] gap-10 bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10 text-left w-full pb-15"
-        >
-          <p className="text-slate-900 font-bold text-2xl">Personal Information</p>
+        <div className="flex flex-col animate-fade-up [animation-delay:250ms] gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 text-left w-full pb-10 sm:pb-15">
+          <p className="text-slate-900 font-bold text-xl sm:text-2xl">Personal Information</p>
           
-          <form
-            action={formAction}
-            noValidate
-          >
-          <div className="flex flex-col gap-8">
-            
+          <form action={formAction} noValidate>
+            <div className="flex flex-col gap-6 sm:gap-8">
               <FormInputField
                 name="first_name"
                 label="First Name"
@@ -98,8 +91,8 @@ export default function EditUserForm({ user }: EditUserFormProps) {
                   ? state.details.first_name.errors[0]
                   : undefined
                 }
-              ></FormInputField>
-            
+              />
+              
               <FormInputField
                 name="middle_name"
                 label="Middle Name (optional)"
@@ -111,8 +104,8 @@ export default function EditUserForm({ user }: EditUserFormProps) {
                   ? state.details.middle_name.errors[0]
                   : undefined
                 }
-              ></FormInputField>
-            
+              />
+              
               <FormInputField
                 name="last_name"
                 label="Last Name"
@@ -124,7 +117,7 @@ export default function EditUserForm({ user }: EditUserFormProps) {
                   ? state.details.last_name.errors[0]
                   : undefined
                 }
-              ></FormInputField>
+              />
               
               <SaveChangesButton
                 isPending={isPending}
