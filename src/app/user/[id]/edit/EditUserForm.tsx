@@ -20,17 +20,17 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   const currentFirstName = user.first_name;
   
   const response = user.middle_name;
-  let currentMiddleName: string; 
-  if (response === undefined) {
+  let currentMiddleName: string | undefined; 
+  if (response === null) {
     currentMiddleName = "";
   } else {
-    currentMiddleName = response;
+    currentMiddleName = undefined;
   }
   
   const currentLastName = user.last_name;
   
   const [newFirstName, setNewFirstName] = useState<string>(currentFirstName);
-  const [newMiddleName, setNewMiddleName] = useState<string>(currentMiddleName);
+  const [newMiddleName, setNewMiddleName] = useState<string | undefined>(currentMiddleName);
   const [newLastName, setNewLastName] = useState<string>(currentLastName);
   
   function handleFirstNameChange(event: ChangeEvent<HTMLInputElement>){
