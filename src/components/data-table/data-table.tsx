@@ -7,7 +7,6 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,8 +25,9 @@ export function DataTable<TData>({
   onSearchChange,
   itemsPerPage,
   onPerPageChange,
-  emailSort,
-  onToggleEmailSort,
+  sortBy,        
+  sort,          //  direction ("asc"/"desc")
+  onToggleSort,  //  handler 
   page,
   perPage,
   total,
@@ -41,7 +41,7 @@ export function DataTable<TData>({
     getCoreRowModel: getCoreRowModel(),
   })
 
-  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const totalPages = Math.max(1, Math.ceil(total / perPage))
   const rows = table.getRowModel().rows
 
   return (
@@ -62,30 +62,37 @@ export function DataTable<TData>({
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((header) => {
-                  // Uses the column ID instead of the header text to detect the email column.
-                  const isEmailHeader = header.column.id === "email"
+                  const colId = header.column.id
+                  const canSort = header.column.getCanSort?.() ?? false
+                  const isSorted = sortBy === colId
+                  const nextSort = isSorted && sort === "asc" ? "desc" : "asc"
                   return (
                     <TableHead
                       key={header.id}
                       className="bg-blue-600 text-white font-bold"
+                      style={{
+                        cursor: canSort ? "pointer" : "default",
+                        userSelect: "none"
+                      }}
+                      onClick={() =>
+                        canSort && onToggleSort(colId, nextSort)
+                      }
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 select-none">
                         {header.isPlaceholder
                           ? null
                           : flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
                             )}
-                        {isEmailHeader && (
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                            onClick={onToggleEmailSort}
-                            title={`Sort email (${emailSort === "asc" ? "A→Z" : "Z→A"})`}
-                            aria-label={`Sort email ${emailSort === "asc" ? "descending" : "ascending"}`}
-                          >
-                            <ArrowUpDown className="h-4 w-4 text-white" />
-                          </button>
+                        {canSort && (
+                          <span>
+                            {isSorted
+                              ? sort === "asc"
+                                ? " ⇅"
+                                : " ⇵"
+                              : " ⇅"}
+                          </span>
                         )}
                       </div>
                     </TableHead>

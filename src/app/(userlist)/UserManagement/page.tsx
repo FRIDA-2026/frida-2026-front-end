@@ -13,7 +13,8 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
   const page = asNumber(sp.page, 1)
   const perPage = asNumber(sp.per_page, 10)
   const search = asString(sp.search).trim()
-const sort = asString(sp.sort) === "desc" ? "desc" : "asc" 
+  const sort = asString(sp.sort);       
+  const sortBy = asString(sp.sort_by);   
 
   const limit = perPage
   const offset = (page - 1) * limit
@@ -32,8 +33,10 @@ const sort = asString(sp.sort) === "desc" ? "desc" : "asc"
         limit,
         offset,
         email__like: search || undefined,
-        sort_by: "email",   
-        order: sort,        
+
+         sort_by: sortBy || undefined,   
+        order: (sort === "asc" || sort === "desc") ? sort : undefined,  
+
       },
       token
     )
@@ -53,7 +56,8 @@ const sort = asString(sp.sort) === "desc" ? "desc" : "asc"
         page={page}
         perPage={perPage}
         search={search}
-        sort={sort} 
+        sort={sort === "asc" || sort === "desc" ? sort : "asc"}
+        sortBy={sortBy} 
       />
     </div>
   )

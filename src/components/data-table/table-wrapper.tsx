@@ -9,8 +9,6 @@ import { DataTable } from "./data-table"
 import { buildUserColumns } from "./columns"
 import { softDeleteUser, hardDeleteUser } from "@/services/usersService"
 
-type EmailSort = "asc" | "desc"
-
 type Props = {
   data: User[]
   total: number
@@ -18,34 +16,28 @@ type Props = {
   perPage: number
   search: string
   sort:"asc" | "desc" 
+  sortBy: string 
 }
 
-export function TableWrapper({ data, total, page, perPage, search, sort }: Props) {
+export function TableWrapper({ data, total, page, perPage, search, sort, sortBy }: Props) {
   const router = useRouter()
-
-const sp = useSearchParams()
-  const emailSort: EmailSort = sort
-
+  const sp = useSearchParams()
   const [searchDraft, setSearchDraft] = React.useState(search)
 
   React.useEffect(() => {
     setSearchDraft(search)
   }, [search])
 
-
   const pushParams = React.useCallback(
     (patch: Record<string, string>) => {
       const params = new URLSearchParams(sp?.toString() ?? "")
-
       for (const [k, v] of Object.entries(patch)) {
         if (!v) params.delete(k)
         else params.set(k, v)
       }
-
       const qs = params.toString()
-
-     const pathname = window.location.pathname;
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      const pathname = window.location.pathname
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     },
     [router, sp]
   )
@@ -55,10 +47,9 @@ const sp = useSearchParams()
     if (searchDraft !== search) {
       pushParams({ page: "1", search: searchDraft });
     }
-  }, 300);
-
-  return () => window.clearTimeout(t);
-}, [searchDraft, pushParams, search]);
+  }, 300)
+  return () => window.clearTimeout(t)
+}, [searchDraft, pushParams, search])
 
   const onSearchChange = React.useCallback((value: string) => {
     setSearchDraft(value)
@@ -81,21 +72,33 @@ const sp = useSearchParams()
     [page, pushParams, totalPages]
   )
 
-  const onToggleEmailSort = React.useCallback(() => {
-    const next = emailSort === "asc" ? "desc" : "asc"
-    pushParams({ sort: next, sort_by: "email", page: "1" })
-  }, [emailSort, pushParams])
+  // HANDLER: sort any column, not just email.
+const onToggleSort = React.useCallback(
+  (columnId: string) => {
+    let newDirection: "asc" | "desc";
 
+    if (!sortBy) {
+      // Clean URL, first click → desc
+      newDirection = "desc";
+    } else if (sortBy === columnId) {
+      // Repeated click → toggles
+      newDirection = sort === "asc" ? "desc" : "asc";
+    } else {
+      // Switched columns → always ascending
+      newDirection = "asc";
+    }
+
+    pushParams({ sort: newDirection, sort_by: columnId, page: "1" });
+  },
+  [pushParams, sortBy, sort]
+);
 
  const handleSoftDelete = React.useCallback(
   async (u: User) => {
-    if (
-      !window.confirm(
+    if (!window.confirm(
         `Are you sure you want to disable (soft delete) the user ${u.email}?`
-      )
-    )
+      ))
       return
-
     try {
       await softDeleteUser(String(u.id))
       router.refresh()
@@ -114,21 +117,15 @@ const handleHardDelete = React.useCallback(
       return
     }
 
-    if (
-      !window.confirm(
+    if (!window.confirm(
         `Are you sure you want to permanently delete the user ${u.email}? This action is irreversible!`
-      )
-    )
+      ))
       return
-
     try {
       await hardDeleteUser(String(u.id))
       router.refresh()
     } catch (err: any) {
-      alert(
-        "Error permanently deleting user: " +
-          (err?.message ?? "Unknown error")
-      )
+      alert("Error permanently deleting user: " + (err?.message ?? "Unknown error"))
     }
   },
   [router]
@@ -142,6 +139,9 @@ const handleHardDelete = React.useCallback(
         onEdit: handleEdit,
         onSoftDelete: handleSoftDelete,
         onHardDelete: handleHardDelete,
+        sortBy,
+        sort,
+        onToggleSort 
       }),
     [handleEdit, handleSoftDelete, handleHardDelete]
   )
@@ -159,8 +159,9 @@ const handleHardDelete = React.useCallback(
       onNextPage={onNextPage}
       itemsPerPage={perPage}
       onPerPageChange={onPerPageChange}
-      emailSort={emailSort}
-      onToggleEmailSort={onToggleEmailSort}
+      sortBy={sortBy}
+      sort={sort}
+      onToggleSort={onToggleSort}
       onPageChange={(p) => pushParams({ page: String(p) })}
     />
   )
