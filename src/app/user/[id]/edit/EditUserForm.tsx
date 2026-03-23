@@ -4,8 +4,10 @@ import handleUpdate from "@/actions/handleUpdate";
 import SaveChangesButton from "@/components/buttons/SaveChangesButton"
 import FormInputField from "@/components/inputFields/FormInputField"
 import UserCard from "@/components/misc/UserCard"
+import { useToast } from "@/components/toastNotification/Toast";
 import { getUserResponse } from "@/models/getUserResponse";
-import { ChangeEvent, useActionState, useState } from "react";
+import { redirect } from "next/navigation";
+import { ChangeEvent, useActionState, useEffect, useState } from "react";
 
 interface EditUserFormProps {
   user: getUserResponse
@@ -14,6 +16,8 @@ interface EditUserFormProps {
 export default function EditUserForm({ user }: EditUserFormProps) {
   const handleUpdateWithId = handleUpdate.bind(null, user.id);
   const [state, formAction, isPending] = useActionState(handleUpdateWithId, null);
+  const toast = useToast()
+  
   const currentFirstName = user.first_name;
   
   const response = user.middle_name;
@@ -46,6 +50,16 @@ export default function EditUserForm({ user }: EditUserFormProps) {
     return !((currentFirstName !== newFirstName) || (currentMiddleName !== newMiddleName) || (currentLastName !== newLastName));
   }
   
+  useEffect(() => {
+    if (state?.type === "fail" && state?.error) {
+      toast.error(state.error);
+    }
+    
+    if (state?.type === "success") {
+      toast.success("Updated user information.");
+      
+    }
+  }, [state, toast])
   
   return (
     <main className="flex flex-col items-center min-h-screen bg-slate-50">

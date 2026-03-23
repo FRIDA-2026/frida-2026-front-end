@@ -15,7 +15,9 @@ export async function updateUserRequest(fields: z.infer<typeof updateUserSchema>
   if (!accessToken) {
     throw new Error("Not logged in")
   }
-
+  
+  console.log(fields)
+  
   const response = await fetch(`${BACKEND_URL}/api/v1/users/${id}`, {
     method: "PUT",
     headers: { 
@@ -27,7 +29,8 @@ export async function updateUserRequest(fields: z.infer<typeof updateUserSchema>
   })
   
   const data = await response.json();
-  if (!data.ok) {
+  console.log(data)
+  if (data.error) {
     throw new Error("Failed to update user. Try again later.")
   }
   

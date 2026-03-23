@@ -24,7 +24,11 @@ export default async function handleUpdate(id: number, prevState: UpdateUserStat
   } = validatedUpdateFields.data;
   
   try {
-    await updateUserRequest({ first_name, middle_name, last_name }, id)
+    if (middle_name) {
+      await updateUserRequest({ first_name, middle_name, last_name }, id)
+    } else {
+      await updateUserRequest({ first_name, last_name }, id)
+    }
   } catch (e) {
     const error = e instanceof Error
       ? e.message
