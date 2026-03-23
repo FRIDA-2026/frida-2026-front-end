@@ -5,7 +5,6 @@ import type { User } from "@/models/user"
 import { getAuthTokenFromCookies } from "@/utils/auth-server"
 
 
-const authToken = await getAuthTokenFromCookies()
 const BACKEND_URL = process.env.BACKEND_URL
 
 function requireConfig() {
