@@ -102,7 +102,7 @@ export default function EditUserForm({ user }: EditUserFormProps) {
             
               <FormInputField
                 name="middle_name"
-                label="Middle Name"
+                label="Middle Name (optional)"
                 value={newMiddleName}
                 onChange={handleMiddleNameChange}
                 error={state?.type === "fail" && !!state?.details?.middle_name}
