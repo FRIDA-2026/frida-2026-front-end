@@ -1,6 +1,6 @@
 "use client"
 
-import handleRegister from "@/actions/handleRegister";
+import handleUpdate from "@/actions/handleUpdate";
 import SaveChangesButton from "@/components/buttons/SaveChangesButton"
 import FormInputField from "@/components/inputFields/FormInputField"
 import UserCard from "@/components/misc/UserCard"
@@ -11,9 +11,9 @@ interface EditUserFormProps {
   user: getUserResponse
 }
 
-export default function EditUserForm({user}: EditUserFormProps) {
-  
-  const [state, formAction, isPending] = useActionState(handleRegister, null);
+export default function EditUserForm({ user }: EditUserFormProps) {
+  const handleUpdateWithId = handleUpdate.bind(null, user.id);
+  const [state, formAction, isPending] = useActionState(handleUpdateWithId, null);
   const currentFirstName = user.first_name;
   
   const response = user.middle_name;
@@ -49,7 +49,7 @@ export default function EditUserForm({user}: EditUserFormProps) {
   
   return (
     <main className="flex flex-col items-center min-h-screen bg-slate-50">
-      <div className="flex flex-col max-w-4xl gap-11 items-center justify-center p-14">
+      <div className="flex flex-col min-w-4xl max-w-4xl gap-11 items-center justify-center p-14">
         
         <div className="animate-fade-up [animation-delay:150ms] text-left mr-auto flex flex-col gap-3">
           <p className="text-slate-900 font-bold text-3xl">Edit Profile</p>
@@ -67,7 +67,10 @@ export default function EditUserForm({user}: EditUserFormProps) {
         >
           <p className="text-slate-900 font-bold text-2xl">Personal Information</p>
           
-          <form>
+          <form
+            action={formAction}
+            noValidate
+          >
           <div className="flex flex-col gap-8">
             
               <FormInputField
@@ -76,6 +79,11 @@ export default function EditUserForm({user}: EditUserFormProps) {
                 value={newFirstName}
                 onChange={handleFirstNameChange}
                 error={state?.type === "fail" && !!state?.details?.first_name}
+                errorDetails={
+                  state?.type === "fail" && state?.details?.first_name
+                  ? state.details.first_name.errors[0]
+                  : undefined
+                }
               ></FormInputField>
             
               <FormInputField
@@ -84,6 +92,11 @@ export default function EditUserForm({user}: EditUserFormProps) {
                 value={newMiddleName}
                 onChange={handleMiddleNameChange}
                 error={state?.type === "fail" && !!state?.details?.middle_name}
+                errorDetails={
+                  state?.type === "fail" && state?.details?.middle_name
+                  ? state.details.middle_name.errors[0]
+                  : undefined
+                }
               ></FormInputField>
             
               <FormInputField
@@ -92,14 +105,19 @@ export default function EditUserForm({user}: EditUserFormProps) {
                 value={newLastName}
                 onChange={handleLastNameChange}
                 error={state?.type === "fail" && !!state?.details?.last_name}
+                errorDetails={
+                  state?.type === "fail" && state?.details?.last_name
+                  ? state.details.last_name.errors[0]
+                  : undefined
+                }
               ></FormInputField>
+              
+              <SaveChangesButton
+                isPending={isPending}
+                disabled={isNotModified()}
+              />
             </div>
           </form>
-          <SaveChangesButton
-          isPending={isPending}
-          disabled={isNotModified()
-          }
-        />
         </div>
       </div>
     </main>
