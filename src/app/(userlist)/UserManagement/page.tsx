@@ -1,0 +1,60 @@
+import { listUsers } from "@/services/usersService"
+import type { User } from "@/models/user"
+import { TableWrapper } from "@/components/data-table/table-wrapper"
+import { redirect } from "next/navigation"
+import type { UserListPageProps } from "@/models/UserListPageProps"
+import { getAuthTokenFromCookies } from "@/utils/auth-server"
+import { asString, asNumber } from "@/utils/params"
+
+export default async function UserListPage({ searchParams }: UserListPageProps) {
+  // unwrap searchParams if it's a Promise
+  const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {}
+
+  const page = asNumber(sp.page, 1)
+  const perPage = asNumber(sp.per_page, 10)
+  const search = asString(sp.search).trim()
+const sort = asString(sp.sort) === "desc" ? "desc" : "asc" 
+
+  const limit = perPage
+  const offset = (page - 1) * limit
+
+  let data: { items: User[]; total: number }
+
+  const token = await getAuthTokenFromCookies()
+
+  if (!token) {
+    redirect("/login")
+  }
+
+  try {
+    const res = await listUsers(
+      {
+        limit,
+        offset,
+        email__like: search || undefined,
+        sort_by: "email",   
+        order: sort,        
+      },
+      token
+    )
+
+    data = { items: res.items, total: res.total }
+  } catch (e: any) {
+    throw e
+  }
+
+  return (
+    <div className="container mx-auto py-10 space-y-4">
+      <h1 className="text-xl font-semibold text-center">User Management (userlist)</h1>
+
+      <TableWrapper
+        data={data.items}
+        total={data.total}
+        page={page}
+        perPage={perPage}
+        search={search}
+        sort={sort} 
+      />
+    </div>
+  )
+}

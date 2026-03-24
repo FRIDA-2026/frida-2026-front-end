@@ -7,6 +7,6 @@ export type User = {
   middle_name?: string | null
   last_name: string
   email: string
-  role?: UserRole
-  status?: UserStatus
+  role: UserRole
+  status: UserStatus
 }
