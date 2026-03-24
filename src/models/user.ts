@@ -1,10 +1,6 @@
 export type UserRole = "ADMIN" | "CLIENT"
-export type UserStatus =
-  | "ACTIVE"
-  | "DISABLED"
-  | "DELETED"
-  | "PENDING"
-  
+export type UserStatus = "PENDING" | "ACTIVE" | "DISABLED" | "DELETED"
+
 export type User = {
   id: number
   first_name: string
