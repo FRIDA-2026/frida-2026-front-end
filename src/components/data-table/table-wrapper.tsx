@@ -138,10 +138,7 @@ const handleHardDelete = React.useCallback(
       buildUserColumns({
         onEdit: handleEdit,
         onSoftDelete: handleSoftDelete,
-        onHardDelete: handleHardDelete,
-        sortBy,
-        sort,
-        onToggleSort 
+        onHardDelete: handleHardDelete
       }),
     [handleEdit, handleSoftDelete, handleHardDelete]
   )

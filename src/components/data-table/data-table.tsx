@@ -65,36 +65,44 @@ export function DataTable<TData>({
                   const colId = header.column.id
                   const canSort = header.column.getCanSort?.() ?? false
                   const isSorted = sortBy === colId
-                  const nextSort = isSorted && sort === "asc" ? "desc" : "asc"
+
                   return (
                     <TableHead
                       key={header.id}
                       className="bg-blue-600 text-white font-bold"
-                      style={{
-                        cursor: canSort ? "pointer" : "default",
-                        userSelect: "none"
-                      }}
-                      onClick={() =>
-                        canSort && onToggleSort(colId, nextSort)
-                      }
                     >
-                      <div className="flex items-center gap-2 select-none">
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                        {canSort && (
+                      {canSort ? (
+                        <button
+                          type="button"
+                          className="flex items-center gap-2 w-full text-left bg-transparent border-0 p-0 select-none"
+                          style={{
+                            color: 'inherit',
+                            font: 'inherit',
+                            cursor: 'pointer',
+                            userSelect: 'none',
+                          }}
+                          aria-label={`Sort by ${String(colId)}`}
+                          title={`Sort by ${colId}`}
+                          onClick={() => onToggleSort?.(colId)}
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                           <span>
                             {isSorted
-                              ? sort === "asc"
-                                ? " ⇅"
-                                : " ⇵"
+                             ? (sort === "asc"
+                              ? "⇅"
+                              : "⇵")
                               : " ⇅"}
                           </span>
-                        )}
-                      </div>
+                        </button>
+                      ) : (
+                        flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )
+                      )}
                     </TableHead>
                   )
                 })}
@@ -115,7 +123,10 @@ export function DataTable<TData>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   No results.
                 </TableCell>
               </TableRow>
@@ -149,7 +160,7 @@ export function DataTable<TData>({
             disabled={page === 1}
             className="h-9 w-9"
           >
-            ‹
+            {'>'}
           </Button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -187,7 +198,7 @@ export function DataTable<TData>({
             disabled={page === totalPages}
             className="h-9 w-9"
           >
-            ›
+            {'>'}
           </Button>
         </div>
       </div>

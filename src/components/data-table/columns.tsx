@@ -38,25 +38,13 @@ import {
 
 // Header
 function makeHeader(label: string) {
-  return ({ column }: { column: any }) => (
-    <button
-      type="button"
-      className="bg-transparent border-0 p-0 text-white cursor-pointer select-none"
-      onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-      style={{ userSelect: "none" }}
-    >
-      {label}
-    </button>
-  )
+  return () => label
 }
 
 export function buildUserColumns(opts: {
   onEdit: (user: User) => void
   onSoftDelete: (user: User) => Promise<void>
   onHardDelete: (user: User) => Promise<void>
-  sortBy?: string
-  sort?: 'asc' | 'desc'
-  onToggleSort?: (column: string, direction: 'asc' | 'desc') => void; 
 }): ColumnDef<User>[] {
   return [
     {

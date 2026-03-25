@@ -12,8 +12,7 @@ export type DataTableProps<TData> = {
 
   sortBy: string
   sort: "asc" | "desc"
-  onToggleSort: (columnId: string, direction: "asc" | "desc") => void
-
+  onToggleSort: (column: string) => void
   page: number
   perPage: number
   total: number
