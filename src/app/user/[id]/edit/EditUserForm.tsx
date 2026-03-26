@@ -21,10 +21,10 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   
   const response = user.middle_name;
   let currentMiddleName: string | undefined; 
-  if (response === null) {
+  if (response === null || response === undefined) {
     currentMiddleName = "";
   } else {
-    currentMiddleName = undefined;
+    currentMiddleName = response;
   }
   
   const currentLastName = user.last_name;
