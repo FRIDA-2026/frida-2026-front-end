@@ -1,6 +1,6 @@
 export default function RegisterPageBanner() {
   const benefits = [
-      { id: 1, icon: "🔒", text: "Anonnymization with mathematical differential privacy" },
+      { id: 1, icon: "🔒", text: "Anonymization with mathematical differential privacy" },
       { id: 2, icon: "⚡", text: "Fast dataset uploading and publishing" },
       { id: 3, icon: "📜", text: "Comformity with privacy laws" },
   ];
@@ -18,7 +18,7 @@ export default function RegisterPageBanner() {
             <h1 className="font-bold text-3xl text-blue-200 animate-slide-in [animation-delay:150ms]">protected</h1>
             <h1 className="font-bold text-3xl animate-slide-in [animation-delay:150ms]">identities.</h1>
             
-            <p className="font-semibold italic mt-3 animate-slide-in [animation-delay:200ms]">Publish or download annonymized datasets with mathematical privacy guarantees. No burocracy, no risk of comformity.</p>
+            <p className="font-semibold italic mt-3 animate-slide-in [animation-delay:200ms]">Publish or download anonymized datasets with mathematical privacy guarantees. No burocracy, no risk of comformity.</p>
         </div>
         
           
