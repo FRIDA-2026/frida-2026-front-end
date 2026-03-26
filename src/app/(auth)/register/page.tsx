@@ -8,9 +8,15 @@ import RequirementCircle from "@/components/misc/RequirementCircle";
 import RegisterPageBanner from "@/components/misc/RegisterPageBanner";
 import Image from "next/image";
 import { useToast } from "@/components/toastNotification/Toast";
+import { resendVerificationEmail } from "@/services/auth/resendVerificationEmail";
 
 export default function SignUpPage() {
   const [state, formAction, isPending] = useActionState(handleRegister, null);
+  const [email, setEmail] = useState<string>("");
+  
+  function handleEmailChange(event: ChangeEvent<HTMLInputElement>){
+    setEmail(event.target.value);
+  }
   
   const toast = useToast();
   useEffect(() => {
@@ -27,6 +33,7 @@ export default function SignUpPage() {
   const [ specialCharReq, setSpecialCharReq ] = useState<boolean>(false);
   const [ numberReq, setNumberReq] = useState<boolean>(false);
 
+  
   function handlePasswordChange(event: ChangeEvent<HTMLInputElement>){
     const value = event.target.value;
     
@@ -50,7 +57,7 @@ export default function SignUpPage() {
             
           <div className="flex flex-col items-center text-center gap-4 mt-5 animate-fade-up [animation-delay:350ms]">
             <p className="text-slate-900 text-2xl">We’ve sent you an email containing further instructions on how to activate your account.</p>
-            <p className="text-slate-900 text-2xl">If you do not see it, check your spam folder or click here to resend the email.</p>
+            <p className="text-slate-900 text-2xl">If you do not see it, check your spam folder or <a className="cursor-pointer text-blue-600" onClick={() => resendVerificationEmail(email)}>click here</a> to resend the email.</p>
           </div>
         </div>
       </main>
@@ -115,6 +122,8 @@ export default function SignUpPage() {
                           <FormInputField 
                               name="email"
                               label="Institutional Email"
+                              onChange={handleEmailChange}
+                              value={email}
                               error={state?.type === "fail" && !!state?.details?.email}
                               errorDetails={
                                       state?.type === "fail" && state?.details?.email
