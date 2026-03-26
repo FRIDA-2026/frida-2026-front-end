@@ -3,7 +3,7 @@
 import { UpdateUserState } from "@/models/update/UpdateUserState";
 import { updateUserSchema } from "@/schemas/updateUserSchema";
 import { updateUserRequest } from "@/services/user/updateUserService";
-import z from "zod";
+import { z } from "zod";
 
 export default async function handleUpdate(id: number, prevState: UpdateUserState | null, formData: FormData): Promise<UpdateUserState>{
   const rawData = Object.fromEntries(formData.entries());
