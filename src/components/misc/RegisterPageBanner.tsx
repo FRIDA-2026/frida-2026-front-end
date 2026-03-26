@@ -2,7 +2,7 @@ export default function RegisterPageBanner() {
   const benefits = [
       { id: 1, icon: "🔒", text: "Anonymization with mathematical differential privacy" },
       { id: 2, icon: "⚡", text: "Fast dataset uploading and publishing" },
-      { id: 3, icon: "📜", text: "Comformity with privacy laws" },
+      { id: 3, icon: "📜", text: "Conformity with privacy laws" },
   ];
   
   return (
