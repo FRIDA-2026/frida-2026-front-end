@@ -32,7 +32,7 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
       {
         limit,
         offset,
-        email__like: search || undefined,
+        email__ilike: search || undefined,
 
          sort_by: sortBy || undefined,   
         order: (sort === "asc" || sort === "desc") ? sort : undefined,  

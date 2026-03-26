@@ -114,7 +114,7 @@ export function buildUserColumns(opts: {
 
               <DropdownMenuItem onClick={() => opts.onSoftDelete(user)}>
                 <UserX className="mr-2 h-4 w-4" />
-                Disable (soft delete)
+                Soft delete
               </DropdownMenuItem>
 
               <DropdownMenuItem

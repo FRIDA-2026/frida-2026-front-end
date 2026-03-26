@@ -160,7 +160,7 @@ export function DataTable<TData>({
             disabled={page === 1}
             className="h-9 w-9"
           >
-            {'>'}
+            {'<'}
           </Button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
