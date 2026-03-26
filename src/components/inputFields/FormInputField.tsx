@@ -8,7 +8,7 @@ interface FormInputFieldProps {
     error: boolean,
     errorDetails?: string,
     isSecret?: boolean,
-    onChange?: ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined,
+    onChange?: ChangeEventHandler<HTMLInputElement> | undefined,
     value?: string | number | readonly string[] | undefined,
 }
 
