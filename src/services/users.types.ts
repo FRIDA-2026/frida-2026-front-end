@@ -12,7 +12,7 @@ export type ListUsersParams = {
   limit: number
   offset: number
   email?: string
-  email__like?: string
+  email__ilike?: string
   sort_by?: string     // sorting field,
   order?: "asc" | "desc" // direction of sorting
 }

@@ -5,7 +5,6 @@ import type { User } from "@/models/user"
 import { getAuthTokenFromCookies } from "@/utils/auth-server"
 
 
-const authToken = await getAuthTokenFromCookies()
 const BACKEND_URL = process.env.BACKEND_URL
 
 function requireConfig() {
@@ -31,8 +30,8 @@ export async function listUsers(
     url.searchParams.set("email", params.email)
   }
 
-  if (params.email__like) {
-    url.searchParams.set("email__like", params.email__like)
+  if (params.email__ilike) {
+    url.searchParams.set("email__ilike", params.email__ilike)
   }
 
   if (params.sort_by) {
