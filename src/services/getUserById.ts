@@ -1,3 +1,5 @@
+"use server"
+
 import { getAccessToken } from "@/lib/auth/getToken";
 
 const BACKEND_URL = process.env.BACKEND_URL;

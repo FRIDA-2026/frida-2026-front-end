@@ -4,7 +4,6 @@ import { updateUserSchema } from "@/schemas/updateUserSchema";
 import { getAccessToken } from "@/lib/auth/getToken";
 import { z } from "zod";
 
-
 export async function updateUserRequest(fields: z.infer<typeof updateUserSchema>, id: number){
   const BACKEND_URL = process.env.BACKEND_URL;
   if (!BACKEND_URL) {
