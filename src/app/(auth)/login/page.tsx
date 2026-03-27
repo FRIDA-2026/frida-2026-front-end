@@ -3,7 +3,7 @@
 import handleLogin from "@/actions/handleLogin";
 import { useActionState } from "react"
 import { useRouter } from "next/navigation";
-import SignInButton from "../../../components/buttons/SignInButton";
+import SignInButton from "../../../components/pages/login/SignInButton";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(handleLogin, null);

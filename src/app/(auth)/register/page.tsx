@@ -2,7 +2,7 @@
 
 import handleRegister from "@/actions/handleRegister";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
-import { useToast } from "@/components/toastNotification/Toast";
+import { useToast } from "@/components/ui/toastNotification/Toast";
 import CheckEmailPage from "./CheckEmailPage";
 import RegisterForm from "./RegisterForm";
 

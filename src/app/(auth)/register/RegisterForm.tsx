@@ -1,11 +1,11 @@
 "use client"
 
-import SignUpButton from "@/components/buttons/SignUpButton"
-import FormInputField from "@/components/inputFields/FormInputField"
-import RegisterPageBanner from "@/components/misc/RegisterPageBanner"
-import RequirementCircle from "@/components/misc/RequirementCircle"
+import FormInputField from "@/components/ui/inputFields/FormInputField"
+import RegisterPageBanner from "@/components/pages/register/RegisterPageBanner"
+import RequirementCircle from "@/components/pages/register/RequirementCircle"
 import { RegisterState } from "@/models/auth/RegisterState"
 import { ChangeEvent, useState } from "react"
+import SignUpButton from "@/components/pages/register/SignUpButton"
 
 interface RegisterFormProps {
   formAction: (payload: FormData) => void,

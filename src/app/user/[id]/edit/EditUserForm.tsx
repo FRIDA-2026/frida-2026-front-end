@@ -1,10 +1,10 @@
 "use client"
 
 import handleUpdate from "@/actions/handleUpdate";
-import SaveChangesButton from "@/components/buttons/SaveChangesButton"
-import FormInputField from "@/components/inputFields/FormInputField"
-import UserCard from "@/components/misc/UserCard"
-import { useToast } from "@/components/toastNotification/Toast";
+import SaveChangesButton from "@/components/pages/editUser/SaveChangesButton"
+import UserCard from "@/components/pages/editUser/UserCard";
+import FormInputField from "@/components/ui/inputFields/FormInputField"
+import { useToast } from "@/components/ui/toastNotification/Toast";
 import { getUserResponse } from "@/models/getUserResponse";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 
@@ -66,7 +66,7 @@ export default function EditUserForm({ user }: EditUserFormProps) {
           <p className="text-slate-900 font-bold text-2xl sm:text-3xl">Edit Profile</p>
         </div>
         
-        <UserCard 
+        <UserCard
           firstName={newFirstName}
           middleName={newMiddleName}
           lastName={newLastName}
