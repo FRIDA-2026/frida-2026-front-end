@@ -1,7 +1,7 @@
 "use server"
 
 import { updateUserSchema } from "@/schemas/updateUserSchema";
-import { getAuthTokenFromCookies } from "@/utils/auth";
+import { getAccessToken } from "@/lib/auth/getToken";
 import { z } from "zod";
 
 
@@ -11,7 +11,7 @@ export async function updateUserRequest(fields: z.infer<typeof updateUserSchema>
     throw new Error("BACKEND_URL environment variable was not set.")
   }
   
-  const accessToken = await getAuthTokenFromCookies();
+  const accessToken = await getAccessToken();
   if (!accessToken) {
     throw new Error("Not logged in")
   }

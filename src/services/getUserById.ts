@@ -1,4 +1,4 @@
-import { getAuthTokenFromCookies } from "@/utils/auth";
+import { getAccessToken } from "@/lib/auth/getToken";
 
 const BACKEND_URL = process.env.BACKEND_URL;
 
@@ -7,7 +7,7 @@ export async function getUserById(id: string) {
     throw new Error("BACKEND_URL environment variable was not set.")
   }
     
-  const accessToken = await getAuthTokenFromCookies();
+  const accessToken = await getAccessToken();
   if (!accessToken) {
     throw new Error("Not logged in")
   }
