@@ -19,11 +19,9 @@ export default async function handleUpdate(id: number, prevState: UpdateUserStat
   
   const {
     first_name,
-    middle_name: middle_name_raw,
-    last_name
+    middle_name,
+    last_name,
   } = validatedUpdateFields.data;
-  
-  const middle_name = middle_name_raw === "" ? null : middle_name_raw;
   
   try {
     await updateUserRequest({ first_name, middle_name, last_name }, id)
