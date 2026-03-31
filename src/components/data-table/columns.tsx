@@ -2,7 +2,6 @@
 
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, Pencil, UserX, Trash2 } from "lucide-react"
-
 import type { User } from "@/models/user"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -37,6 +36,10 @@ import {
    },
  }
 
+// Header
+function makeHeader(label: string) {
+  return () => label
+}
 
 export function buildUserColumns(opts: {
   onEdit: (user: User) => void
@@ -46,26 +49,31 @@ export function buildUserColumns(opts: {
   return [
     {
       accessorKey: "first_name",
-      header: "Name",
+      header: makeHeader("Name"),
+      enableSorting: true,
       cell: ({ row }) => {
         const u = row.original
         const fullName = [u.first_name, u.middle_name, u.last_name].filter(Boolean).join(" ")
         return <div className="font-medium">{fullName}</div>
       },
     },
-    { accessorKey: "email", header: "Email" },
+    {
+      accessorKey: "email",
+      header: makeHeader("Email"),
+      enableSorting: true,
+    },
     {
       accessorKey: "role",
-      header: "Role",
+      header: makeHeader("Role"),
+      enableSorting: true,
       cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
     },
     {
       accessorKey: "status",
-      header: "Status",
+      header: makeHeader("Status"),
+      enableSorting: true,
       cell: ({ row }) => {
-        const status = row.original.status;
-
-
+        const status = row.original.status
         const cfg = STATUS_CONFIG[status] ?? {
           label: status,
           dot: "bg-gray-400",
@@ -75,11 +83,9 @@ export function buildUserColumns(opts: {
         return (
           <div className="flex items-center gap-2 px-1">
             <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
-            <span className={`text-sm font-medium ${cfg.text}`}>
-              {cfg.label}
-            </span>
+            <span className={`text-sm font-medium ${cfg.text}`}>{cfg.label}</span>
           </div>
-        );
+        )
       },
     },
 
@@ -108,7 +114,7 @@ export function buildUserColumns(opts: {
 
               <DropdownMenuItem onClick={() => opts.onSoftDelete(user)}>
                 <UserX className="mr-2 h-4 w-4" />
-                Disable (soft delete)
+                Soft delete
               </DropdownMenuItem>
 
               <DropdownMenuItem

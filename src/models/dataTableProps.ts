@@ -10,9 +10,9 @@ export type DataTableProps<TData> = {
   itemsPerPage: number
   onPerPageChange: (value: number) => void
 
-  emailSort: "asc" | "desc"
-  onToggleEmailSort: () => void
-
+  sortBy: string
+  sort: "asc" | "desc"
+  onToggleSort: (column: string) => void
   page: number
   perPage: number
   total: number

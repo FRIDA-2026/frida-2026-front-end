@@ -31,7 +31,7 @@ export default function AuthArea() {
           Login
         </button>
         <button
-          className="bg-neutral-900 text-base font-semibold px-5 py-3 rounded-lg
+          className="bg-neutral-900 text-base font-semibold px-5 py-3 rounded-lg text-white
             transition-all ease-in-out cursor-pointer duration-300 hover:bg-neutral-950 hover:scale-105 active:scale-95"
           onClick={() => router.push("/register")}
         >

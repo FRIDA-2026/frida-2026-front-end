@@ -7,7 +7,6 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,8 +25,9 @@ export function DataTable<TData>({
   onSearchChange,
   itemsPerPage,
   onPerPageChange,
-  emailSort,
-  onToggleEmailSort,
+  sortBy,        
+  sort,          //  direction ("asc"/"desc")
+  onToggleSort,  //  handler 
   page,
   perPage,
   total,
@@ -41,7 +41,7 @@ export function DataTable<TData>({
     getCoreRowModel: getCoreRowModel(),
   })
 
-  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const totalPages = Math.max(1, Math.ceil(total / perPage))
   const rows = table.getRowModel().rows
 
   return (
@@ -62,32 +62,47 @@ export function DataTable<TData>({
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((header) => {
-                  // Uses the column ID instead of the header text to detect the email column.
-                  const isEmailHeader = header.column.id === "email"
+                  const colId = header.column.id
+                  const canSort = header.column.getCanSort?.() ?? false
+                  const isSorted = sortBy === colId
+
                   return (
                     <TableHead
                       key={header.id}
                       className="bg-blue-600 text-white font-bold"
                     >
-                      <div className="flex items-center gap-2">
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                        {isEmailHeader && (
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                            onClick={onToggleEmailSort}
-                            title={`Sort email (${emailSort === "asc" ? "A→Z" : "Z→A"})`}
-                            aria-label={`Sort email ${emailSort === "asc" ? "descending" : "ascending"}`}
-                          >
-                            <ArrowUpDown className="h-4 w-4 text-white" />
-                          </button>
-                        )}
-                      </div>
+                      {canSort ? (
+                        <button
+                          type="button"
+                          className="flex items-center gap-2 w-full text-left bg-transparent border-0 p-0 select-none"
+                          style={{
+                            color: 'inherit',
+                            font: 'inherit',
+                            cursor: 'pointer',
+                            userSelect: 'none',
+                          }}
+                          aria-label={`Sort by ${String(colId)}`}
+                          title={`Sort by ${colId}`}
+                          onClick={() => onToggleSort?.(colId)}
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                          <span>
+                            {isSorted
+                             ? (sort === "asc"
+                              ? "⇅"
+                              : "⇵")
+                              : " ⇅"}
+                          </span>
+                        </button>
+                      ) : (
+                        flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )
+                      )}
                     </TableHead>
                   )
                 })}
@@ -108,7 +123,10 @@ export function DataTable<TData>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   No results.
                 </TableCell>
               </TableRow>
@@ -142,7 +160,7 @@ export function DataTable<TData>({
             disabled={page === 1}
             className="h-9 w-9"
           >
-            ‹
+            {'<'}
           </Button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -180,7 +198,7 @@ export function DataTable<TData>({
             disabled={page === totalPages}
             className="h-9 w-9"
           >
-            ›
+            {'>'}
           </Button>
         </div>
       </div>
