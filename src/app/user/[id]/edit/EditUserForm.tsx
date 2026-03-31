@@ -6,6 +6,7 @@ import UserCard from "@/components/pages/editUser/UserCard";
 import FormInputField from "@/components/ui/inputFields/FormInputField"
 import { useToast } from "@/components/ui/toastNotification/Toast";
 import { getUserResponse } from "@/models/getUserResponse";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 
 interface EditUserFormProps {
@@ -15,7 +16,8 @@ interface EditUserFormProps {
 export default function EditUserForm({ user }: EditUserFormProps) {
   const handleUpdateWithId = handleUpdate.bind(null, user.id);
   const [state, formAction, isPending] = useActionState(handleUpdateWithId, null);
-  const toast = useToast()
+  const router = useRouter();
+  const toast = useToast();
   
   const currentFirstName = user.first_name;
   
@@ -55,8 +57,9 @@ export default function EditUserForm({ user }: EditUserFormProps) {
     }
     if (state?.type === "success") {
       toast.success("Updated user information.");
+      router.refresh()
     }
-  }, [state, toast])
+  }, [state, toast, router])
   
   return (
     <main className="flex flex-col items-center min-h-screen bg-slate-50">
