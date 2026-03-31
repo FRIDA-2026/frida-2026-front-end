@@ -22,7 +22,7 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   const currentFirstName = user.first_name;
   
   const response = user.middle_name;
-  let currentMiddleName: string | undefined; 
+  let currentMiddleName: string; 
   if (response === null || response === undefined) {
     currentMiddleName = "";
   } else {
@@ -50,7 +50,7 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   function isNotModified() {
     return !(
       (currentFirstName.trim() !== newFirstName.trim()) ||
-      (currentMiddleName !== newMiddleName.trim()) || 
+      (currentMiddleName.trim() !== newMiddleName.trim()) || 
       (currentLastName.trim() !== newLastName.trim()));
   }
   
