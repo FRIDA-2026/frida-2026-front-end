@@ -1,7 +1,6 @@
 "use server";
 
 import { loginSchema } from "@/schemas/loginSchema";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LoginState } from "@/models/auth/LoginState";
 import { LoginResponse } from "@/models/LoginResponse";
@@ -13,10 +12,10 @@ export default async function handleLogin(prevState: LoginState | null, formData
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);
 
-  let successfulLogin = false;
 
   if (!validatedLoginFields.success) {
     return {
+      type: "fail",
       error: "Invalid data. Verify highlighted fields",
       details: z.treeifyError(validatedLoginFields.error).properties,
     };
@@ -28,19 +27,17 @@ export default async function handleLogin(prevState: LoginState | null, formData
     const data: LoginResponse = await loginRequest({ email, password });
     await setAuthCookies(data);
     
-    successfulLogin = true;
   } catch (e) {
     const error = e instanceof Error
       ? e.message
       : "Something went wrong."
     return {
+      type: "fail",
       error: error,
     };
   }
 
-  if (successfulLogin) {
-    redirect("/");
+  return {
+    type: "success",
   }
-  
-  return {}
 }

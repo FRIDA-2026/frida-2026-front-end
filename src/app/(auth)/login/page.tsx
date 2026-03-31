@@ -1,17 +1,27 @@
 "use client"
 
-import handleLogin from "@/actions/handleLogin";
-import { useActionState } from "react"
-import { useRouter } from "next/navigation";
 import SignInButton from "../../../components/pages/login/SignInButton";
+import handleLogin from "@/actions/auth";
+import { useActionState, useEffect } from "react"
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function LoginPage() {
-  const [state, formAction, isPending] = useActionState(handleLogin, null);
   const router = useRouter();
+  const { refresh } = useAuth()
+
+  const [state, formAction, isPending] = useActionState(handleLogin, null);
   const inputClassName = "w-full px-4 py-3 rounded-lg text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all " 
   const normalInputBorders = "border border-slate-300";
-  const errorInputBorders = "border border-red-500"
-  
+  const errorInputBorders = "border border-red-500";
+
+  useEffect(() => {
+    if (state?.type === "success") {
+      refresh();
+      router.push("/");
+    }
+  }, [state?.type, refresh, router])
+
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
       <div className="animate-fade-up [animation-delay:200ms] max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
@@ -25,7 +35,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {state?.error && (
+        {state?.type === "fail" && (
           <div className="flex items-center justify-center mb-6
             bg-red-500 rounded-lg p-2
             ">
@@ -47,13 +57,14 @@ export default function LoginPage() {
               type="email"
               placeholder="researcher@institution.edu"
               className={
-                state?.details?.email?.errors[0]
+                state?.type === "fail" && state?.details?.email
                   ? inputClassName + errorInputBorders
                   : inputClassName + normalInputBorders
               }
             />
-            {state?.details?.email && (
-              <p className="text-red-500 text-sm">{state.details.email.errors[0]}</p>
+            {state?.type === "fail" && 
+              state?.details?.email && (
+              <p role="alert" className="text-red-500 text-sm">{state.details.email.errors[0]}</p>
             )}
           </div>
 
@@ -66,12 +77,13 @@ export default function LoginPage() {
               type="password" 
               placeholder="••••••••"
               className={
-                state?.details?.password?.errors[0]
+                state?.type === "fail" && state?.details?.password
                   ? inputClassName + errorInputBorders
                   : inputClassName + normalInputBorders
-              }
+            }
             />
-            {state?.details?.password && (
+            {state?.type === "fail" &&
+            state?.details?.password && (
               <p role="alert" className="text-red-500 text-sm">{state.details.password.errors[0]}</p>
             )}
           </div>
@@ -80,7 +92,7 @@ export default function LoginPage() {
           <SignInButton
             isPending={isPending}
           />
-          
+
         </form>
 
         <div className="mt-6 text-center text-sm text-slate-500">
