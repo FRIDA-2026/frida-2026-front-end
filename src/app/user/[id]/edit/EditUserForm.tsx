@@ -48,7 +48,10 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   }
   
   function isNotModified() {
-    return !((currentFirstName !== newFirstName) || (currentMiddleName !== newMiddleName) || (currentLastName !== newLastName));
+    return !(
+      (currentFirstName.trim() !== newFirstName.trim()) ||
+      (currentMiddleName !== newMiddleName.trim()) || 
+      (currentLastName.trim() !== newLastName.trim()));
   }
   
   useEffect(() => {
