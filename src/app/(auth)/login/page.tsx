@@ -5,10 +5,12 @@ import handleLogin from "@/actions/handleLogin";
 import { useActionState, useEffect } from "react"
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/components/ui/toastNotification/Toast";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refresh } = useAuth()
+  const { refresh } = useAuth();
+  const toast = useToast()
 
   const [state, formAction, isPending] = useActionState(handleLogin, null);
   const inputClassName = "w-full px-4 py-3 rounded-lg text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all " 
@@ -16,11 +18,16 @@ export default function LoginPage() {
   const errorInputBorders = "border border-red-500";
 
   useEffect(() => {
+    if(state?.type === "fail" && state?.error){
+      toast.error(state.error);
+    }
+    
     if (state?.type === "success") {
+      toast.success("Login successful")
       refresh();
       router.push("/");
     }
-  }, [state?.type, refresh, router])
+  }, [state, refresh, router, toast])
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
@@ -34,14 +41,6 @@ export default function LoginPage() {
             Access to the anonymized data repository
           </p>
         </div>
-
-        {state?.type === "fail" && (
-          <div className="flex items-center justify-center mb-6
-            bg-red-500 rounded-lg p-2
-            ">
-            <p className="text-white text-center font-bold text-md">{state.error}</p>
-          </div>
-        )}
         
         <form
           action={formAction}

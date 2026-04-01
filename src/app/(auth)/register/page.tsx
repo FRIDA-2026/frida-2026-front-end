@@ -28,7 +28,7 @@ export default function SignUpPage() {
     }
     
     if (resendState?.type === "success") {
-      toast.success("Email resent!");
+      toast.success("Email resent");
     }
   }, [state, resendState, toast])
   
