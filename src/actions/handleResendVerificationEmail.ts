@@ -1,7 +1,9 @@
-import { authState } from "@/models/auth/authState";
+"use server";
+
+import { AuthState } from "@/models/auth/AuthState";
 import { resendVerificationEmail } from "@/services/auth/resendVerificationEmail";
 
-export default async function handleResendVerificationEmail(email: string, prevState: authState | null, formData:FormData): Promise<authState>{
+export default async function handleResendVerificationEmail(email: string, prevState: AuthState | null, formData:FormData): Promise<AuthState>{
   try {
     await resendVerificationEmail(email);
   } catch {

@@ -10,4 +10,4 @@ interface Fail {
   }
 }
 
-export type LoginState = Success | Fail
+export type AuthState = Success | Fail

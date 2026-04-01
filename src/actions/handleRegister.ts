@@ -1,11 +1,11 @@
 "use server";
 
-import { RegisterState } from "@/models/auth/RegisterState";
+import { AuthState } from "@/models/auth/AuthState";
 import { registerSchema } from "@/schemas/registerSchema";
 import { registerRequest } from "@/services/auth/registerService";
 import { z } from "zod";
 
-export default async function handleRegister(prevState: RegisterState | null, formData: FormData): Promise<RegisterState>{
+export default async function handleRegister(prevState: AuthState | null, formData: FormData): Promise<AuthState>{
     const rawData = Object.fromEntries(formData.entries());
     const validatedRegisterFields = registerSchema.safeParse(rawData);
 

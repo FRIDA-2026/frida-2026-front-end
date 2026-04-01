@@ -2,12 +2,12 @@
 
 import { loginSchema } from "@/schemas/loginSchema";
 import { z } from "zod";
-import { LoginState } from "@/models/auth/LoginState";
 import { LoginResponse } from "@/models/LoginResponse";
 import { loginRequest } from "@/services/auth/loginService";
 import { setAuthCookies } from "@/lib/auth/cookies";
+import { AuthState } from "@/models/auth/AuthState";
 
-export default async function handleLogin(prevState: LoginState | null, formData: FormData): Promise<LoginState>{
+export default async function handleLogin(prevState: AuthState | null, formData: FormData): Promise<AuthState>{
 
   const rawData = Object.fromEntries(formData.entries());
   const validatedLoginFields = loginSchema.safeParse(rawData);

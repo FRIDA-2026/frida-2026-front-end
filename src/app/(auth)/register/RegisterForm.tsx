@@ -3,14 +3,14 @@
 import FormInputField from "@/components/ui/inputFields/FormInputField"
 import RegisterPageBanner from "@/components/pages/register/RegisterPageBanner"
 import RequirementCircle from "@/components/pages/register/RequirementCircle"
-import { RegisterState } from "@/models/auth/RegisterState"
 import { ChangeEvent, useState } from "react"
 import SignUpButton from "@/components/pages/register/SignUpButton"
+import { AuthState } from "@/models/auth/AuthState"
 
 interface RegisterFormProps {
   formAction: (payload: FormData) => void,
   isPending: boolean,
-  state: RegisterState | null
+  state: AuthState | null
   email: string,
   handleEmailChange: (event: ChangeEvent<HTMLInputElement>) => void
 }
