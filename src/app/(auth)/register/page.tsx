@@ -5,8 +5,16 @@ import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import { useToast } from "@/components/ui/toastNotification/Toast";
 import CheckEmailPage from "./CheckEmailPage";
 import RegisterForm from "./RegisterForm";
+import handleResendVerificationEmail from "@/actions/handleResendVerificationEmail";
 
 export default function SignUpPage() {
+  const [email, setEmail] = useState<string>("");
+  function handleEmailChange(event: ChangeEvent<HTMLInputElement>){
+    setEmail(event.target.value);
+  }
+  
+  const handleResendVerificationEmailWithEmail = handleResendVerificationEmail.bind(null, email);
+  const [resendState, resendAction] = useActionState(handleResendVerificationEmailWithEmail, null);
   const [state, formAction, isPending] = useActionState(handleRegister, null);
   
   const toast = useToast();
@@ -14,15 +22,16 @@ export default function SignUpPage() {
     if (state?.type === "fail" && state?.error) {
       toast.error(state.error);
     }
-  }, [state, toast])
+    
+    if (resendState?.type === "fail" && resendState?.error) {
+      toast.error(resendState.error)
+    }
+    
+  }, [state, resendState, toast])
   
-  const [email, setEmail] = useState<string>("");
-  function handleEmailChange(event: ChangeEvent<HTMLInputElement>){
-    setEmail(event.target.value);
-  }
   
   if (state?.type === "success") {
-    return <CheckEmailPage email={email} />
+    return <CheckEmailPage resendAction={resendAction} />
   }
   
   return (
