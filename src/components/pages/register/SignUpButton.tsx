@@ -21,7 +21,7 @@ export default function SignUpButton({ isPending }: SignUpButtonProps) {
         </button>
 
         <div>
-            <p className="mt-5 text-slate-900">Already have an account? <a onClick={() => router.push("/login")} className="text-blue-600 hover:cursor-pointer hover:underline font-semibold">Sign in</a></p>
+            <p className="mt-5 text-slate-500">Already have an account? <a onClick={() => router.push("/login")} className="text-blue-600 hover:cursor-pointer hover:underline font-semibold">Sign in</a></p>
         </div>
     
     </div>
