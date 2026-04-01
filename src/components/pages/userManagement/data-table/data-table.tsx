@@ -1,14 +1,13 @@
-"use client"
+'use client';
 
-import * as React from "react"
-import type { DataTableProps } from "@/models/dataTableProps"
+import * as React from 'react';
+import type { DataTableProps } from '@/models/dataTableProps';
 import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-} from "@tanstack/react-table"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+} from '@tanstack/react-table';
+import { Button } from '../../../ui/shadcn/button';
 import {
   Table,
   TableBody,
@@ -16,7 +15,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from '../../../ui/shadcn/table';
+import { Input } from '../../../ui/shadcn/input';
 
 export function DataTable<TData>({
   columns,
@@ -25,9 +25,9 @@ export function DataTable<TData>({
   onSearchChange,
   itemsPerPage,
   onPerPageChange,
-  sortBy,        
-  sort,          //  direction ("asc"/"desc")
-  onToggleSort,  //  handler 
+  sortBy,
+  sort, //  direction ("asc"/"desc")
+  onToggleSort, //  handler
   page,
   perPage,
   total,
@@ -39,10 +39,10 @@ export function DataTable<TData>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-  })
+  });
 
-  const totalPages = Math.max(1, Math.ceil(total / perPage))
-  const rows = table.getRowModel().rows
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const rows = table.getRowModel().rows;
 
   return (
     <div className="space-y-4">
@@ -62,9 +62,9 @@ export function DataTable<TData>({
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((header) => {
-                  const colId = header.column.id
-                  const canSort = header.column.getCanSort?.() ?? false
-                  const isSorted = sortBy === colId
+                  const colId = header.column.id;
+                  const canSort = header.column.getCanSort?.() ?? false;
+                  const isSorted = sortBy === colId;
 
                   return (
                     <TableHead
@@ -90,11 +90,7 @@ export function DataTable<TData>({
                             header.getContext(),
                           )}
                           <span>
-                            {isSorted
-                             ? (sort === "asc"
-                              ? "⇅"
-                              : "⇵")
-                              : " ⇅"}
+                            {isSorted ? (sort === 'asc' ? '⇅' : '⇵') : ' ⇅'}
                           </span>
                         </button>
                       ) : (
@@ -104,7 +100,7 @@ export function DataTable<TData>({
                         )
                       )}
                     </TableHead>
-                  )
+                  );
                 })}
               </TableRow>
             ))}
@@ -116,7 +112,10 @@ export function DataTable<TData>({
                 <TableRow key={row.id} className="hover:bg-muted/50">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>
@@ -203,5 +202,5 @@ export function DataTable<TData>({
         </div>
       </div>
     </div>
-  )
+  );
 }

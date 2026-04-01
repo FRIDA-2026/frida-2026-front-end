@@ -1,10 +1,10 @@
-import { listUsers } from "@/services/usersService"
+import { listUsers } from "@/services/data-table/usersService"
 import type { User } from "@/models/user"
-import { TableWrapper } from "@/components/data-table/table-wrapper"
+import { TableWrapper } from "@/components/pages/userManagement/data-table/table-wrapper"
 import { redirect } from "next/navigation"
 import type { UserListPageProps } from "@/models/UserListPageProps"
-import { getAuthTokenFromCookies } from "@/utils/auth-server"
-import { asString, asNumber } from "@/utils/params"
+import { asString, asNumber } from "@/services/data-table/params"
+import { getAccessToken } from "@/lib/auth/getToken"
 
 export default async function UserListPage({ searchParams }: UserListPageProps) {
   // unwrap searchParams if it's a Promise
@@ -21,7 +21,7 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
 
   let data: { items: User[]; total: number }
 
-  const token = await getAuthTokenFromCookies()
+  const token = await getAccessToken()
 
   if (!token) {
     redirect("/login")

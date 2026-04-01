@@ -3,15 +3,15 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, Pencil, UserX, Trash2 } from "lucide-react"
 import type { User } from "@/models/user"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/shadcn/button"
+import { Badge } from "@/components/ui/shadcn/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/pages/userManagement/data-table/dropdown-menu"
 
    const STATUS_CONFIG: Record<string, { label: string; dot: string; text: string }> = {
    ACTIVE: {

@@ -1,4 +1,4 @@
-import { getUserById } from "@/services/getUserById";
+import { getUserById } from "@/services/data-table/getUserById";
 import EditUserForm from "./EditUserForm";
 import { notFound } from "next/navigation";
 

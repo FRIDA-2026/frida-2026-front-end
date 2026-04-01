@@ -1,10 +1,10 @@
 import "server-only"
 
-import { getAuthTokenFromCookies } from "@/utils/auth";
 import { NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/auth/getToken";
 
 export async function GET() {
-    const accessToken = await getAuthTokenFromCookies();
+    const accessToken = await getAccessToken();
     if (!accessToken) {
         return NextResponse.json(null, {status: 401})
     }

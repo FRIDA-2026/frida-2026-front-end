@@ -7,7 +7,7 @@ import type { User } from "@/models/user"
 
 import { DataTable } from "./data-table"
 import { buildUserColumns } from "./columns"
-import { softDeleteUser, hardDeleteUser } from "@/services/usersService"
+import { softDeleteUser, hardDeleteUser } from "@/services/data-table/usersService"
 
 type Props = {
   data: User[]

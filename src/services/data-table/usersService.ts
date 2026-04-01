@@ -1,8 +1,8 @@
 "use server"
 
+import { getAccessToken } from "@/lib/auth/getToken"
 import type { ListUsersParams, UsersListResponse } from "./users.types"
 import type { User } from "@/models/user"
-import { getAuthTokenFromCookies } from "@/utils/auth-server"
 
 
 const BACKEND_URL = process.env.BACKEND_URL
@@ -97,7 +97,7 @@ export async function updateUser(userId: string, data: Partial<User>) {
  */
 export async function softDeleteUser(userId: string) {
   requireConfig()
-  const authToken = await getAuthTokenFromCookies()
+  const authToken = await getAccessToken()
 
   const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}`, {
     method: "DELETE",
@@ -120,7 +120,7 @@ export async function softDeleteUser(userId: string) {
  */
 export async function hardDeleteUser(userId: string) {
   requireConfig()
-  const authToken = await getAuthTokenFromCookies()
+  const authToken = await getAccessToken()
   const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}/permanent`, {
     method: "DELETE",
     headers: {
