@@ -37,8 +37,13 @@ export default function FormInputField({ name, label, error, errorDetails, isSec
                     className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
                 />
                 {hide && (
-                    <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
-                        <Image src={eyeSvgPath} alt="Show/Hide Password" width={18} height={18} />
+                    <button
+                      type="button"
+                      onClick={toggleCensor}
+                      aria-label={isCensored ? "Show password" : "Hide password"}
+                      className="text-slate-900 ml-auto pl-2"
+                    >
+              <Image src={eyeSvgPath} alt="Show/Hide Password" width={18} height={18} />
                     </button>
                 )}
             </div>
