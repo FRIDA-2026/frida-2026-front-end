@@ -1,0 +1,23 @@
+import { registerSchema } from "@/schemas/registerSchema";
+import { z } from "zod";
+
+const BACKEND_URL = process.env.BACKEND_URL;
+
+export async function registerRequest(fields: z.infer<typeof registerSchema>){
+    if (!BACKEND_URL) {
+        throw new Error("BACKEND_URL environment variable was not set.")
+    }
+
+    const response = await fetch(`${BACKEND_URL}/api/v1/users/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields),
+    })
+
+    if (!response.ok) {
+        throw new Error("Failed to create new account. Try again later");
+    }
+    const data = await response.json();
+
+    return data
+}
