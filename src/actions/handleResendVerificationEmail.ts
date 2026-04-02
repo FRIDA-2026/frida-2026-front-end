@@ -3,16 +3,18 @@
 import { AuthState } from "@/models/auth/AuthState";
 import { resendVerificationEmail } from "@/services/auth/resendVerificationEmail";
 
-export default async function handleResendVerificationEmail(email: string, prevState: AuthState | null, formData:FormData): Promise<AuthState>{
+export default async function handleResendVerificationEmail(
+  email: string,
+  _prevState: AuthState | null,
+  _formData: FormData
+): Promise<AuthState> {
   try {
     await resendVerificationEmail(email);
-  } catch {
+    return { type: "success" };
+  } catch (e) {
     return {
       type: "fail",
-      error: "Failed to resend email. Try again later.",
-    }
-  }
-  return {
-    type: "success"
+      error: e instanceof Error ? e.message : "Failed to resend email. Try again later.",
+    };
   }
 }

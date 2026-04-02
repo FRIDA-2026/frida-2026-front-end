@@ -4,11 +4,10 @@ import { TableWrapper } from "@/components/pages/userManagement/data-table/table
 import { redirect } from "next/navigation"
 import type { UserListPageProps } from "@/models/UserListPageProps"
 import { asString, asNumber } from "@/services/data-table/params"
-import { getAccessToken } from "@/lib/auth/getToken"
+import { ApiServerError } from "@/lib/apiServerFetch";
 
 export default async function UserListPage({ searchParams }: UserListPageProps) {
-  // unwrap searchParams if it's a Promise
-  const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {}
+  const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {};
 
   const page = asNumber(sp.page, 1)
   const perPage = asNumber(sp.per_page, 10)
@@ -19,32 +18,24 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
   const limit = perPage
   const offset = (page - 1) * limit
 
-  let data: { items: User[]; total: number }
-
-  const token = await getAccessToken()
-
-  if (!token) {
-    redirect("/login")
-  }
+  let res: { items: User[]; total: number };
 
   try {
-    const res = await listUsers(
-      {
+    res = await listUsers({
         limit,
         offset,
         email__ilike: search || undefined,
-
-         sort_by: sortBy || undefined,   
-        order: (sort === "asc" || sort === "desc") ? sort : undefined,  
-
-      },
-      token
-    )
-
-    data = { items: res.items, total: res.total }
-  } catch (e: any) {
-    throw e
+      sort_by: sortBy || undefined,   
+      order: sort === "asc" || sort === "desc" ? sort : undefined,
+    });
+  } catch (e) {
+    if (e instanceof ApiServerError && e.kind === "auth") {
+      redirect("/login");
+    }
+    throw e;
   }
+
+  const data: { items: User[]; total: number } = { items: res.items, total: res.total };
 
   return (
     <div className="container mx-auto py-10 space-y-4">

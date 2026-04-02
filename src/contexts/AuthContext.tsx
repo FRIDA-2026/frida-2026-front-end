@@ -1,7 +1,16 @@
 "use client"
 
-import { User } from "@/models/user";
-import { createContext, useContext, ReactNode, useCallback, useEffect, useState, useMemo } from "react";
+import type { User } from "@/models/user";
+import {
+  createContext,
+  useContext,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { apiClientFetch } from "@/lib/apiClientFetch";
 
 interface AuthState {
     user: User | null
@@ -18,19 +27,16 @@ export function AuthProvider({children}: {children: ReactNode}){
 
     const fetchUser = useCallback(async () => {
         try {
-          const res = await fetch("/api/me");
-          
-          if (!res.ok) {
-            throw new Error("Not signed in or server error");
-          }
-          
-          const data = await res.json();
-          setUser(data);
-        } catch (e) {
-          setUser(null);
-        } finally {
-            setIsLoading(false);
-        }
+      const data = await apiClientFetch<User | null>("/api/me", {
+        method: "GET",
+      });
+
+      setUser(data);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+  }
     }, [])
 
     useEffect(() => {
@@ -44,11 +50,7 @@ export function AuthProvider({children}: {children: ReactNode}){
       refresh: fetchUser
     }), [user, isLoading, fetchUser])
 
-    return (
-        <AuthContext.Provider value={contextValue}>
-        {children}
-        </AuthContext.Provider>
-    )
+  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {
