@@ -14,10 +14,10 @@ export async function registerRequest(fields: z.infer<typeof registerSchema>){
         body: JSON.stringify(fields),
     })
 
-    const data = await response.json();
     if (!response.ok) {
         throw new Error("Failed to create new account. Try again later");
     }
+    const data = await response.json();
 
     return data
 }
