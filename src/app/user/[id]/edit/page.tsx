@@ -1,5 +1,5 @@
-import { getUserById } from "@/services/data-table/getUserById";
-import EditUserForm from "./EditUserForm";
+import { getUserById } from "@/services/user/getUserById";
+import EditUserForm from "../../../../components/pages/editUser/EditUserForm";
 import { notFound } from "next/navigation";
 
 interface Props {

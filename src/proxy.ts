@@ -4,6 +4,8 @@ import { StoredCookies } from "./models/auth/StoredCookies";
 
 const PROTECTED_ROUTES = {
   "/UserManagement": ["ADMIN"],
+  "/users/me": ["CLIENT", "ADMIN"],
+  "/user": ["ADMIN"]
 }
 
 export async function proxy(request: NextRequest) {
