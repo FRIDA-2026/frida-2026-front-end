@@ -19,4 +19,6 @@ export async function setAuthCookies(data: LoginResponse){
     ...baseOptions,
     maxAge: data.refresh_token_expires_in
   })
+  
+  cookieStore.set("role", data.role);
 }
