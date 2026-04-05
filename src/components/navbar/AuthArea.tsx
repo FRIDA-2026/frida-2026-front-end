@@ -1,9 +1,12 @@
 import { useAuth } from "@/contexts/AuthContext"
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 export default function AuthArea() {
-    const { user, isLoading, isAuthenticated, logout } = useAuth();
-    const router = useRouter();
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
+  const router = useRouter();
+  const exitIconSvgPath = "/navbar/exit-logout-sign-out-svgrepo-com.svg"
+  
 
     if (isLoading) {
       return (
@@ -19,7 +22,9 @@ export default function AuthArea() {
           <p className="font-semibold text-base text-neutral-900">
             Welcome back, {user?.first_name}
           </p>
-          <button onClick={logout}>logout</button>
+          <button onClick={logout} className="cursor-pointer">
+            <Image src={exitIconSvgPath} alt="Logout" width={18} height={18} />
+          </button>
         </>
       )
     }
