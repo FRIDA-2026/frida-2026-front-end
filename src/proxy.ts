@@ -9,6 +9,9 @@ const PROTECTED_ROUTES = {
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  
+  const accessToken = await getCookie(StoredCookies.access_token);
+  const refreshToken = await getCookie(StoredCookies.refresh_token);
   const role = await getCookie(StoredCookies.role);
   
   const allowedRoles = Object.entries(PROTECTED_ROUTES).find(([route]) =>

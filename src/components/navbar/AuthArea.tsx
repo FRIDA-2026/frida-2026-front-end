@@ -2,7 +2,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation";
 
 export default function AuthArea() {
-    const { user, isLoading, isAuthenticated} = useAuth();
+    const { user, isLoading, isAuthenticated, logout } = useAuth();
     const router = useRouter();
 
     if (isLoading) {
@@ -15,9 +15,12 @@ export default function AuthArea() {
 
     if (isAuthenticated) {
       return (
-        <p className="font-semibold text-base text-neutral-900">
-          Welcome back, {user?.first_name}
-        </p>
+        <>
+          <p className="font-semibold text-base text-neutral-900">
+            Welcome back, {user?.first_name}
+          </p>
+          <button onClick={logout}>logout</button>
+        </>
       )
     }
 
