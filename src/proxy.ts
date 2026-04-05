@@ -3,9 +3,8 @@ import { getCookie } from "./lib/auth/getCookie";
 import { StoredCookies } from "./models/auth/StoredCookies";
 
 const PROTECTED_ROUTES = {
-  "/UserManagement": ["ADMIN"],
-  "/users/me": ["CLIENT", "ADMIN"],
-  "/user": ["ADMIN"]
+  "/admin": ["ADMIN"],
+  "/account": ["CLIENT", "ADMIN"],
 }
 
 export async function proxy(request: NextRequest) {
