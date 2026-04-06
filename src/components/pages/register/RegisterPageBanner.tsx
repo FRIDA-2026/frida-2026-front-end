@@ -18,7 +18,7 @@ export default function RegisterPageBanner() {
             <h1 className="font-bold text-3xl text-blue-300 animate-slide-in [animation-delay:150ms]">protected</h1>
             <h1 className="font-bold text-3xl text-slate-50 animate-slide-in [animation-delay:150ms]">identities.</h1>
             
-            <p className="font-semibold italic mt-3 text-slate-50 animate-slide-in [animation-delay:200ms]">Publish or download anonymized datasets with mathematical privacy guarantees. No bureaucracy, no risk of comformity.</p>
+            <p className="font-semibold italic mt-3 text-slate-50 animate-slide-in [animation-delay:200ms]">Publish or download anonymized datasets with mathematical privacy guarantees. No bureaucracy, no risk of noncomformity.</p>
         </div>
         
           

@@ -26,14 +26,19 @@ export class ApiServerError extends Error {
   }
 }
 
-const baseURL = process.env.BACKEND_URL;
-
-if (!baseURL) {
-  throw new Error("API URL not configured (BACKEND_URL missing).");
+function getBaseUrl(): string {
+  const baseURL = process.env.BACKEND_URL;
+  if (!baseURL) {
+    throw new Error("API URL not configured (BACKEND_URL missing).");
+  }
+  return baseURL;
 }
 
 function buildUrl(path: string) {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
+
+  const baseURL = getBaseUrl();
+  
   if (!path.startsWith("/")) return `${baseURL}/${path}`;
   return `${baseURL}${path}`;
 }
@@ -62,7 +67,6 @@ export async function apiServerFetch<T>(
     const token = options.token ?? (await getAccessToken());
 
     if (!token) {
-      // NEW: explicit "not logged in"
       throw new ApiServerError({
         kind: "auth",
         message: "Not logged in",
@@ -96,8 +100,7 @@ export async function apiServerFetch<T>(
       kind: "http",
       status: res.status,
       data: body,
-      message:
-        typeof detail === "string" ? detail : `Request failed (${res.status}).`,
+      message: typeof detail === "string" ? detail : `Request failed (${res.status}).`,
     });
   }
 

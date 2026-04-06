@@ -2,7 +2,7 @@
 
 import SignInButton from "../../../components/pages/login/SignInButton";
 import handleLogin from "@/actions/handleLogin";
-import { useActionState, useEffect } from "react"
+import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/ui/toastNotification/Toast";
@@ -11,67 +11,65 @@ import FormInputField from "@/components/ui/inputFields/FormInputField";
 export default function LoginPage() {
   const router = useRouter();
   const { refresh } = useAuth();
-  const toast = useToast()
+  const toast = useToast();
 
   const [state, formAction, isPending] = useActionState(handleLogin, null);
 
   useEffect(() => {
-    if(state?.type === "fail" && state?.error){
+    if(state?.type === "fail" && state?.error) {
       toast.error(state.error);
     }
-    
     if (state?.type === "success") {
-      toast.success("Login successful")
+      toast.success("Login successful");
       refresh();
       router.push("/");
     }
-  }, [state, refresh, router, toast])
+  }, [state, refresh, router, toast]);
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
       <div className="animate-fade-up [animation-delay:200ms] max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
-        
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold animate-fade-up [animation-delay:100ms]  text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-bold animate-fade-up [animation-delay:100ms] text-slate-900 tracking-tight">
             Frida <span className="text-blue-600">2026</span>
           </h1>
           <p className="text-sm text-slate-500 mt-2 animate-fade-up [animation-delay:150ms]">
             Access to the anonymized data repository
           </p>
         </div>
-        
-        <form
-          action={formAction}
-          className="space-y-6"
-          noValidate
-        >
-          <FormInputField 
+
+        <form action={formAction} className="space-y-6" noValidate>
+          <FormInputField
             name="email"
             label="Institutional Email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="name@institution.edu"
+            required
             error={state?.type === "fail" && !!state?.details?.email}
             errorDetails={
               state?.type === "fail" && state?.details?.email
-              ? state.details.email.errors[0]
-              : undefined
+                ? state.details.email.errors[0]
+                : undefined
             }
           />
-          
-          <FormInputField 
+
+          <FormInputField
             name="password"
             label="Password"
-            isSecret={true}
+            isSecret
+            autoComplete="current-password"
+            required
             error={state?.type === "fail" && !!state?.details?.password}
             errorDetails={
               state?.type === "fail" && state?.details?.password
-              ? state.details.password.errors[0]
-              : undefined
+                ? state.details.password.errors[0]
+                : undefined
             }
           />
-          
-          <SignInButton
-            isPending={isPending}
-          />
 
+          <SignInButton isPending={isPending} />
         </form>
       </div>
     </main>

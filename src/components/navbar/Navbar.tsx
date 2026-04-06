@@ -16,8 +16,8 @@ export default function Navbar(){
         setIsScrolled(false)
       }
     }
-    
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
   

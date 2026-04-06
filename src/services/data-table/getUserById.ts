@@ -1,11 +1,11 @@
 "use server";
 
 import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
-import type { getUserResponse } from "@/models/getUserResponse";
+import type { GetUserResponse } from "@/models/getUserResponse";
 
-export async function getUserById(id: string): Promise<getUserResponse | null> {
+export async function getUserById(id: string): Promise<GetUserResponse | null> {
   try {
-    return await apiServerFetch<getUserResponse>(`/api/v1/users/${id}`, {
+    return await apiServerFetch<GetUserResponse>(`/api/v1/users/${id}`, {
       method: "GET",
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
