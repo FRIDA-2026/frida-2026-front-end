@@ -21,10 +21,27 @@ export class ApiClientError extends Error {
   }
 }
 
+const NO_CONTENT_STATUS = new Set([204, 205, 304]);
+
 async function parseBody(res: Response) {
+  if (NO_CONTENT_STATUS.has(res.status)) return null;
+
   const ct = res.headers.get("content-type") || "";
   const isJson = ct.includes("application/json");
-  if (isJson) return await res.json().catch(() => null);
+
+  if (isJson) {
+    try {
+      return await res.json();
+    } catch {
+      // Resposta HTTP inválida (backend retornou JSON malformado)
+      throw new ApiClientError({
+        kind: "http",
+        status: res.status,
+        message: `Invalid JSON response (status ${res.status}).`,
+      });
+    }
+  }
+
   return await res.text().catch(() => "");
 }
 
@@ -54,7 +71,9 @@ export async function apiClientFetch<T>(
 
   if (!res.ok) {
     const detail =
-      typeof body === "object" && body && "detail" in body ? (body as any).detail : null;
+      typeof body === "object" && body !== null && "detail" in body
+        ? (body as any).detail
+        : null;
 
     throw new ApiClientError({
       kind: "http",
