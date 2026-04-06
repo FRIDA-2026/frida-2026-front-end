@@ -25,7 +25,8 @@ export async function GET() {
             const safeUser = {
               id: data.id,
               first_name: data.first_name,
-              email: data.email
+              email: data.email,
+              role: data.role
             }
             return NextResponse.json(safeUser);
         } catch {
