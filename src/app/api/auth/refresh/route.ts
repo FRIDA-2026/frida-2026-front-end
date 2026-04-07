@@ -4,6 +4,12 @@ import { StoredCookies } from "@/models/auth/StoredCookies";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
+  const redirectTo = request.nextUrl.searchParams.get("redirect") || "/"
+  
+  if (!process.env.BACKEND_URL){
+    throw new Error("BACKEND_URL environment variable was not set");
+  }
+  
   const refreshToken = await getCookie(StoredCookies.refresh_token);
   try {
     const response = await fetch(`${process.env.BACKEND_URL}/api/v1/auth/refresh-token`, {
@@ -19,12 +25,10 @@ export async function GET(request: NextRequest) {
       const newTokens = await response.json();
       await clearAuthCookies();
       await setAuthCookies(newTokens);
-      
-      return NextResponse.redirect(new URL("/", request.url));
     }
   } catch {
     await clearAuthCookies()
   }
   
-  return NextResponse.redirect(new URL("/login", request.url))
+  return NextResponse.redirect(new URL(redirectTo, request.url))
 }

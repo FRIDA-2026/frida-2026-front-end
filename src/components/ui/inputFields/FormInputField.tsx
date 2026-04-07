@@ -47,7 +47,7 @@ export default function FormInputField({ name, label, error, errorDetails, isSec
                     </button>
                 )}
             </div>
-            <p className="text-red-500 text-sm">{errorDetails}</p>
+            {error && <p className="text-red-500 text-sm">{errorDetails}</p>}
         </div>
     );
 }

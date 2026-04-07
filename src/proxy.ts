@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCookie } from "./lib/auth/getCookie";
 import { StoredCookies } from "./models/auth/StoredCookies";
 import { clearAuthCookies } from "./lib/auth/cookies";
 
@@ -10,14 +9,16 @@ const PROTECTED_ROUTES = {
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  
-  const accessToken = await getCookie(StoredCookies.access_token);
-  const refreshToken = await getCookie(StoredCookies.refresh_token);
-  const role = await getCookie(StoredCookies.role);
+  const accessToken = request.cookies.get(StoredCookies.access_token)?.value;
+  const refreshToken = request.cookies.get(StoredCookies.refresh_token)?.value;
+  const role = request.cookies.get(StoredCookies.role)?.value;
   
   if (!accessToken) {
     if (refreshToken) {
-      return NextResponse.redirect(new URL("/api/auth/refresh", request.url));
+      // temporary solution. refresh validation needs to be inside API wrapper
+      const refreshUrl = new URL("/api/auth/refresh", request.url);
+      refreshUrl.searchParams.set("redirect", path);
+      return NextResponse.redirect(refreshUrl);
     } else {
       await clearAuthCookies();
     }

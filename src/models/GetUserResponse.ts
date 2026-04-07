@@ -1,4 +1,4 @@
-export interface getUserResponse {
+export interface GetUserResponse {
   id: number,
   email: string,
   first_name: string,

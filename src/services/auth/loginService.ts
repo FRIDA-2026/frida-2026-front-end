@@ -4,6 +4,11 @@ import { z } from 'zod';
 
 export async function loginRequest(credentials: z.infer<typeof loginSchema>): Promise<LoginResponse> {
   const BACKEND_URL = process.env.BACKEND_URL;
+  
+  if (!BACKEND_URL) {
+    throw new Error("BACKEND_URL environment variable was not set");
+  }
+  
   const response = await fetch(`${BACKEND_URL}/api/v1/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
