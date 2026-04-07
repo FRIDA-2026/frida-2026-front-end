@@ -1,6 +1,6 @@
 "use client"
 
-import { clearAuthCookies } from "@/lib/auth/cookies";
+import { clearAuthCookies } from "@/lib/auth/clearAuthCookies";
 import { User } from "@/models/user";
 import { createContext, useContext, ReactNode, useCallback, useEffect, useState, useMemo } from "react";
 
@@ -35,10 +35,10 @@ export function AuthProvider({children}: {children: ReactNode}){
     }
   }, [])
     
-  async function logout() {
-    await clearAuthCookies();
+  const logout = useCallback(async () => {
+    await clearAuthCookies(); 
     setUser(null);
-  }
+  }, []);
   
   useEffect(() => {
       fetchUser();
@@ -50,7 +50,7 @@ export function AuthProvider({children}: {children: ReactNode}){
     isLoading,
     refresh: fetchUser,
     logout: logout
-  }), [user, isLoading, fetchUser])
+  }), [user, isLoading, fetchUser, logout])
 
   return (
       <AuthContext.Provider value={contextValue}>

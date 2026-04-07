@@ -1,4 +1,5 @@
-import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
+import { clearAuthCookies } from "@/lib/auth/clearAuthCookies";
+import { setAuthCookies } from "@/lib/auth/cookies";
 import { getCookie } from "@/lib/auth/getCookie";
 import { StoredCookies } from "@/models/auth/StoredCookies";
 import { NextRequest, NextResponse } from "next/server";
