@@ -14,7 +14,6 @@ export async function setAuthCookies(data: LoginResponse){
   
   cookieStore.set("access_token", data.access_token, {
     ...baseOptions,
-    // maxAge: 20
     maxAge: data.access_token_expires_in
   })
   
