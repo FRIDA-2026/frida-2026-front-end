@@ -6,10 +6,19 @@ const PROTECTED_ROUTES = {
   "/account": ["CLIENT", "ADMIN"],
 }
 
+const NON_SESSIONED_ROUTES = [
+  "/login",
+  "/register"
+]
+
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const accessToken = request.cookies.get(StoredCookies.access_token)?.value;
   const role = request.cookies.get(StoredCookies.role)?.value;
+  
+  if (accessToken && NON_SESSIONED_ROUTES.includes(path)){
+    return NextResponse.redirect(new URL("/", request.url))
+  }
   
   const allowedRoles = Object.entries(PROTECTED_ROUTES).find(([route]) =>
     path.startsWith(route)
