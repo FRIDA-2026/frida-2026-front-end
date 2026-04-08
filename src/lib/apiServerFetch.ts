@@ -1,5 +1,6 @@
 import "server-only";
 import { getAccessToken } from "@/lib/auth/getToken";
+import { parseBody } from "@/lib/http/parseBody";
 
 export type ApiServerFetchOptions = RequestInit & {
   skipAuth?: boolean;
@@ -26,8 +27,6 @@ export class ApiServerError extends Error {
   }
 }
 
-const NO_CONTENT_STATUS = new Set([204, 205, 304]);
-
 function getBaseUrl(): string {
   const baseURL = process.env.BACKEND_URL;
   if (!baseURL) {
@@ -37,34 +36,23 @@ function getBaseUrl(): string {
 }
 
 function buildUrl(path: string) {
-  if (path.startsWith("http://") || path.startsWith("https://")) return path;
-
   const baseURL = getBaseUrl();
+
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    const base = new URL(baseURL);
+    const target = new URL(path);
+
+    if (base.origin !== target.origin) {
+      throw new Error(
+        "apiServerFetch must only request internal API URLs to prevent token leaks."
+      );
+    }
+
+    return path;
+  }
 
   if (!path.startsWith("/")) return `${baseURL}/${path}`;
   return `${baseURL}${path}`;
-}
-
-async function parseBody(res: Response) {
-  if (NO_CONTENT_STATUS.has(res.status)) return null;
-
-  const ct = res.headers.get("content-type") || "";
-  const isJson = ct.includes("application/json");
-
-  if (isJson) {
-    try {
-      return await res.json();
-    } catch {
-      // Resposta HTTP inválida (backend retornou JSON malformado)
-      throw new ApiServerError({
-        kind: "http",
-        status: res.status,
-        message: `Invalid JSON response (status ${res.status}).`,
-      });
-    }
-  }
-
-  return await res.text().catch(() => "");
 }
 
 export async function apiServerFetch<T>(
@@ -107,7 +95,7 @@ export async function apiServerFetch<T>(
     });
   }
 
-  const body = await parseBody(res);
+  const body = await parseBody(res, ApiServerError);
 
   if (!res.ok) {
     const detail =
@@ -115,11 +103,19 @@ export async function apiServerFetch<T>(
         ? (body as any).detail
         : null;
 
+    let errorMessage = `Request failed (${res.status}).`;
+
+    if (typeof detail === "string") {
+      errorMessage = detail;
+    } else if (Array.isArray(detail) && detail.length > 0 && detail[0]?.msg) {
+      errorMessage = detail[0].msg;
+    }
+
     throw new ApiServerError({
       kind: "http",
       status: res.status,
       data: body,
-      message: typeof detail === "string" ? detail : `Request failed (${res.status}).`,
+      message: errorMessage,
     });
   }
 

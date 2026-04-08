@@ -1,3 +1,5 @@
+import { parseBody } from "@/lib/http/parseBody";
+
 export type ApiClientFetchOptions = RequestInit & {
   skipContentType?: boolean;
 };
@@ -21,30 +23,6 @@ export class ApiClientError extends Error {
   }
 }
 
-const NO_CONTENT_STATUS = new Set([204, 205, 304]);
-
-async function parseBody(res: Response) {
-  if (NO_CONTENT_STATUS.has(res.status)) return null;
-
-  const ct = res.headers.get("content-type") || "";
-  const isJson = ct.includes("application/json");
-
-  if (isJson) {
-    try {
-      return await res.json();
-    } catch {
-      // Resposta HTTP inválida (backend retornou JSON malformado)
-      throw new ApiClientError({
-        kind: "http",
-        status: res.status,
-        message: `Invalid JSON response (status ${res.status}).`,
-      });
-    }
-  }
-
-  return await res.text().catch(() => "");
-}
-
 export async function apiClientFetch<T>(
   path: string,
   options: ApiClientFetchOptions = {}
@@ -58,7 +36,6 @@ export async function apiClientFetch<T>(
 
   let res: Response;
   try {
-    // client: path pode ser relativo ("/api/...")
     res = await fetch(path, { ...options, headers });
   } catch {
     throw new ApiClientError({
@@ -67,7 +44,7 @@ export async function apiClientFetch<T>(
     });
   }
 
-  const body = await parseBody(res);
+  const body = await parseBody(res, ApiClientError);
 
   if (!res.ok) {
     const detail =
@@ -75,12 +52,24 @@ export async function apiClientFetch<T>(
         ? (body as any).detail
         : null;
 
+    let errorMessage = `Request failed (${res.status}).`;
+
+    if (typeof detail === "string") {
+      errorMessage = detail;
+    }
+
+    else if (Array.isArray(detail) && detail.length > 0) {
+      const firstError = detail[0];
+      if (firstError?.msg) {
+        errorMessage = firstError.msg;
+      }
+    }
+
     throw new ApiClientError({
       kind: "http",
       status: res.status,
       data: body,
-      message:
-        typeof detail === "string" ? detail : `Request failed (${res.status}).`,
+      message: errorMessage,
     });
   }
 
