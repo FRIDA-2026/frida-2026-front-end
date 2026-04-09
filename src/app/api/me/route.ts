@@ -5,7 +5,7 @@ import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import { z } from "zod";
 
 const meResponseSchema = z.object({
-  id: z.union([z.string(), z.number()]),
+  id: z.number(),
   first_name: z.string(),
   email: z.string().email(),
 });
