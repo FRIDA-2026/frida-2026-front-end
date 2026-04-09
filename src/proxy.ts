@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
    if (allowedRoles) {
     // user is not logged in
     if (!accessToken) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      return NextResponse.redirect(new URL(`/login?redirect=${encodeURIComponent(path)}`, request.url));
     }
     
     // user is not authorized

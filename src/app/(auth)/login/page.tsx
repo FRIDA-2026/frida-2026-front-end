@@ -6,12 +6,14 @@ import { useActionState, useEffect } from "react"
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useSearchParams } from "next/navigation";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
 
 export default function LoginPage() {
   const router = useRouter();
   const { refresh } = useAuth();
-  const toast = useToast()
+  const toast = useToast();
+  const searchParams = useSearchParams()
 
   const [state, formAction, isPending] = useActionState(handleLogin, null);
 
@@ -23,9 +25,10 @@ export default function LoginPage() {
     if (state?.type === "success") {
       toast.success("Login successful")
       refresh();
-      router.push("/");
+      const redirect = searchParams.get("redirect") || "/";
+      router.push(redirect);
     }
-  }, [state, refresh, router, toast])
+  }, [state, refresh, router, toast, searchParams])
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
