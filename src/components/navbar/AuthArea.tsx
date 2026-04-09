@@ -19,7 +19,7 @@ export default function AuthArea() {
     if (isAuthenticated) {
       return (
         <>
-          <p className="font-semibold text-base text-neutral-900">
+          <p className="font-semibold text-neutral-900">
             Welcome back, {user?.first_name}
           </p>
           <button onClick={logout} className="cursor-pointer">
