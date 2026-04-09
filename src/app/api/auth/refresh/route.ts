@@ -26,6 +26,8 @@ export async function GET(request: NextRequest) {
       const newTokens = await response.json();
       await clearAuthCookies();
       await setAuthCookies(newTokens);
+    } else {
+      await clearAuthCookies()
     }
   } catch {
     await clearAuthCookies()
