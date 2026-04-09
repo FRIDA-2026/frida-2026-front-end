@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/ui/toastNotification/Toast";
 import { useSearchParams } from "next/navigation";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
+import { getSafeRedirect } from "@/lib/nav/getSafeRedirect";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function LoginPage() {
     if (state?.type === "success") {
       toast.success("Login successful")
       refresh();
-      const redirect = searchParams.get("redirect") || "/";
+      const redirect = getSafeRedirect(searchParams.get("redirect") || "/");
       router.push(redirect);
     }
   }, [state, refresh, router, toast, searchParams])
