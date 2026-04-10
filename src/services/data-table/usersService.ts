@@ -1,138 +1,57 @@
-"use server"
+"use server";
 
-import { getAccessToken } from "@/lib/auth/getToken"
-import type { ListUsersParams, UsersListResponse } from "./users.types"
-import type { User } from "@/models/user"
-
-
-const BACKEND_URL = process.env.BACKEND_URL
-
-function requireConfig() {
-  if (!BACKEND_URL) {
-    throw new Error("API URL not configured")
-  }
-}
+import type { ListUsersParams, UsersListResponse } from "./users.types";
+import type { User } from "@/models/user";
+import { apiServerFetch } from "@/lib/apiServerFetch";
 
 /**
  * List users (server-side usage)
  */
-export async function listUsers(
-  params: ListUsersParams,
-  token: string
-): Promise<UsersListResponse> {
-  requireConfig()
+export async function listUsers(params: ListUsersParams): Promise<UsersListResponse> {
+  const qs = new URLSearchParams();
+  qs.set("limit", String(params.limit));
+  qs.set("offset", String(params.offset));
 
-  const url = new URL(`${BACKEND_URL}/api/v1/users/`)
-  url.searchParams.set("limit", String(params.limit))
-  url.searchParams.set("offset", String(params.offset))
+  if (params.email) qs.set("email", params.email);
+  if (params.email__ilike) qs.set("email__ilike", params.email__ilike);
+  if (params.sort_by) qs.set("sort_by", params.sort_by);
+  if (params.order) qs.set("order", params.order);
 
-  if (params.email) {
-    url.searchParams.set("email", params.email)
-  }
-
-  if (params.email__ilike) {
-    url.searchParams.set("email__ilike", params.email__ilike)
-  }
-
-  if (params.sort_by) {
-    url.searchParams.set("sort_by", params.sort_by)
-  }
-  if (params.order) {
-    url.searchParams.set("order", params.order)
-  }
-
-  const res = await fetch(url.toString(), {
+  return apiServerFetch<UsersListResponse>(`/api/v1/users/?${qs.toString()}`, {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
     cache: "no-store",
-  })
-
-  const data = await res.json().catch(() => null)
-
-  if (!res.ok) {
-    const detail = (data as { detail?: string } | null)?.detail
-    throw new Error(
-      typeof detail === "string"
-        ? detail
-        : `Failed to fetch users (${res.status}).`
-    )
-  }
-
-  if (data == null) {
-    throw new Error("Unexpected empty response from server.")
-  }
-
-  return data as UsersListResponse
+  });
 }
 
 /**
  * Update user
  */
 export async function updateUser(userId: string, data: Partial<User>) {
-  requireConfig()
-
-  const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}`, {
+  return apiServerFetch<User>(`/api/v1/users/${userId}`, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    credentials: "include",
     body: JSON.stringify(data),
-  })
-
-  if (!res.ok) {
-    throw new Error(await res.text())
-  }
-
-  return await res.json()
+    cache: "no-store",
+  });
 }
 
 /**
  * Soft delete user
  */
 export async function softDeleteUser(userId: string) {
-  requireConfig()
-  const authToken = await getAccessToken()
-
-  const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}`, {
+  await apiServerFetch<unknown>(`/api/v1/users/${userId}`, {
     method: "DELETE",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${authToken}`, 
-    },
-    credentials: "include",
-  })
-
-  if (!res.ok) {
-    throw new Error(await res.text())
-  }
-
-  return true
+    cache: "no-store",
+  });
+  return true;
 }
 
 /**
  * Hard delete user
  */
 export async function hardDeleteUser(userId: string) {
-  requireConfig()
-  const authToken = await getAccessToken()
-  const res = await fetch(`${BACKEND_URL}/api/v1/users/${userId}/permanent`, {
+  await apiServerFetch<unknown>(`/api/v1/users/${userId}/permanent`, {
     method: "DELETE",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${authToken}`, 
-    },
-    credentials: "include",
-  })
-
-  if (!res.ok) {
-    throw new Error(await res.text())
-  }
-
-  return true
+    cache: "no-store",
+  });
+  return true;
 }

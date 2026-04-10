@@ -184,7 +184,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // dentro do ToastProvider, substituir o objeto toast por:
   const toast = useMemo<ToastContextValue["toast"]>(() => ({
     success: (title, message, duration) => add({ type: "success", title, message, duration }),
     error:   (title, message, duration) => add({ type: "error",   title, message, duration }),
