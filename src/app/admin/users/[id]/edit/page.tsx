@@ -1,7 +1,7 @@
-import { getUserById } from "@/services/data-table/getUserById";
-import EditUserForm from "./EditUserForm";
 import { notFound, redirect } from "next/navigation";
 import { ApiServerError } from "@/lib/apiServerFetch";
+import { getUserById } from "@/services/user/getUserById";
+import EditUserForm from "../../../../../components/pages/editUser/EditUserForm";
 
 interface Props {
   params: Promise<{ id: string }>;

@@ -132,7 +132,7 @@ const handleHardDelete = React.useCallback(
 )
 
   const handleEdit = React.useCallback((u: User) => {
-  router.push(`/user/${u.id}/edit`)
+    router.push(`/admin/users/${u.id}/edit`)
   }, [router])
 
   const columns: ColumnDef<User>[] = React.useMemo(

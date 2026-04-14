@@ -1,3 +1,5 @@
+"use server"
+
 import { LoginResponse } from "@/models/LoginResponse";
 import { cookies } from "next/headers";
 
@@ -19,4 +21,9 @@ export async function setAuthCookies(data: LoginResponse){
     ...baseOptions,
     maxAge: data.refresh_token_expires_in
   })
+  
+  cookieStore.set("role", data.role, {
+    ...baseOptions,
+    maxAge: data.access_token_expires_in
+  });
 }

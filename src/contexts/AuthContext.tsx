@@ -13,17 +13,17 @@ import {
 import { apiClientFetch } from "@/lib/apiClientFetch";
 
 interface AuthState {
-    user: User | null
-    isAuthenticated: boolean
-    isLoading: boolean
-    refresh: () => Promise<void>
+  user: User | null
+  isAuthenticated: boolean
+  isLoading: boolean
+  refresh: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({children}: {children: ReactNode}){
-    const [user, setUser] = useState<User | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const fetchUser = useCallback(async () => {
         try {
@@ -43,14 +43,19 @@ export function AuthProvider({children}: {children: ReactNode}){
         fetchUser();
     }, [fetchUser])
   
-    const contextValue = useMemo(() => ({
-      user,
-      isAuthenticated: !!user,
-      isLoading,
-      refresh: fetchUser
-    }), [user, isLoading, fetchUser])
 
-  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
+  const contextValue = useMemo(() => ({
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    refresh: fetchUser,
+  }), [user, isLoading, fetchUser])
+
+  return (
+      <AuthContext.Provider value={contextValue}>
+      {children}
+      </AuthContext.Provider>
+  )
 }
 
 export function useAuth(): AuthState {
