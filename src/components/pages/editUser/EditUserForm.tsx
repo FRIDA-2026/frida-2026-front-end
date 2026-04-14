@@ -5,9 +5,10 @@ import SaveChangesButton from "@/components/pages/editUser/SaveChangesButton"
 import UserCard from "@/components/pages/editUser/UserCard";
 import FormInputField from "@/components/ui/inputFields/FormInputField"
 import { useToast } from "@/components/ui/toastNotification/Toast";
-import { GetUserResponse } from "@/models/getUserResponse";
+import { GetUserResponse } from "@/models/GetUserResponse";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
+
 
 interface EditUserFormProps {
   user: GetUserResponse
