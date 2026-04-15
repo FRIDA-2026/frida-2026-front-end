@@ -1,5 +1,6 @@
 import Header from "@/components/pages/dataset/create/Header";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
+import TagAdder from "@/components/ui/inputFields/TagAdder";
 
 export default function CreateDatasetForm() {
   return (
@@ -25,6 +26,8 @@ export default function CreateDatasetForm() {
           error={false}
           isTextArea={true}
         />
+        
+        <TagAdder />
       </form>
     </div>
   )
