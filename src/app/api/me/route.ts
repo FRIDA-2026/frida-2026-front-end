@@ -7,7 +7,7 @@ import { z } from "zod";
 const meResponseSchema = z.object({
   id: z.number(),
   first_name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
 });
 
 export async function GET() {

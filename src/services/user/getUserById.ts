@@ -1,7 +1,7 @@
 "use server";
 
 import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
-import type { GetUserResponse } from "@/models/getUserResponse";
+import type { GetUserResponse } from "@/models/GetUserResponse";
 
 export async function getUserById(id: string): Promise<GetUserResponse | null> {
   try {
