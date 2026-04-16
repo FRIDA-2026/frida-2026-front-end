@@ -12,7 +12,7 @@ interface FormInputFieldProps {
   errorDetails?: string;
 
   value?: string | number | readonly string[];
-  onChange?: ChangeEventHandler<HTMLInputElement>;
+  onChange?: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
 
   /** Optional input attributes */
   type?: InputHTMLAttributes<HTMLInputElement>["type"];
@@ -77,7 +77,6 @@ export default function FormInputField({
               name={name}
               onChange={onChange}
               value={value}
-              type={resolvedType}
               autoComplete={autoComplete}
               placeholder={placeholder}
               inputMode={inputMode}

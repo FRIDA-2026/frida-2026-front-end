@@ -1,10 +1,14 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 import FormInputField from "./FormInputField";
 
-export default function TagAdder() {
-  const [tags, setTags] = useState<string[]>([]);
+interface KeywordAdderProps {
+  keywords: string[]
+  setTagList:  Dispatch<SetStateAction<string[]>>
+}
+
+export default function KeywordAdder({ keywords, setTagList }: KeywordAdderProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [userInput, setUserInput] = useState<string>("");
   
@@ -13,30 +17,39 @@ export default function TagAdder() {
     setUserInput(value);
   }
   
-  function handleSaveTag(newTag: string) {
-    setTags((prev) => [...prev, newTag]);
+  function handleSaveTag(newKeyword: string) {
+    if (keywords.includes(newKeyword)) { 
+      setIsOpen(false);
+      setUserInput("")
+      return 
+    }
+    
+    setTagList((prev) => [...prev, newKeyword]);
     setUserInput("");
     setIsOpen(false);
   }
   
   return (
-    <div className="flex flex-col">
-      <button type="button" onClick={() => setIsOpen(true)}>Add Keyword</button>
+    <div className="flex flex-col ">
+      <button
+        type="button" onClick={() => setIsOpen(true)}
+        className="rounded-sm text-white bg-[#005FC9] py-3 px-4 font-bold cursor-pointer"
+      >+ Add Keyword</button>
       
       {isOpen && (
         // Add Tag pop up
-        <div className="fixed inset-0 flex items-center justify-center">
+        <div className="fixed inset-0 flex items-center justify-center ">
           <div className="flex flex-col gap-3 px-6 bg-white border border-slate-300 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3">
             
             <div className="flex border-b py-5">
-              <h1 className="font-semibold text-lg">Add Tag</h1>
+              <h1 className="font-semibold text-lg">Add Keyword</h1>
               <button type="button" className="ml-auto cursor-pointer" onClick={() => setIsOpen(false)}>x</button>
             </div>
             
             <div className="py-5">
               <FormInputField
                 name="tag"
-                label="tag"
+                label="Keyword"
                 value={userInput}
                 onChange={handleChange}
                 error={false}
@@ -52,14 +65,6 @@ export default function TagAdder() {
           </div>
         </div>
       )}
-      
-      <div>
-        {tags.map((tag) => (
-          <p
-            key={tags.indexOf(tag)}
-          >{tag}</p>
-        ))}
-      </div>
     </div>
   )
 }

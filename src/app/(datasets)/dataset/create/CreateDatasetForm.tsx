@@ -1,8 +1,13 @@
+"use client";
+
 import Header from "@/components/pages/dataset/create/Header";
+import KeywordContainer from "@/components/pages/dataset/create/KeywordContainer";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
-import TagAdder from "@/components/ui/inputFields/TagAdder";
+import { useState } from "react";
 
 export default function CreateDatasetForm() {
+  const [keywords, setKeywords] = useState<string[]>([]);
+  
   return (
     <div className="">
       <Header />
@@ -27,7 +32,10 @@ export default function CreateDatasetForm() {
           isTextArea={true}
         />
         
-        <TagAdder />
+        <KeywordContainer
+          keywords={keywords}
+          setKeywords={setKeywords}
+        />
       </form>
     </div>
   )
