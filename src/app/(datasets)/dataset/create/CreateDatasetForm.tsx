@@ -1,12 +1,16 @@
 "use client";
 
 import Header from "@/components/pages/dataset/create/Header";
-import KeywordContainer from "@/components/pages/dataset/create/KeywordContainer";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
+import ItemContainer from "@/components/pages/dataset/create/ItemContainer";
+import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
+import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
+import { Owner } from "@/models/dataset/Owner";
 import { useState } from "react";
 
 export default function CreateDatasetForm() {
   const [keywords, setKeywords] = useState<string[]>([]);
+  const [owners, setOwners] = useState<Owner[]>([]);
   
   return (
     <div className="">
@@ -32,9 +36,20 @@ export default function CreateDatasetForm() {
           isTextArea={true}
         />
         
-        <KeywordContainer
-          keywords={keywords}
-          setKeywords={setKeywords}
+        <ItemContainer<string>
+          title="Keywords"
+          items={keywords}
+          setItems={setKeywords}
+          Adder={KeywordAdder}
+          renderItems={(k) => <p>{k}</p>}
+        />
+        
+        <ItemContainer<Owner>
+          title="Owners"
+          items={owners}
+          setItems={setOwners}
+          Adder={OwnerAdder}
+          renderItems={(o) => <p>{o.first_name} {o.last_name} - {o.orcid_id}</p>}
         />
       </form>
     </div>
