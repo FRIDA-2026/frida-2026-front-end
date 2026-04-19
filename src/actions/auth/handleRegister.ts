@@ -1,7 +1,7 @@
 "use server";
 
-import { AuthState } from "@/models/auth/AuthState";
-import { registerSchema } from "@/schemas/registerSchema";
+import { AuthState } from "@/models/states/AuthState";
+import { registerSchema } from "@/schemas/auth/registerSchema";
 import { registerRequest } from "@/services/auth/registerService";
 import { z } from "zod";
 

@@ -1,7 +1,7 @@
 "use server"
 
 import { UpdateUserState } from "@/models/update/UpdateUserState";
-import { updateUserSchema } from "@/schemas/updateUserSchema";
+import { updateUserSchema } from "@/schemas/auth/updateUserSchema";
 import { updateUserRequest } from "@/services/user/updateUserService";
 import { z } from "zod";
 

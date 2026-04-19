@@ -6,44 +6,76 @@ import ItemContainer from "@/components/pages/dataset/create/ItemContainer";
 import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
 import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
 import { Owner } from "@/models/dataset/Owner";
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
+import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
+import { useToast } from "@/components/ui/toastNotification/Toast";
 
 export default function CreateDatasetForm() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [keywords, setKeywords] = useState<string[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
+  const [state, formAction, isPending] = useActionState(handleCreateDataset, null);
+
+  const toast = useToast();
+
+  useEffect(() => {
+    if(state?.type === "fail" && state?.error) {
+      toast.error(state.error);
+    }
+    if (state?.type === "success") {
+      toast.success("Successfully created dataset!");
+    }
+  }, [state, toast])
 
 
   return (
     <div className="flex flex-col gap-5">
       <Header />
 
+      <form 
+        className="flex flex-col gap-8"
+        action={formAction}  
+      >
+
       <UploadFileInput 
-        label="Cover Image"
+        label="Cover Image (jpg, jpeg, png)"
         file={coverImage}
         setFile={setCoverImage}
       />
-
-      <form className="flex flex-col gap-8">
         <FormInputField
           name="title"
           label="Title *"
-          error={false}
+          error={state?.type === "fail" && !!state?.details?.title}
+          errorDetails={
+            state?.type === "fail" && state?.details?.title
+              ? state.details.title.errors[0]
+              : undefined
+          }
         />
         
         <FormInputField
           name="abstract"
           label="Abstract *"
-          error={false}
           isTextArea={true}
+          error={state?.type === "fail" && !!state?.details?.abstract}
+          errorDetails={
+            state?.type === "fail" && state?.details?.abstract
+              ? state.details.abstract.errors[0]
+              : undefined
+          }
         />
         
         <FormInputField
           name="description"
           label="Description *"
-          error={false}
           isTextArea={true}
+          error={state?.type === "fail" && !!state?.details?.description}
+          errorDetails={
+            state?.type === "fail" && state?.details?.description
+              ? state.details.description.errors[0]
+              : undefined
+          }
         />
         
         <ItemContainer<string>
@@ -52,6 +84,12 @@ export default function CreateDatasetForm() {
           setItems={setKeywords}
           Adder={KeywordAdder}
           renderItems={(k) => <p>{k}</p>}
+          error={state?.type === "fail" && !!state?.details?.keywords}
+          errorDetails={
+            state?.type === "fail" && state?.details?.keywords
+              ? state.details.keywords.errors[0]
+              : undefined
+          }
         />
         
         <ItemContainer<Owner>
@@ -60,7 +98,31 @@ export default function CreateDatasetForm() {
           setItems={setOwners}
           Adder={OwnerAdder}
           renderItems={(o) => <p>{o.first_name} {o.last_name} - {o.orcid_id}</p>}
+          error={state?.type === "fail" && !!state?.details?.owners}
+          errorDetails={
+            state?.type === "fail" && state?.details?.owners
+              ? state.details.owners.errors[0]
+              : undefined
+          }
         />
+
+        <input 
+        className="hidden"
+        name="keywords"
+        value={keywords}
+        readOnly
+        />
+
+        <input 
+        className="hidden"
+        name="owners"
+        value={JSON.stringify(owners)}
+        readOnly
+        />
+
+        <button
+          type="submit"
+        >Save Dataset</button>
       </form>
     </div>
   )

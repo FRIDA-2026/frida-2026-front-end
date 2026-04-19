@@ -1,6 +1,6 @@
 "use client"
 
-import handleUpdate from "@/actions/handleUpdate";
+import handleUpdate from "@/actions/auth/handleUpdate";
 import SaveChangesButton from "@/components/pages/editUser/SaveChangesButton"
 import UserCard from "@/components/pages/editUser/UserCard";
 import FormInputField from "@/components/ui/inputFields/FormInputField"

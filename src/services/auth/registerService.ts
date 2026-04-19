@@ -1,6 +1,6 @@
 "use server"
 
-import { registerSchema } from "@/schemas/registerSchema";
+import { registerSchema } from "@/schemas/auth/registerSchema";
 import { apiServerFetch } from "@/lib/apiServerFetch";
 import type { z } from "zod";
 

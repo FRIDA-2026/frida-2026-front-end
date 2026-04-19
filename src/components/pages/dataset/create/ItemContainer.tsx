@@ -11,39 +11,56 @@ interface ItemContainerProps<T> {
   setItems: Dispatch<SetStateAction<T[]>>;
   Adder: ComponentType<AdderProps<T>>;
   renderItems: (item: T) => ReactNode;
+  error: boolean;
+  errorDetails?: string;
 }
 
-export default function ItemContainer({ title, items, setItems, Adder, renderItems }: ItemContainerProps<T>) {
+export default function ItemContainer({ title, items, setItems, Adder, renderItems, error, errorDetails }: ItemContainerProps<T>) {
   function removeByIndex(target: number) {
     setItems((prev) => prev.filter((item, index) => index !== target));
   }
+
+  const baseClasses = "flex flex-col rounded-2xl p-6 gap-5 ";
+  const normalBorders = "border border-slate-400";
+  const errorBorders = "border border-red-500";
   
   return (
-  <div className="flex flex-col rounded-2xl border border-slate-400 p-6 gap-5">
-    <p className="font-semibold bg-slate-200 rounded-t-2xl -mx-6 -mt-6 px-6 py-5">{title}</p>
+    <div className="flex flex-col">
+      <div className={
+        error
+        ? baseClasses + errorBorders 
+        : baseClasses + normalBorders
+      }>
+        <p className="font-semibold bg-slate-200 rounded-t-2xl -mx-6 -mt-6 px-6 py-5">{title}</p>
 
-      <div className="ml-auto">
-        <Adder items={items} setItems={setItems} />
-      </div>
+          <div className="ml-auto">
+            <Adder items={items} setItems={setItems} />
+          </div>
 
-      <div className="flex flex-col gap-4 px-1">
-        <div className="flex font-bold px-2">
-          <p>Name</p>
-          <p className="ml-auto">Delete</p>
-        </div>
-
-        <div className="flex flex-col">
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className={index % 2 === 0 ? "bg-slate-200 px-3 py-2 rounded-md flex" : "px-3 py-3 rounded-md flex"}
-            >
-              {renderItems(item)}
-              <p className="ml-auto pr-4 cursor-pointer" onClick={() => removeByIndex(index)}>x</p>
+          <div className="flex flex-col gap-4 px-1">
+            <div className="flex font-bold px-2">
+              <p>Name</p>
+              <p className="ml-auto">Delete</p>
             </div>
-          ))}
+
+            <div className="flex flex-col">
+              {items.map((item, index) => (
+                <div
+                  key={index}
+                  className={index % 2 === 0 ? "bg-slate-200 px-3 py-2 rounded-md flex" : "px-3 py-3 rounded-md flex"}
+                >
+                  {renderItems(item)}
+                  <p className="ml-auto pr-4 cursor-pointer" onClick={() => removeByIndex(index)}>x</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+        {error && errorDetails ? (
+          <p className="text-red-500 text-sm">
+            {errorDetails}
+          </p>
+        ) : null}
     </div>
   )
 }

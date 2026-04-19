@@ -1,6 +1,6 @@
 "use server"
 
-import { loginSchema } from '@/schemas/loginSchema';
+import { loginSchema } from '@/schemas/auth/loginSchema';
 import type { LoginResponse } from '@/models/LoginResponse';
 import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import type { z } from 'zod';

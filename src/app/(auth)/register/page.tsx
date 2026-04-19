@@ -1,11 +1,11 @@
 "use client"
 
-import handleRegister from "@/actions/handleRegister";
+import handleRegister from "@/actions/auth/handleRegister";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import { useToast } from "@/components/ui/toastNotification/Toast";
 import CheckEmailPage from "./CheckEmailPage";
 import RegisterForm from "./RegisterForm";
-import handleResendVerificationEmail from "@/actions/handleResendVerificationEmail";
+import handleResendVerificationEmail from "@/actions/auth/handleResendVerificationEmail";
 
 export default function SignUpPage() {
   const [email, setEmail] = useState<string>("");

@@ -1,6 +1,6 @@
 "use server"
 
-import { updateUserSchema } from "@/schemas/updateUserSchema";
+import { updateUserSchema } from "@/schemas/auth/updateUserSchema";
 import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import type { z } from "zod";
 
