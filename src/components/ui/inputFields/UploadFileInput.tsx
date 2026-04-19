@@ -22,7 +22,8 @@ export default function UploadFileInput({label, file, setFile}: UploadFileInputP
           ref={inputRef}
           className="hidden"
           type="file"
-          accept="image/*"
+          name="image_file"
+          accept="image/jpg, image/jpeg, image/png"
           onChange={handleCoverImage}
         />
         <button 
@@ -30,7 +31,9 @@ export default function UploadFileInput({label, file, setFile}: UploadFileInputP
             type="button"
             onClick={() => inputRef.current?.click()}
         >
-            <p className="text-slate-400 font-semibold">Click to upload a cover image</p>
+            <p className="text-slate-400 font-semibold">
+              {file ? file.name : "Click to upload a cover image."}
+            </p>
         </button>
       </div>
     )

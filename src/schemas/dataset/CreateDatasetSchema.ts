@@ -42,16 +42,19 @@ export const createDatasetSchema = z.object({
     })
     .pipe(z.array(ownerSchema).min(1, "Please provide at least 1 owner")),
 
-  image_file: z
-    .instanceof(File)
-    .refine(
-      (f) => ["image/jpeg", "image/jpg", "image/png"].includes(f.type),
-      "Invalid format. Use JPG, JPEG or PNG"
-    )
-    .refine(
-      (f) => f.size <= 5 * 1024 * 1024 * 1024,
-      "Image must be at most 5GB"
-    )
+    image_file: z
+    .union([
+        z.instanceof(File)
+        .refine(
+            (f) => ["image/jpeg", "image/jpg", "image/png"].includes(f.type),
+            "Invalid format. Use JPG, JPEG or PNG"
+        )
+        .refine(
+            (f) => f.size <= 5 * 1024 * 1024, 
+            "Image must be at most 5MB"
+        ),
+        z.literal(""),   
+    ])
     .optional(),
 });
 

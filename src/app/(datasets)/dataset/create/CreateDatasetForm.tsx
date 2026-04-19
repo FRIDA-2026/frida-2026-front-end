@@ -37,12 +37,12 @@ export default function CreateDatasetForm() {
         className="flex flex-col gap-8"
         action={formAction}  
       >
+        <UploadFileInput 
+          label="Cover Image (jpg, jpeg, png)"
+          file={coverImage}
+          setFile={setCoverImage}
+        />
 
-      <UploadFileInput 
-        label="Cover Image (jpg, jpeg, png)"
-        file={coverImage}
-        setFile={setCoverImage}
-      />
         <FormInputField
           name="title"
           label="Title *"
@@ -91,6 +91,13 @@ export default function CreateDatasetForm() {
               : undefined
           }
         />
+
+        <input 
+        className="hidden"
+        name="keywords"
+        value={keywords}
+        readOnly
+        />
         
         <ItemContainer<Owner>
           title="Owners"
@@ -104,13 +111,6 @@ export default function CreateDatasetForm() {
               ? state.details.owners.errors[0]
               : undefined
           }
-        />
-
-        <input 
-        className="hidden"
-        name="keywords"
-        value={keywords}
-        readOnly
         />
 
         <input 
