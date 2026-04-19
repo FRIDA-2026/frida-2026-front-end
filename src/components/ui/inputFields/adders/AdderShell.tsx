@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 interface AdderShellProps {
   title: string;
@@ -9,6 +9,16 @@ interface AdderShellProps {
 
 export default function AdderShell({ title, children, onSave, onOpen }: AdderShellProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [shouldAnimate, setShouldAnimate] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      const id = requestAnimationFrame(() => setShouldAnimate(true));
+      return () => cancelAnimationFrame(id);
+    } else {
+      setShouldAnimate(false);
+    }
+  }, [isOpen])
   
   function handleOpen() {
     onOpen?.();
@@ -23,12 +33,12 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
     <div className="flex flex-col">
       <button
         type="button" onClick={handleOpen}
-        className="rounded-sm text-white bg-[#005FC9] py-3 px-4 font-bold cursor-pointer"
+        className="rounded-sm text-white transition-all duration-300 hover:bg-[#004EB5] bg-[#005FC9] py-3 px-4 font-bold cursor-pointer"
       >+ Add {title}</button>
 
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center">
-          <div className="flex flex-col gap-3 px-6 bg-white border border-slate-300 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3">
+          <div className={`flex flex-col gap-3 px-6 bg-white border border-slate-300 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${shouldAnimate ? "animate-fade-up" : "opacity-0"}`}>
             <div className="flex border-b py-5">
               <h1 className="font-semibold text-lg">Add {title}</h1>
               <button type="button" className="ml-auto cursor-pointer" onClick={() => setIsOpen(false)}>x</button>
