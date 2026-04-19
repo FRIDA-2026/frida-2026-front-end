@@ -6,12 +6,14 @@ import ItemContainer from "@/components/pages/dataset/create/ItemContainer";
 import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
 import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
 import { Owner } from "@/models/dataset/Owner";
-import { ChangeEvent, useState } from "react";
+import { useState } from "react";
 import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
 
 export default function CreateDatasetForm() {
+  const [coverImage, setCoverImage] = useState<File | null>(null);
   const [keywords, setKeywords] = useState<string[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
+
 
   return (
     <div className="flex flex-col gap-5">
@@ -19,6 +21,8 @@ export default function CreateDatasetForm() {
 
       <UploadFileInput 
         label="Cover Image"
+        file={coverImage}
+        setFile={setCoverImage}
       />
 
       <form className="flex flex-col gap-8">

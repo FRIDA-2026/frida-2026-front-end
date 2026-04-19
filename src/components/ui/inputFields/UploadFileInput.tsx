@@ -1,16 +1,17 @@
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, Dispatch, SetStateAction, useRef, useState } from "react";
 
 interface UploadFileInputProps {
-    label: string
+  label: string
+  file: File | null
+  setFile: Dispatch<SetStateAction<File | null>>
 }
 
-export default function UploadFileInput({label}: UploadFileInputProps) {
+export default function UploadFileInput({label, file, setFile}: UploadFileInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [coverImage, setCoverImage] = useState<null | File>(null);
   
   function handleCoverImage(e: ChangeEvent<HTMLInputElement>){
     if (e.target.files) {
-      setCoverImage(e.target.files[0]);
+      setFile(e.target.files[0]);
     }
   }
 
