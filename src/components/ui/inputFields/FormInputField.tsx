@@ -45,7 +45,7 @@ export default function FormInputField({
 }: FormInputFieldProps) {
   const inputClassName =
     "flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all ";
-  const normalInputBorders = "border border-slate-200";
+  const normalInputBorders = "border border-slate-400";
   const errorInputBorders = "border border-red-500";
 
   const hide = isSecret ?? false;
@@ -126,13 +126,12 @@ export default function FormInputField({
             aria-describedby={error && errorDetails ? errorId : undefined}
             className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
           />
-      </div>
-
-        {hide && (
-          <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
-            <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
-          </button>
-        )}
+          {hide && (
+            <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
+              <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
+            </button>
+          )}
+        </div>
       </div>
 
       {error && errorDetails ? (

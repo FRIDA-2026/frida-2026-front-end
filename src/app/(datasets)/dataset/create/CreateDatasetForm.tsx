@@ -13,9 +13,9 @@ export default function CreateDatasetForm() {
   const [owners, setOwners] = useState<Owner[]>([]);
   
   return (
-    <div className="">
+    <div className="flex flex-col gap-3">
       <Header />
-      <form>
+      <form className="flex flex-col gap-8">
         <FormInputField
           name="title"
           label="Title *"
