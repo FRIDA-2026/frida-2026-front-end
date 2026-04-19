@@ -26,7 +26,7 @@ export default function UploadFileInput({label, file, setFile}: UploadFileInputP
           onChange={handleCoverImage}
         />
         <button 
-            className="flex items-center justify-center gap-3 border border-slate-400 h-44"
+            className="flex items-center justify-center gap-3 border border-slate-400 h-44 rounded-lg"
             type="button"
             onClick={() => inputRef.current?.click()}
         >
