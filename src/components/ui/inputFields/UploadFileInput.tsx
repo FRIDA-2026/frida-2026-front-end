@@ -1,0 +1,36 @@
+import { ChangeEvent, useRef, useState } from "react";
+
+interface UploadFileInputProps {
+    label: string
+}
+
+export default function UploadFileInput({label}: UploadFileInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [coverImage, setCoverImage] = useState<null | File>(null);
+  
+  function handleCoverImage(e: ChangeEvent<HTMLInputElement>){
+    if (e.target.files) {
+      setCoverImage(e.target.files[0]);
+    }
+  }
+
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="font-semibold">{label}</p>
+        <input
+          ref={inputRef}
+          className="hidden"
+          type="file"
+          accept="image/*"
+          onChange={handleCoverImage}
+        />
+        <button 
+            className="flex items-center justify-center gap-3 border border-slate-400 h-44"
+            type="button"
+            onClick={() => inputRef.current?.click()}
+        >
+            <p className="text-slate-400 font-semibold">Click to upload a cover image</p>
+        </button>
+      </div>
+    )
+}
