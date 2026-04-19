@@ -4,9 +4,11 @@ interface UploadFileInputProps {
   label: string
   file: File | null
   setFile: Dispatch<SetStateAction<File | null>>
+  error: boolean;
+  errorDetails?: string;
 }
 
-export default function UploadFileInput({label, file, setFile}: UploadFileInputProps) {
+export default function UploadFileInput({label, file, setFile, error, errorDetails}: UploadFileInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   
   function handleCoverImage(e: ChangeEvent<HTMLInputElement>){
@@ -14,6 +16,10 @@ export default function UploadFileInput({label, file, setFile}: UploadFileInputP
       setFile(e.target.files[0]);
     }
   }
+
+  const baseClasses = "flex items-center cursor-pointer justify-center gap-3 h-44 rounded-lg ";
+  const normalBorders = "border border-slate-400";
+  const errorBorders = "border border-red-500";
 
     return (
       <div className="flex flex-col gap-3">
@@ -27,14 +33,25 @@ export default function UploadFileInput({label, file, setFile}: UploadFileInputP
           onChange={handleCoverImage}
         />
         <button 
-            className="flex items-center justify-center gap-3 border border-slate-400 h-44 rounded-lg"
+            className={
+              error
+              ? baseClasses + errorBorders
+              : baseClasses + normalBorders 
+            }
             type="button"
             onClick={() => inputRef.current?.click()}
         >
             <p className="text-slate-400 font-semibold">
-              {file ? file.name : "Click to upload a cover image."}
+              {file ? file.name : "Click to upload a cover image (jpg, jpeg or png)."}
             </p>
         </button>
+
+        {error && errorDetails ? (
+          <p className="text-red-500 text-sm">
+            {errorDetails}
+          </p>
+        ) : null}
+
       </div>
     )
 }

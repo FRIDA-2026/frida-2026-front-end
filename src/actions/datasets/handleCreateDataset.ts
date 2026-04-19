@@ -8,7 +8,7 @@ import { z } from "zod";
 export default async function handleCreateDataset(prevState: AuthState | null, formData: FormData): Promise<AuthState>{
     const rawData = Object.fromEntries(formData.entries());
     const validatedFields = createDatasetSchema.safeParse(rawData);
-
+    console.log(rawData.image_file)
     if (!validatedFields.success) {
         return {
             type: "fail",

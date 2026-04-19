@@ -38,9 +38,15 @@ export default function CreateDatasetForm() {
         action={formAction}  
       >
         <UploadFileInput 
-          label="Cover Image (jpg, jpeg, png)"
+          label="Cover Image"
           file={coverImage}
           setFile={setCoverImage}
+          error={state?.type === "fail" && !!state?.details?.image_file}
+          errorDetails={
+            state?.type === "fail" && state?.details?.image_file
+              ? state.details.image_file.errors[0]
+              : undefined
+          }
         />
 
         <FormInputField
@@ -120,9 +126,14 @@ export default function CreateDatasetForm() {
         readOnly
         />
 
-        <button
+        <button 
           type="submit"
-        >Save Dataset</button>
+          disabled={isPending}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer
+          ease-in-out duration-300"
+          >
+          {isPending ? "Saving..." : "Save Dataset"}
+        </button>
       </form>
     </div>
   )
