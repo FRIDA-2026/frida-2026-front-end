@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdderProps } from "../../../pages/dataset/create/ItemContainer";
+import { AdderProps } from "../../../pages/datasets/create/ItemContainer";
 import AdderShell from "./AdderShell";
 import FormInputField from "../FormInputField";
 

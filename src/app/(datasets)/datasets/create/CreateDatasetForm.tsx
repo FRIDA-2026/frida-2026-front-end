@@ -1,8 +1,8 @@
 "use client";
 
-import Header from "@/components/pages/dataset/create/Header";
+import Header from "@/components/pages/datasets/create/Header";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
-import ItemContainer from "@/components/pages/dataset/create/ItemContainer";
+import ItemContainer from "@/components/pages/datasets/create/ItemContainer";
 import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
 import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
 import { Owner } from "@/models/dataset/Owner";
