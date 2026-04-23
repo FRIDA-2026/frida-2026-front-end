@@ -50,7 +50,14 @@ export default function ItemContainer<T>({ title, items, setItems, Adder, render
                   className={index % 2 === 0 ? "bg-slate-200 px-3 py-2 rounded-md flex" : "px-3 py-3 rounded-md flex"}
                 >
                   {renderItems(item)}
-                  <p className="ml-auto pr-4 cursor-pointer" onClick={() => removeByIndex(index)}>x</p>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${title} item ${index + 1}`}
+                    className="ml-auto pr-4 cursor-pointer"
+                    onClick={() => removeByIndex(index)}
+                  >
+                    x
+                  </button>
                 </div>
               ))}
             </div>

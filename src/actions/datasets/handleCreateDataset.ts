@@ -18,10 +18,9 @@ export default async function handleCreateDataset(prevState: AuthState | null, f
     }
 
     const { title, abstract, description, keywords, owners, image_file} = validatedFields.data;
-    console.log(image_file);
 
     try {
-        const data = await createDatasetRequest({title, abstract, description, keywords, owners, image_file});
+        await createDatasetRequest({title, abstract, description, keywords, owners, image_file});
     } catch (e) {
         const error = e instanceof Error
         ? e.message

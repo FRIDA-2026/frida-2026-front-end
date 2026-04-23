@@ -109,13 +109,13 @@ export default function CreateDatasetForm() {
 
         <input 
         className="hidden"
-        name="keywords"
+        name="keywords *"
         value={keywords}
         readOnly
         />
         
         <ItemContainer<Owner>
-          title="Owners"
+          title="Owners *"
           items={owners}
           setItems={setOwners}
           Adder={OwnerAdder}
