@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 
 interface AdderShellProps {
   title: string;
@@ -33,6 +33,13 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
     if (onSave()) { setIsOpen(false) }
   }
   
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSave();
+    }
+  }
+  
   return (
     <div className="flex flex-col">
       <button
@@ -42,7 +49,10 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
 
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center">
-          <div className={`flex flex-col gap-3 px-6 bg-white border border-slate-300 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${shouldAnimate ? "animate-fade-up" : "opacity-0"}`}>
+          <div
+            className={`flex flex-col gap-3 px-6 bg-white border border-slate-300 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${shouldAnimate ? "animate-fade-up" : "opacity-0"}`}
+            onKeyDown={handleKeyDown}
+          >
             <div className="flex border-b py-5">
               <h1 className="font-semibold text-lg">Add {title}</h1>
               <button type="button" className="ml-auto cursor-pointer" onClick={() => setIsOpen(false)}>x</button>
