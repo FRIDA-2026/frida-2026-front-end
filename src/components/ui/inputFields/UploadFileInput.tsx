@@ -1,4 +1,5 @@
 import { ChangeEvent, Dispatch, SetStateAction, useEffect, useRef } from "react";
+import { useToast } from "../toastNotification/Toast";
 
 interface UploadFileInputProps {
   label: string;
@@ -9,13 +10,23 @@ interface UploadFileInputProps {
 }
 
 export default function UploadFileInput({ label, file, setFile, error, errorDetails }: UploadFileInputProps) {
+  const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
   const inputRef = useRef<HTMLInputElement>(null);
   const lastFileRef = useRef<File | null>(null); 
+  const toast = useToast();
 
   function handleCoverImage(e: ChangeEvent<HTMLInputElement>) {
     if (e.target.files) {
-      lastFileRef.current = e.target.files[0]; 
-      setFile(e.target.files[0]);
+      const file = e.target.files[0];
+      
+      if (file.size > MAX_IMAGE_SIZE) {
+        toast.error("File size exceeds 5MB. Select a different image.");
+        e.target.value = "";
+        return;
+      }
+      
+      lastFileRef.current = file;
+      setFile(file);
     }
   }
 
