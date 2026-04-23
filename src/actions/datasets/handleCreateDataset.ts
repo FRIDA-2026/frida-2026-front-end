@@ -1,6 +1,5 @@
 "use server";
 
-import { Owner } from "@/models/dataset/Owner";
 import { AuthState } from "@/models/states/AuthState";
 import { createDatasetSchema } from "@/schemas/dataset/CreateDatasetSchema";
 import { createDatasetRequest } from "@/services/dataset/CreateDatasetService";
@@ -24,8 +23,6 @@ export default async function handleCreateDataset(prevState: AuthState | null, f
       if (!orcid_id) return rest;
       return { orcid_id, ...rest }
     })
-  
-    console.log(owners)
   
     try {
         await createDatasetRequest({title, abstract, description, keywords, owners, image_file});
