@@ -1,5 +1,6 @@
 "use server";
 
+import { Owner } from "@/models/dataset/Owner";
 import { AuthState } from "@/models/states/AuthState";
 import { createDatasetSchema } from "@/schemas/dataset/CreateDatasetSchema";
 import { createDatasetRequest } from "@/services/dataset/CreateDatasetService";
@@ -8,7 +9,6 @@ import { z } from "zod";
 export default async function handleCreateDataset(prevState: AuthState | null, formData: FormData): Promise<AuthState>{
     const rawData = Object.fromEntries(formData.entries());
     const validatedFields = createDatasetSchema.safeParse(rawData);
-    console.log(rawData.image_file)
     if (!validatedFields.success) {
         return {
             type: "fail",
@@ -16,9 +16,17 @@ export default async function handleCreateDataset(prevState: AuthState | null, f
             details: z.treeifyError(validatedFields.error).properties
         }
     }
-
-    const { title, abstract, description, keywords, owners, image_file} = validatedFields.data;
-
+  
+    const { title, abstract, description, keywords, image_file } = validatedFields.data;
+    let { owners } = validatedFields.data;
+  
+    owners = owners.map(({ orcid_id, ...rest }) => {
+      if (!orcid_id) return rest;
+      return { orcid_id, ...rest }
+    })
+  
+    console.log(owners)
+  
     try {
         await createDatasetRequest({title, abstract, description, keywords, owners, image_file});
     } catch (e) {

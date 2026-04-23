@@ -94,7 +94,7 @@ export default function CreateDatasetForm() {
         />
         
         <ItemContainer<string>
-          title="Keywords"
+          title="Keywords *"
           items={keywords}
           setItems={setKeywords}
           Adder={KeywordAdder}
@@ -109,7 +109,7 @@ export default function CreateDatasetForm() {
 
         <input 
         className="hidden"
-        name="keywords *"
+        name="keywords"
         value={keywords}
         readOnly
         />

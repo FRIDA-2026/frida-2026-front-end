@@ -5,7 +5,9 @@ const ownerSchema = z.object({
   last_name: z.string().min(1, "Last name is required"),
   orcid_id: z
     .string()
-    .regex(/^\d{4}-\d{4}-\d{4}-\d{4}$/, "Invalid ORCID (format: 0000-0001-2345-6789)"),
+    .regex(/^\d{4}-\d{4}-\d{4}-\d{4}$/, "Invalid ORCID (format: 0000-0001-2345-6789)")
+    .optional()
+    .or(z.literal("")),
 });
 
 export const createDatasetSchema = z.object({
