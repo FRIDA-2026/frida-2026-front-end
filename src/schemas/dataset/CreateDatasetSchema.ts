@@ -36,7 +36,7 @@ export const createDatasetSchema = z.object({
       try {
         return JSON.parse(val);
       } catch {
-        ctx.addIssue({ code: z.custom, message: "Owners must be a valid JSON string" });
+        ctx.addIssue({ code: "custom", message: "Owners must be a valid JSON string" });
         return z.NEVER;
       }
     })
