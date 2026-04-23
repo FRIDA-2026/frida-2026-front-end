@@ -12,11 +12,15 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
   const [shouldAnimate, setShouldAnimate] = useState<boolean>(false);
 
   useEffect(() => {
+    function resetSetShouldAnimate() {
+      setShouldAnimate(false);
+    }
+    
     if (isOpen) {
       const id = requestAnimationFrame(() => setShouldAnimate(true));
       return () => cancelAnimationFrame(id);
     } else {
-      setShouldAnimate(false);
+      resetSetShouldAnimate();
     }
   }, [isOpen])
   
