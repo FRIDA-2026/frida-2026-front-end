@@ -16,7 +16,7 @@ export default function OwnerAdder({ items, setItems }: AdderProps<Owner>) {
     return true;
   }
   
-  function update(key: keyof Owner, e: React.ChangeEvent<HTMLInputElement>) {
+  function update(key: keyof Owner, e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setInput((i) => ({...i, [key]: e.target.value }))
   }
   
