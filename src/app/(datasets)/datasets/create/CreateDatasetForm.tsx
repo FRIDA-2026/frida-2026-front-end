@@ -119,7 +119,7 @@ export default function CreateDatasetForm() {
           items={owners}
           setItems={setOwners}
           Adder={OwnerAdder}
-          renderItems={(o) => <p>{o.first_name} {o.last_name} - {o.orcid_id}</p>}
+          renderItems={(o) => <p>{o.first_name} {o.last_name} {o.orcid_id ? `- ${o.orcid_id}` : ""}</p>}
           error={state?.type === "fail" && !!state?.details?.owners}
           errorDetails={
             state?.type === "fail" && state?.details?.owners
