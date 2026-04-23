@@ -15,7 +15,7 @@ interface ItemContainerProps<T> {
   errorDetails?: string;
 }
 
-export default function ItemContainer({ title, items, setItems, Adder, renderItems, error, errorDetails }: ItemContainerProps<T>) {
+export default function ItemContainer<T>({ title, items, setItems, Adder, renderItems, error, errorDetails }: ItemContainerProps<T>) {
   function removeByIndex(target: number) {
     setItems((prev) => prev.filter((item, index) => index !== target));
   }
