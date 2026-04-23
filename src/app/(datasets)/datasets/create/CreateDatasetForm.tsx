@@ -6,7 +6,7 @@ import ItemContainer from "@/components/pages/datasets/create/ItemContainer";
 import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
 import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
 import { Owner } from "@/models/dataset/Owner";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
 import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
 import { useToast } from "@/components/ui/toastNotification/Toast";
@@ -15,7 +15,8 @@ export default function CreateDatasetForm() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [keywords, setKeywords] = useState<string[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
-  const [state, formAction, isPending] = useActionState(handleCreateDataset, null);
+  const [state, formAction] = useActionState(handleCreateDataset, null);
+  const [isPending, startTransition] = useTransition();
 
   const toast = useToast();
 
@@ -27,6 +28,14 @@ export default function CreateDatasetForm() {
       toast.success("Successfully created dataset!");
     }
   }, [state, toast])
+  
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => {
+      formAction(formData);
+    })
+  }
 
 
   return (
@@ -35,7 +44,7 @@ export default function CreateDatasetForm() {
 
       <form 
         className="flex flex-col gap-8"
-        action={formAction}  
+        onSubmit={handleSubmit}
       >
         <UploadFileInput 
           label="Cover Image"
