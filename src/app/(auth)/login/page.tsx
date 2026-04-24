@@ -1,7 +1,7 @@
 "use client"
 
 import SignInButton from "../../../components/pages/login/SignInButton";
-import handleLogin from "@/actions/handleLogin";
+import handleLogin from "@/actions/auth/handleLogin";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";

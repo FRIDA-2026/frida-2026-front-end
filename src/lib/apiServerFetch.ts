@@ -64,7 +64,9 @@ export async function apiServerFetch<T>(
   const headers = new Headers(options.headers);
 
   if (!headers.has("Accept")) headers.set("Accept", "application/json");
-  if (!options.skipContentType && !headers.has("Content-Type")) {
+  const isFormData = options.body instanceof FormData;
+  
+  if (!options.skipContentType && !headers.has("Content-Type") && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
 

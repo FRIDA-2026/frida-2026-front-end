@@ -1,6 +1,6 @@
 "use server";
 
-import { AuthState } from "@/models/auth/AuthState";
+import { AuthState } from "@/models/states/AuthState";
 import { resendVerificationEmail } from "@/services/auth/resendVerificationEmail";
 
 export default async function handleResendVerificationEmail(

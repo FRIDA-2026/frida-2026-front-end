@@ -4,6 +4,7 @@ import { StoredCookies } from "./models/auth/StoredCookies";
 const PROTECTED_ROUTES = {
   "/admin": ["ADMIN"],
   "/account": ["CLIENT", "ADMIN"],
+  "/datasets": ["CLIENT", "ADMIN"],
 }
 
 const NON_SESSIONED_ROUTES = [

@@ -6,6 +6,7 @@
 
 @theme {
   --animate-fade-up:  fadeUp 0.55s ease both;
+  --animate-fade-down: fadeDown 0.55s ease both;
   --animate-slide-in: slideIn 0.55s ease both;
   --animate-scale-in: scaleIn 0.45s ease both;
 }
@@ -13,6 +14,11 @@
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slideIn {

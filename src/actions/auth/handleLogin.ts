@@ -1,11 +1,11 @@
 "use server";
 
-import { loginSchema } from "@/schemas/loginSchema";
+import { loginSchema } from "@/schemas/auth/loginSchema";
 import { z } from "zod";
 import { LoginResponse } from "@/models/LoginResponse";
 import { loginRequest } from "@/services/auth/loginService";
 import { setAuthCookies } from "@/lib/auth/cookies";
-import { AuthState } from "@/models/auth/AuthState";
+import { AuthState } from "@/models/states/AuthState";
 
 export default async function handleLogin(prevState: AuthState | null, formData: FormData): Promise<AuthState>{
 

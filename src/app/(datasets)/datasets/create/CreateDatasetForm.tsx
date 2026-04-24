@@ -1,0 +1,149 @@
+"use client";
+
+import Header from "@/components/pages/datasets/create/Header";
+import FormInputField from "@/components/ui/inputFields/FormInputField";
+import ItemContainer from "@/components/pages/datasets/create/ItemContainer";
+import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
+import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
+import { Owner } from "@/models/dataset/Owner";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
+import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
+import { useToast } from "@/components/ui/toastNotification/Toast";
+
+export default function CreateDatasetForm() {
+  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [keywords, setKeywords] = useState<string[]>([]);
+  const [owners, setOwners] = useState<Owner[]>([]);
+  const [state, formAction] = useActionState(handleCreateDataset, null);
+  const [isPending, startTransition] = useTransition();
+
+  const toast = useToast();
+
+  useEffect(() => {
+    if(state?.type === "fail" && state?.error) {
+      toast.error(state.error);
+    }
+    if (state?.type === "success") {
+      toast.success("Successfully created dataset!");
+    }
+  }, [state, toast])
+  
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => {
+      formAction(formData);
+    })
+  }
+
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Header />
+
+      <form 
+        className="flex flex-col gap-8"
+        onSubmit={handleSubmit}
+      >
+        <UploadFileInput 
+          label="Cover Image"
+          file={coverImage}
+          setFile={setCoverImage}
+          error={state?.type === "fail" && !!state?.details?.image_file}
+          errorDetails={
+            state?.type === "fail" && state?.details?.image_file
+              ? state.details.image_file.errors[0]
+              : undefined
+          }
+        />
+
+        <FormInputField
+          name="title"
+          label="Title *"
+          error={state?.type === "fail" && !!state?.details?.title}
+          errorDetails={
+            state?.type === "fail" && state?.details?.title
+              ? state.details.title.errors[0]
+              : undefined
+          }
+        />
+        
+        <FormInputField
+          name="abstract"
+          label="Abstract *"
+          isTextArea={true}
+          error={state?.type === "fail" && !!state?.details?.abstract}
+          errorDetails={
+            state?.type === "fail" && state?.details?.abstract
+              ? state.details.abstract.errors[0]
+              : undefined
+          }
+        />
+        
+        <FormInputField
+          name="description"
+          label="Description *"
+          isTextArea={true}
+          error={state?.type === "fail" && !!state?.details?.description}
+          errorDetails={
+            state?.type === "fail" && state?.details?.description
+              ? state.details.description.errors[0]
+              : undefined
+          }
+        />
+        
+        <ItemContainer<string>
+          title="Keywords *"
+          items={keywords}
+          setItems={setKeywords}
+          Adder={KeywordAdder}
+          renderItems={(k) => <p>{k}</p>}
+          error={state?.type === "fail" && !!state?.details?.keywords}
+          errorDetails={
+            state?.type === "fail" && state?.details?.keywords
+              ? state.details.keywords.errors[0]
+              : undefined
+          }
+        />
+
+        <input 
+        className="hidden"
+        name="keywords"
+        value={keywords}
+        readOnly
+        />
+        
+        <ItemContainer<Owner>
+          title="Owners *"
+          items={owners}
+          setItems={setOwners}
+          Adder={OwnerAdder}
+          renderItems={(o) => <p>{o.first_name} {o.last_name} {o.orcid_id ? `- ${o.orcid_id}` : ""}</p>}
+          error={state?.type === "fail" && !!state?.details?.owners}
+          errorDetails={
+            state?.type === "fail" && state?.details?.owners
+              ? state.details.owners.errors[0]
+              : undefined
+          }
+        />
+
+        <input 
+        className="hidden"
+        name="owners"
+        value={JSON.stringify(owners)}
+        readOnly
+        />
+
+        <button 
+          type="submit"
+          disabled={isPending}
+          className="w-full hover:bg-[#004EB5] bg-[#005FC9] text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer
+          ease-in-out duration-300"
+          >
+          {isPending ? "Saving..." : "Save Dataset"}
+        </button>
+      </form>
+    </div>
+  )
+}

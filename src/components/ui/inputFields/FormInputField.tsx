@@ -8,10 +8,11 @@ interface FormInputFieldProps {
   name: string;
   label: string;
   error: boolean;
+  isTextArea?: boolean;
   errorDetails?: string;
 
   value?: string | number | readonly string[];
-  onChange?: ChangeEventHandler<HTMLInputElement>;
+  onChange?: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
 
   /** Optional input attributes */
   type?: InputHTMLAttributes<HTMLInputElement>["type"];
@@ -40,10 +41,11 @@ export default function FormInputField({
   inputMode,
   disabled,
   required,
+  isTextArea = false
 }: FormInputFieldProps) {
   const inputClassName =
     "flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all ";
-  const normalInputBorders = "border-2 border-slate-200";
+  const normalInputBorders = "border border-slate-400";
   const errorInputBorders = "border border-red-500";
 
   const hide = isSecret ?? false;
@@ -61,35 +63,75 @@ export default function FormInputField({
   function toggleCensor() {
     setIsCensored((v) => !v);
   }
-
+  
+  if (isTextArea) {
+    return (
+        <div className="flex-1 min-w-0 w-full">
+          <label htmlFor={inputId} className="text-slate-900 font-semibold">
+            {label}
+          </label>
+    
+          <div className={error ? inputClassName + " h-36 " + errorInputBorders : inputClassName + " h-36 " + normalInputBorders}>
+            <textarea
+              id={inputId}
+              name={name}
+              onChange={onChange}
+              value={value}
+              autoComplete={autoComplete}
+              placeholder={placeholder}
+              inputMode={inputMode}
+              disabled={disabled}
+              required={required}
+              aria-invalid={error || undefined}
+              aria-describedby={error && errorDetails ? errorId : undefined}
+              className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
+            />
+    
+            {hide && (
+              <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
+                <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
+              </button>
+            )}
+          </div>
+    
+          {error && errorDetails ? (
+            <p id={errorId} className="text-red-500 text-sm">
+              {errorDetails}
+            </p>
+          ) : null}
+        </div>
+    )
+  }
+  
   return (
     <div className="flex-1 min-w-0 w-full">
-      <label htmlFor={inputId} className="text-slate-900 font-semibold">
-        {label}
-      </label>
-
-      <div className={error ? inputClassName + errorInputBorders : inputClassName + normalInputBorders}>
-        <input
-          id={inputId}
-          name={name}
-          onChange={onChange}
-          value={value}
-          type={resolvedType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          inputMode={inputMode}
-          disabled={disabled}
-          required={required}
-          aria-invalid={error || undefined}
-          aria-describedby={error && errorDetails ? errorId : undefined}
-          className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
-        />
-
-        {hide && (
-          <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
-            <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
-          </button>
-        )}
+      <div className="flex flex-col gap-3">
+        <label htmlFor={inputId} className="text-slate-900 font-semibold">
+          {label}
+        </label>
+  
+        <div className={error ? inputClassName + errorInputBorders : inputClassName + normalInputBorders}>
+          <input
+            id={inputId}
+            name={name}
+            onChange={onChange}
+            value={value}
+            type={resolvedType}
+            autoComplete={autoComplete}
+            placeholder={placeholder}
+            inputMode={inputMode}
+            disabled={disabled}
+            required={required}
+            aria-invalid={error || undefined}
+            aria-describedby={error && errorDetails ? errorId : undefined}
+            className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
+          />
+          {hide && (
+            <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
+              <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
+            </button>
+          )}
+        </div>
       </div>
 
       {error && errorDetails ? (
