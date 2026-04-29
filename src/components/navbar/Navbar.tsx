@@ -13,11 +13,13 @@ export default function Navbar() {
           label="Home"
           altText="home"
           iconPath={homeIcon}
+          route="/"
         />
         <SideBarItem
           label="Datasets"
           altText="datasets"
           iconPath={datasetIcon}
+          route="/datasets"
         />
       </SideBar>
       <TopBar />
