@@ -16,7 +16,7 @@ export default function SideBar({ children }: SideBarProps) {
   return (
     <aside className="h-screen fixed top-0 left-0 z-10">
       <nav className="h-full flex flex-col bg-white border-r shadow-sm">
-        <div className="p-4 pb-2 flex justify-between items-center">
+        <div className="p-4 pb-4 flex justify-between items-center">
           <button
             className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 hover:cursor-pointer"
             onClick={() => setExpanded(!expanded)}
@@ -26,7 +26,7 @@ export default function SideBar({ children }: SideBarProps) {
         </div>
         
         <SidebarContext.Provider value={expanded}>
-          <ul className="flex-1 px-3">
+          <ul className="flex flex-col px-3">
             {children}
           </ul>
         </SidebarContext.Provider>
