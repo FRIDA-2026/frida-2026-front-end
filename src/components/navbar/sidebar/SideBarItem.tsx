@@ -16,9 +16,9 @@ export default function SideBarItem({ label, iconPath, altText, route }: Sidebar
   const expanded = useContext(SidebarContext);
   const active = false
   return (
-    <li
+    <button
       className={`
-        relative flex items-center py-2 px-3 my-1
+        flex items-center py-2 px-3 my-1
         font-medium rounded-md cursor-pointer
         transition-colors
         ${
@@ -39,11 +39,11 @@ export default function SideBarItem({ label, iconPath, altText, route }: Sidebar
       <span
         className={
           `overflow-hidden transition-all font-semibold ${
-            expanded ? "w-52 ml-3" : "w-0"
+            expanded ? "ml-5" : "w-0"
           }`}
       >
         {label}
       </span>
-    </li>
+    </button>
   )
 }
