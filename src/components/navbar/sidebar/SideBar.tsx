@@ -1,8 +1,9 @@
 "use client"
 
 import { ChevronFirst, ChevronLast } from "lucide-react";
-import { createContext, ReactNode, useState } from "react";
+import { createContext, ReactNode, useEffect, useState } from "react";
 import SideLogo from "./SideLogo";
+import { usePathname, useSearchParams } from "next/navigation";
 
 export const SidebarContext = createContext<boolean>(false);
 
@@ -12,6 +13,15 @@ interface SideBarProps {
 
 export default function SideBar({ children }: SideBarProps) {
   const [expanded, setExpanded] = useState<boolean>(false);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  
+  useEffect(() => {
+    function untoggleSidebar() {
+      setExpanded(false)
+    }
+    untoggleSidebar()
+  }, [pathname, searchParams])
   
   return (
     <aside className="h-screen fixed top-0 left-0 z-10">
