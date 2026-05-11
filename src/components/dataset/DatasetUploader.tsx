@@ -19,7 +19,7 @@ function headersAreEqual(a: string[], b: string[]) {
 }
 
 export default function DatasetUploader({ onColumnsExtracted }: Props) {
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState("");
   const [filesInfo, setFilesInfo] = useState<FileAnalysis[]>([]);
   const [headersMatch, setHeadersMatch] = useState<boolean | null>(null);
 
@@ -29,7 +29,7 @@ export default function DatasetUploader({ onColumnsExtracted }: Props) {
     setHeadersMatch(null);
     onColumnsExtracted([]);
 
-    if (!e.target.files || e.target.files.length === 0) return;
+    if (!e.target.files?.length) return;
 
     const files = Array.from(e.target.files);
 
@@ -62,9 +62,8 @@ export default function DatasetUploader({ onColumnsExtracted }: Props) {
 
     setFilesInfo(results);
 
-    // Se algum arquivo deu erro
     if (results.some(r => r.error)) {
-      setError("Erro ao ler um ou mais arquivos.");
+      setError("Erro ao ler arquivos.");
       return;
     }
 
@@ -77,52 +76,37 @@ export default function DatasetUploader({ onColumnsExtracted }: Props) {
     setHeadersMatch(allEqual);
 
     if (!allEqual) {
-      setError("Os arquivos possuem cabeçalhos diferentes. Envie arquivos com o mesmo formato.");
+      setError("Os arquivos possuem cabeçalhos diferentes.");
       onColumnsExtracted([]);
       return;
     }
 
-    // Tudo certo
     onColumnsExtracted(firstHeaders);
   }
 
   return (
-    <div style={{ marginBottom: "20px" }}>
-      <h3>Upload de CSV</h3>
-
+    <div className="flex flex-col gap-3">
       <input
         type="file"
         accept=".csv"
         multiple
         onChange={handleFileChange}
+        className="border rounded-lg p-2 w-full"
       />
 
-      {/* Lista de arquivos */}
-      {filesInfo.length > 0 && (
-        <div style={{ marginTop: "10px" }}>
-          {filesInfo.map(file => (
-            <div key={file.name}>
-              <strong>{file.name}</strong>
-              {file.error && (
-                <span style={{ color: "red" }}> - erro</span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+      {filesInfo.map(file => (
+        <p key={file.name} className="text-sm text-gray-600">
+          {file.name}
+        </p>
+      ))}
 
-      {/* Status dos headers */}
       {headersMatch !== null && filesInfo.length > 1 && (
-  <p style={{ color: headersMatch ? "green" : "red" }}>
-    Cabeçalhos são iguais? {headersMatch ? "SIM" : "NÃO"}
-  </p>
-)}
-      {/* Erro geral */}
-      {error && (
-        <p style={{ color: "red", marginTop: "10px" }}>
-          {error}
+        <p className={headersMatch ? "text-green-600" : "text-red-600"}>
+          Cabeçalhos são iguais? {headersMatch ? "SIM" : "NÃO"}
         </p>
       )}
+
+      {error && <p className="text-red-600">{error}</p>}
     </div>
   );
 }
