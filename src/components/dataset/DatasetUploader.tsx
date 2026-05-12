@@ -5,6 +5,8 @@ import { useState } from "react";
 
 type Props = {
   onColumnsExtracted: (columns: string[]) => void;
+  onFileSelected?: (file: File | null) => void;
+  inputName?: string;
 };
 
 type FileAnalysis = {
@@ -18,7 +20,7 @@ function headersAreEqual(a: string[], b: string[]) {
   return a.every((col, i) => col === b[i]);
 }
 
-export default function DatasetUploader({ onColumnsExtracted }: Props) {
+export default function DatasetUploader({ onColumnsExtracted, onFileSelected, inputName }: Props) {
   const [error, setError] = useState("");
   const [filesInfo, setFilesInfo] = useState<FileAnalysis[]>([]);
   const [headersMatch, setHeadersMatch] = useState<boolean | null>(null);
@@ -28,10 +30,12 @@ export default function DatasetUploader({ onColumnsExtracted }: Props) {
     setFilesInfo([]);
     setHeadersMatch(null);
     onColumnsExtracted([]);
+    onFileSelected?.(null);
 
     if (!e.target.files?.length) return;
 
     const files = Array.from(e.target.files);
+    onFileSelected?.(files[0] ?? null);
 
     const results: FileAnalysis[] = await Promise.all(
       files.map(file =>
@@ -88,6 +92,7 @@ export default function DatasetUploader({ onColumnsExtracted }: Props) {
     <div className="flex flex-col gap-3">
       <input
         type="file"
+        name={inputName}
         accept=".csv"
         multiple
         onChange={handleFileChange}

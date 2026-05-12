@@ -1,22 +1,37 @@
 'use client'
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useToast } from "@/components/ui/toastNotification/Toast";
 import DatasetUploader from "@/components/dataset/DatasetUploader";
-import ItemContainer from "@/components/pages/datasets/create/ItemContainer";
+import { apiClientFetch } from "@/lib/apiClientFetch";
+import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
 
-export default function AnonymizationForm() {
+type Props = {
+  initialAlgorithms: AnonymizationAlgorithm[];
+};
+
+export default function AnonymizationForm({ initialAlgorithms }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
+  const [datasetId, setDatasetId] = useState("");
+  const [csvFile, setCsvFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState("");
   const [params, setParams] = useState<Record<string, string>>({});
+  const [isPending, setIsPending] = useState(false);
+  const toast = useToast();
+
+  const selectedAlgorithm = useMemo(
+    () => initialAlgorithms.find((item) => item.name === algorithm),
+    [algorithm, initialAlgorithms]
+  );
 
   const requiredParamKeys =
-    algorithm === "k-anonymity"
-      ? ["k"]
-      : algorithm === "l-diversity"
-        ? ["l"]
-        : [];
+    selectedAlgorithm?.params
+      .filter((param) => param.required)
+      .map((param) => param.name) ?? [];
 
   const canSave =
+    datasetId.trim().length > 0 &&
+    !!csvFile &&
     columns.length > 0 &&
     selectedColumns.length > 0 &&
     algorithm.length > 0 &&
@@ -43,36 +58,76 @@ export default function AnonymizationForm() {
 
   function handleAlgorithmChange(value: string) {
     setAlgorithm(value);
-
-    if (value === "k-anonymity") {
-      setParams({ k: "" });
-      return;
-    }
-
-    if (value === "l-diversity") {
-      setParams({ l: "" });
-      return;
-    }
-
-    setParams({});
   }
 
-  function handleSave() {
+  useEffect(() => {
+    const algorithmParams =
+      initialAlgorithms.find((item) => item.name === algorithm)?.params ?? [];
+    const nextParams: Record<string, string> = {};
+
+    algorithmParams.forEach((param) => {
+      nextParams[param.name] = params[param.name] ?? "";
+    });
+
+    setParams(nextParams);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [algorithm, initialAlgorithms]);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     if (!canSave) return;
 
-    console.log({
-      columns,
-      selectedColumns,
-      algorithm,
-      params,
+    const payload = new FormData();
+    payload.append("dataset_id", datasetId);
+    payload.append("algorithm", algorithm);
+    payload.append("columns", JSON.stringify(selectedColumns));
+
+    if (csvFile) {
+      payload.append("csv_file", csvFile);
+    }
+
+    Object.entries(params).forEach(([key, value]) => {
+      payload.append(key, value);
     });
+
+    try {
+      setIsPending(true);
+      await apiClientFetch<{ ok: boolean; message?: string }>("/api/anonymization/submit", {
+        method: "POST",
+        body: payload,
+        skipContentType: true,
+      });
+
+      toast.success("Dataset anonymized successfully!");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to anonymize dataset.");
+    } finally {
+      setIsPending(false);
+    }
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
       <section className="flex flex-col gap-3">
-        <p className="font-semibold">Selecione arquivo</p>
-        <DatasetUploader onColumnsExtracted={handleColumnsExtracted} />
+        <p className="font-semibold">Dataset ID *</p>
+        <input
+          type="number"
+          min={1}
+          name="dataset_id"
+          value={datasetId}
+          onChange={(e) => setDatasetId(e.target.value)}
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400"
+          placeholder="Ex.: 10"
+        />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <p className="font-semibold">Selecione arquivo CSV *</p>
+        <DatasetUploader
+          inputName="csv_file"
+          onColumnsExtracted={handleColumnsExtracted}
+          onFileSelected={setCsvFile}
+        />
       </section>
 
       <section className="flex flex-col rounded-2xl border border-slate-400 p-6 gap-5">
@@ -98,6 +153,7 @@ export default function AnonymizationForm() {
               return (
                 <label
                   key={column}
+                  title={column}
                   className={`flex items-center gap-3 rounded-md px-3 py-3 text-sm transition cursor-pointer ${
                     checked
                       ? "bg-slate-200 text-slate-900"
@@ -106,11 +162,12 @@ export default function AnonymizationForm() {
                 >
                   <input
                     type="checkbox"
+                    title={column}
                     checked={checked}
                     onChange={() => toggleSelectedColumn(column)}
                     className="accent-[#1e6eb4]"
                   />
-                  <span className="truncate">{column}</span>
+                  <span className="truncate" title={column}>{column}</span>
                 </label>
               );
             })}
@@ -133,6 +190,7 @@ export default function AnonymizationForm() {
         </div>
 
         <select
+          name="algorithm"
           className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           value={algorithm}
           onChange={(e) => handleAlgorithmChange(e.target.value)}
@@ -140,9 +198,16 @@ export default function AnonymizationForm() {
           title={!canChooseAlgorithm ? "Selecione ao menos uma coluna para liberar" : ""}
         >
           <option value="">Selecione</option>
-          <option value="k-anonymity">K-Anonymity</option>
-          <option value="l-diversity">L-Diversity</option>
+          {initialAlgorithms.map((item) => (
+            <option key={item.name} value={item.name}>
+              {item.display_name}
+            </option>
+          ))}
         </select>
+
+        {selectedAlgorithm?.description ? (
+          <p className="text-sm text-slate-600">{selectedAlgorithm.description}</p>
+        ) : null}
       </section>
 
       <section
@@ -155,17 +220,18 @@ export default function AnonymizationForm() {
 
         {algorithm ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            {Object.keys(params).map((key) => (
+            {selectedAlgorithm?.params.map((param) => (
               <input
-                key={key}
+                key={param.name}
                 type="number"
-                placeholder={key}
+                name={param.name}
+                placeholder={param.name}
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                value={params[key]}
+                value={params[param.name] ?? ""}
                 onChange={(e) =>
                   setParams({
                     ...params,
-                    [key]: e.target.value,
+                    [param.name]: e.target.value,
                   })
                 }
                 disabled={!canEditParams}
@@ -188,8 +254,7 @@ export default function AnonymizationForm() {
 
       <div className="flex items-center justify-end pt-2">
         <button
-          type="button"
-          onClick={handleSave}
+          type="submit"
           disabled={!canSave}
           className={
             canSave
@@ -197,9 +262,9 @@ export default function AnonymizationForm() {
               : "cursor-not-allowed rounded-xl bg-slate-400 px-6 py-3 font-semibold text-white"
           }
         >
-          Salvar anonimização
+          {isPending ? "Salvando..." : "Salvar anonimização"}
         </button>
       </div>
-    </div>
+    </form>
   );
 }
