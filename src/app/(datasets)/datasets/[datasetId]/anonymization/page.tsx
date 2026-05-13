@@ -2,7 +2,12 @@ import AnonymizationForm from "./AnonymizationForm";
 import { apiServerFetch } from "@/lib/apiServerFetch";
 import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
 
-export default async function AnonymizationPage() {
+type Params = Promise<{ datasetId: string }>;
+
+export default async function AnonymizationPage(props: { params: Params }) {
+  const params = await props.params;
+  const datasetId = params.datasetId;
+
   let initialAlgorithms: AnonymizationAlgorithm[] = [];
 
   try {
@@ -17,7 +22,7 @@ export default async function AnonymizationPage() {
 
   return (
     <div className="py-3 px-30">
-      <AnonymizationForm initialAlgorithms={initialAlgorithms} />
+      <AnonymizationForm initialAlgorithms={initialAlgorithms} initialDatasetId={datasetId} />
     </div>
   );
 }

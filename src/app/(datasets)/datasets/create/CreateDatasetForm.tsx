@@ -6,10 +6,11 @@ import ItemContainer from "@/components/pages/datasets/create/ItemContainer";
 import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
 import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
 import { Owner } from "@/models/dataset/Owner";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
 import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
 import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useRouter } from "next/navigation";
 
 export default function CreateDatasetForm() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
@@ -17,17 +18,30 @@ export default function CreateDatasetForm() {
   const [owners, setOwners] = useState<Owner[]>([]);
   const [state, formAction] = useActionState(handleCreateDataset, null);
   const [isPending, startTransition] = useTransition();
+  const successRedirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const toast = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     if(state?.type === "fail" && state?.error) {
       toast.error(state.error);
     }
-    if (state?.type === "success") {
+    if (state?.type === "success" && state?.datasetId) {
       toast.success("Successfully created dataset!");
+      if (successRedirectTimerRef.current) {
+        clearTimeout(successRedirectTimerRef.current);
+      }
+      successRedirectTimerRef.current = setTimeout(() => {
+        router.push(`/datasets/${state.datasetId}/anonymization`);
+      }, 1200);
     }
-  }, [state, toast])
+    return () => {
+      if (successRedirectTimerRef.current) {
+        clearTimeout(successRedirectTimerRef.current);
+      }
+    };
+  }, [router, state, toast])
   
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

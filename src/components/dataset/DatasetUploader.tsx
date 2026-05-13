@@ -22,94 +22,70 @@ function headersAreEqual(a: string[], b: string[]) {
 
 export default function DatasetUploader({ onColumnsExtracted, onFileSelected, inputName }: Props) {
   const [error, setError] = useState("");
-  const [filesInfo, setFilesInfo] = useState<FileAnalysis[]>([]);
-  const [headersMatch, setHeadersMatch] = useState<boolean | null>(null);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+  
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     setError("");
-    setFilesInfo([]);
-    setHeadersMatch(null);
     onColumnsExtracted([]);
     onFileSelected?.(null);
 
     if (!e.target.files?.length) return;
 
     const files = Array.from(e.target.files);
-    onFileSelected?.(files[0] ?? null);
+    const first = files[0];
+    onFileSelected?.(first ?? null);
+    setSelectedFileName(files.map((file) => file.name).join(", "));
+
+    if (!first) return;
 
     const results: FileAnalysis[] = await Promise.all(
-      files.map(file =>
-        new Promise<FileAnalysis>((resolve) => {
-          Papa.parse(file, {
-            preview: 1,
-            skipEmptyLines: true,
-            complete(results) {
-              const headers = (results.data?.[0] as string[]) || [];
-
-              resolve({
-                name: file.name,
-                headers,
-                error: null
-              });
-            },
-            error(err) {
-              resolve({
-                name: file.name,
-                headers: [],
-                error: err.message
-              });
-            }
-          });
-        })
+      files.map(
+        (file) =>
+          new Promise<FileAnalysis>((resolve) => {
+            Papa.parse(file, {
+              preview: 1,
+              skipEmptyLines: true,
+              complete(parseResult) {
+                const data = parseResult.data as string[][];
+                const headers = (data?.[0] as string[]) || [];
+                resolve({ name: file.name, headers, error: null });
+              },
+              error(err) {
+                resolve({ name: file.name, headers: [], error: err.message });
+              },
+            });
+          })
       )
     );
 
-    setFilesInfo(results);
-
-    if (results.some(r => r.error)) {
-      setError("Erro ao ler arquivos.");
-      return;
-    }
-
-    const firstHeaders = results[0].headers;
-
-    const allEqual = results.every(r =>
-      headersAreEqual(r.headers, firstHeaders)
-    );
-
-    setHeadersMatch(allEqual);
-
-    if (!allEqual) {
-      setError("Os arquivos possuem cabeçalhos diferentes.");
+    if (results.some((result) => result.error)) {
+      setError("Erro ao ler um ou mais arquivos CSV.");
       onColumnsExtracted([]);
       return;
     }
 
-    onColumnsExtracted(firstHeaders);
+    const baseHeaders = results[0]?.headers ?? [];
+    const allHeadersEqual = results.every((result) => headersAreEqual(result.headers, baseHeaders));
+
+    if (!allHeadersEqual) {
+      setError("Os arquivos selecionados possuem cabeçalhos diferentes.");
+      onColumnsExtracted([]);
+      return;
+    }
+
+    onColumnsExtracted(baseHeaders);
   }
-
   return (
-    <div className="flex flex-col gap-3">
-      <input
-        type="file"
-        name={inputName}
-        accept=".csv"
-        multiple
-        onChange={handleFileChange}
-        className="border rounded-lg p-2 w-full"
-      />
+    <div className="flex flex-col gap-3 rounded-lg border border-slate-300 bg-white p-3">
+      <div className="flex items-center gap-3">
+        <label className="inline-flex items-center gap-2 bg-white border rounded-md px-3 py-1 cursor-pointer">
+          <span className="text-sm text-slate-700">Upload dataset</span>
+          <input type="file" name={inputName} accept=".csv" multiple onChange={handleFileChange} className="hidden" />
+        </label>
 
-      {filesInfo.map(file => (
-        <p key={file.name} className="text-sm text-gray-600">
-          {file.name}
-        </p>
-      ))}
-
-      {headersMatch !== null && filesInfo.length > 1 && (
-        <p className={headersMatch ? "text-green-600" : "text-red-600"}>
-          Cabeçalhos são iguais? {headersMatch ? "SIM" : "NÃO"}
-        </p>
-      )}
+        <span className="text-sm text-slate-600 truncate">{selectedFileName ?? "Nenhum arquivo selecionado"}</span>
+      </div>
 
       {error && <p className="text-red-600">{error}</p>}
     </div>
