@@ -32,7 +32,7 @@ export default function ColumnAdder({ items, setItems, allColumns }: Props) {
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-slate-600">
-          Selecione as colunas que devem ser incluídas na anonimização.
+          Select the columns that should be included in the anonymization.
         </p>
 
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))] max-h-[320px] overflow-auto pr-1">

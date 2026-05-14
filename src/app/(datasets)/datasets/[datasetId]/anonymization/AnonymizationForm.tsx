@@ -4,6 +4,10 @@ import { useToast } from "@/components/ui/toastNotification/Toast";
 import DatasetUploader from "@/components/dataset/DatasetUploader";
 import { apiClientFetch } from "@/lib/apiClientFetch";
 import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
+import { useParameterValidation } from "./hooks/useParameterValidation";
+import ColumnsSelector from "./components/ColumnsSelector";
+import AlgorithmSelector from "./components/AlgorithmSelector";
+import ParametersSection from "./components/ParametersSection";
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -13,13 +17,13 @@ type Props = {
 export default function AnonymizationForm({ initialAlgorithms, initialDatasetId }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
-  const [datasetId, setDatasetId] = useState(initialDatasetId ?? "");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState("");
   const [params, setParams] = useState<Record<string, string>>({});
   const [isPending, setIsPending] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
   const toast = useToast();
 
   const selectedAlgorithm = useMemo(
@@ -27,136 +31,62 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
     [algorithm, initialAlgorithms]
   );
 
-  const requiredParamKeys =
-    selectedAlgorithm?.params
-      .filter((param) => param.required)
-      .map((param) => param.name) ?? [];
+  const validation = useParameterValidation({ selectedAlgorithm, params });
 
-  function isNumericParam(paramName: string) {
-    const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
-    if (!paramDef) return false;
+  const requiredParamKeys = useMemo(
+    () =>
+      selectedAlgorithm?.params
+        .filter((param) => param.required)
+        .map((param) => param.name) ?? [],
+    [selectedAlgorithm]
+  );
 
-    const normalizedType = paramDef.type.toLowerCase();
-    const hasNumericKeywords = ["number", "int", "integer", "float", "double", "decimal"].some((keyword) =>
-      normalizedType.includes(keyword)
-    );
-
-    return hasNumericKeywords || !!paramDef.constraints?.min || !!paramDef.constraints?.max || ["alpha", "p", "q"].includes(paramName);
-  }
-
-  function isParamWithinConstraints(paramName: string) {
-    const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
-    if (!paramDef) return true;
-    const value = params[paramName];
-    if (!value) return false;
-    if (isNumericParam(paramName)) {
-      const num = Number(value);
-      if (!Number.isFinite(num)) return false;
-      const min = paramDef.constraints?.min;
-      const max = paramDef.constraints?.max;
-      if (typeof min === "number" && num < min) return false;
-      if (typeof max === "number" && num > max) return false;
-    }
-    return true;
-  }
-
-  function getParamErrorMessage(paramName: string): string | null {
-    const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
-    if (!paramDef) return null;
-    const value = params[paramName];
-    if (paramDef.required && !value?.trim()) {
-      return `${paramName} é obrigatório.`;
-    }
-    if (value && isNumericParam(paramName)) {
-      const num = Number(value);
-      if (!Number.isFinite(num)) {
-        return `${paramName} deve ser um número válido.`;
-      }
-      const min = paramDef.constraints?.min;
-      const max = paramDef.constraints?.max;
-      if (typeof min === "number" && typeof max === "number" && (num < min || num > max)) {
-        return `${paramName} deve estar entre ${min} e ${max}.`;
-      }
-      if (typeof min === "number" && num < min) {
-        return `${paramName} deve ser no mínimo ${min}.`;
-      }
-      if (typeof max === "number" && num > max) {
-        return `${paramName} deve ser no máximo ${max}.`;
-      }
-    }
-    return null;
-  }
-
-  function formatConstraintRange(paramName: string): string | null {
-    const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
-    if (!paramDef || !isNumericParam(paramName)) return null;
-
-    const min = paramDef.constraints?.min;
-    const max = paramDef.constraints?.max;
-
-    if (typeof min === "number" && typeof max === "number") {
-      return `${min} - ${max}`;
-    }
-
-    if (typeof min === "number") {
-      return `>= ${min}`;
-    }
-
-    if (typeof max === "number") {
-      return `<= ${max}`;
-    }
-
-    return null;
-  }
-
-  function formatParamPlaceholder(paramName: string): string {
-    const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
-    if (!paramDef) return paramName;
-
-    const min = paramDef.constraints?.min;
-    const max = paramDef.constraints?.max;
-
-    if (isNumericParam(paramName)) {
-      if (typeof min === "number" && typeof max === "number") {
-        return `Ex.: ${min} a ${max}`;
+  const canSave = useMemo(
+    () => {
+      // Check basic requirements
+      if (
+        !initialDatasetId.trim().length ||
+        !csvFile ||
+        !columns.length ||
+        !selectedColumns.length ||
+        !algorithm.length
+      ) {
+        return false;
       }
 
-      if (typeof min === "number") {
-        return `Ex.: ${min} ou mais`;
+      // Check all required params have values
+      if (!requiredParamKeys.every((key) => params[key]?.trim())) {
+        return false;
       }
 
-      if (typeof max === "number") {
-        return `Ex.: ${max} ou menos`;
+      // Check ALL params with values are within constraints (not just required)
+      if (selectedAlgorithm?.params) {
+        for (const param of selectedAlgorithm.params) {
+          const value = params[param.name];
+          if (value?.trim()) {
+            // If param has a value, validate it
+            if (!validation.isParamWithinConstraints(param.name)) {
+              return false;
+            }
+          }
+        }
       }
 
-      return "Ex.: 0.5";
-    }
+      return true;
+    },
+    [
+      initialDatasetId,
+      csvFile,
+      columns,
+      selectedColumns,
+      algorithm,
+      requiredParamKeys,
+      params,
+      validation,
+      selectedAlgorithm,
+    ]
+  );
 
-    return `Digite ${paramName}`;
-  }
-
-  function shouldShowParamError(paramName: string): boolean {
-    const value = params[paramName]?.trim();
-    if (value) return true;
-    return touchedFields.has(paramName) || submitAttempted;
-  }
-
-  function handleParamBlur(paramName: string) {
-    const newTouched = new Set(touchedFields);
-    newTouched.add(paramName);
-    setTouchedFields(newTouched);
-  }
-
-  const canSave =
-    datasetId.trim().length > 0 &&
-    !!csvFile &&
-    columns.length > 0 &&
-    selectedColumns.length > 0 &&
-    algorithm.length > 0 &&
-    requiredParamKeys.every((key) => params[key]?.trim()) &&
-    requiredParamKeys.every((key) => isParamWithinConstraints(key));
-
-  const hasColumns = columns.length > 0;
   const canChooseAlgorithm = selectedColumns.length > 0;
   const canEditParams = canChooseAlgorithm && algorithm.length > 0;
 
@@ -169,14 +99,36 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
   }
 
   function toggleSelectedColumn(column: string) {
-    setSelectedColumns((current) =>
-      current.includes(column)
+    setSelectedColumns((current) => {
+      const exists = current.includes(column);
+      const next = exists
         ? current.filter((item) => item !== column)
-        : [...current, column]
-    );
+        : [...current, column];
+
+      // If selecting a column, clear the warning
+      if (!exists && algorithmWarning) {
+        setAlgorithmWarning(null);
+      }
+
+      // If no columns left, reset algorithm and params
+      if (next.length === 0) {
+        setAlgorithm("");
+        setParams({});
+      }
+
+      return next;
+    });
   }
 
   function handleAlgorithmChange(value: string) {
+    if (selectedColumns.length === 0) {
+      const msg = "Select at least one column to enable algorithm selection.";
+      setAlgorithmWarning(msg);
+      toast.error(msg);
+      return;
+    }
+
+    setAlgorithmWarning(null);
     setAlgorithm(value);
   }
 
@@ -201,7 +153,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
     }
 
     const payload = new FormData();
-    payload.append("dataset_id", datasetId);
+    payload.append("dataset_id", initialDatasetId);
     payload.append("algorithm", algorithm);
     payload.append("columns", JSON.stringify(selectedColumns));
 
@@ -232,7 +184,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
   return (
     <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
       <section className="flex flex-col gap-3">
-        <p className="font-semibold">Selecione arquivo CSV *</p>
+        <p className="font-semibold">Select CSV File*</p>
         <DatasetUploader
           inputName="csv_file"
           onColumnsExtracted={handleColumnsExtracted}
@@ -240,163 +192,40 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
         />
       </section>
 
-      <section className="flex flex-col rounded-2xl border border-slate-400 p-6 gap-5">
-        <p className="font-semibold bg-slate-200 rounded-t-2xl -mx-6 -mt-6 px-6 py-5">
-          Colunas para Anonimização
-        </p>
+      <ColumnsSelector
+        columns={columns}
+        selectedColumns={selectedColumns}
+        onToggleColumn={toggleSelectedColumn}
+        errorMessage={algorithmWarning}
+      />
 
-        <p className="text-sm text-slate-600">
-          Selecione as colunas que devem ser incluídas na anonimização.
-        </p>
+      <AlgorithmSelector
+        algorithms={initialAlgorithms}
+        algorithm={algorithm}
+        canChooseAlgorithm={canChooseAlgorithm}
+        selectedAlgorithm={selectedAlgorithm}
+        onAlgorithmChange={handleAlgorithmChange}
+      />
 
-        {hasColumns ? (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-              gap: "0.75rem",
-            }}
-          >
-            {columns.map((column) => {
-              const checked = selectedColumns.includes(column);
-
-              return (
-                <label
-                  key={column}
-                  title={column}
-                  className={`flex items-center gap-3 rounded-md px-3 py-3 text-sm transition cursor-pointer ${
-                    checked
-                      ? "bg-slate-200 text-slate-900"
-                      : "bg-white text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    title={column}
-                    checked={checked}
-                    onChange={() => toggleSelectedColumn(column)}
-                    className="accent-[#1e6eb4]"
-                  />
-                  <span className="truncate" title={column}>{column}</span>
-                </label>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="text-sm text-slate-500">
-            Faça o upload de um CSV para que as colunas apareçam aqui.
-          </p>
-        )}
-      </section>
-
-      <section
-        className="flex flex-col gap-3 rounded-2xl border border-slate-300 bg-white p-6 shadow-sm"
-        title={!canChooseAlgorithm ? "Selecione ao menos uma coluna para liberar" : ""}
-      >
-        <div>
-          <p className="text-base font-semibold text-slate-900">
-            Algoritmo de anonimização
-          </p>
-        </div>
-
-        <select
-          name="algorithm"
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-          value={algorithm}
-          onChange={(e) => handleAlgorithmChange(e.target.value)}
-          disabled={!canChooseAlgorithm}
-          title={!canChooseAlgorithm ? "Selecione ao menos uma coluna para liberar" : ""}
-        >
-          <option value="">Selecione</option>
-          {initialAlgorithms.map((item) => (
-            <option key={item.name} value={item.name}>
-              {item.display_name}
-            </option>
-          ))}
-        </select>
-
-        {selectedAlgorithm?.description ? (
-          <p className="text-sm text-slate-600">{selectedAlgorithm.description}</p>
-        ) : null}
-      </section>
-
-      <section
-        className="flex flex-col gap-3 rounded-2xl border border-slate-300 bg-white p-6 shadow-sm"
-        title={!canEditParams ? "Selecione colunas e um algoritmo para editar" : ""}
-      >
-        <div>
-          <p className="text-base font-semibold text-slate-900">Parâmetros</p>
-        </div>
-
-        {algorithm ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {selectedAlgorithm?.params.map((param) => {
-              const val = params[param.name] ?? "";
-              const min = param.constraints?.min;
-              const max = param.constraints?.max;
-              const errorMsg = getParamErrorMessage(param.name);
-              const isInvalid = !!errorMsg && shouldShowParamError(param.name);
-              const rangeLabel = formatConstraintRange(param.name);
-              const placeholderText = formatParamPlaceholder(param.name);
-
-              return (
-                <div key={param.name} className="flex flex-col">
-                  <label className="text-sm font-medium text-slate-900 mb-1">
-                    {param.name}
-                    {rangeLabel ? <span className="text-slate-500"> ({rangeLabel})</span> : null}
-                    {param.required && <span className="text-red-600">*</span>}
-                  </label>
-                  <input
-                    type={isNumericParam(param.name) ? "number" : "text"}
-                    name={param.name}
-                    placeholder={placeholderText}
-                    className={`w-full rounded-xl border px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${
-                      isInvalid
-                        ? 'border-red-500 bg-red-50 focus:border-red-500'
-                        : 'border-slate-300 bg-white focus:border-slate-400'
-                    }`}
-                    value={val}
-                    onChange={(e) =>
-                      setParams({
-                        ...params,
-                        [param.name]: e.target.value,
-                      })
-                    }
-                    onBlur={() => handleParamBlur(param.name)}
-                    disabled={!canEditParams}
-                    title={param.description || (!canEditParams ? "Selecione colunas e um algoritmo para editar" : "")}
-                    min={min as any}
-                    max={max as any}
-                    step={isNumericParam(param.name) ? "any" : undefined}
-                  />
-
-                  {isInvalid ? (
-                    <p className="text-xs text-red-600 mt-1 font-medium">{errorMsg}</p>
-                  ) : null}
-
-                  {!isInvalid && param.description ? (
-                    <p className="text-xs text-slate-500 mt-1">{param.description}</p>
-                  ) : null}
-
-                  {!isInvalid && (typeof min === "number" || typeof max === "number") ? (
-                    <p className="text-xs text-slate-400 mt-1">{`Exemplo de preenchimento: ${typeof min === 'number' && typeof max === 'number' ? `${min} a ${max}` : typeof min === 'number' ? `${min} ou mais` : `${max} ou menos`}`}</p>
-                  ) : null}
-                </div>
-              );
-            })}
-
-            {!Object.keys(params).length ? (
-              <p className="text-sm text-slate-500 sm:col-span-2">
-                Nenhum parâmetro disponível para este algoritmo.
-              </p>
-            ) : null}
-          </div>
-        ) : (
-          <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-500">
-            Selecione um algoritmo para ver os parâmetros.
-          </div>
-        )}
-      </section>
+      <ParametersSection
+        algorithm={algorithm}
+        selectedAlgorithm={selectedAlgorithm}
+        params={params}
+        canEditParams={canEditParams}
+        onParamChange={(paramName, value) => setParams({ ...params, [paramName]: value })}
+        onParamBlur={(paramName) => {
+          const newTouched = new Set(touchedFields);
+          newTouched.add(paramName);
+          setTouchedFields(newTouched);
+        }}
+        isNumericParam={validation.isNumericParam}
+        getParamErrorMessage={validation.getParamErrorMessage}
+        formatConstraintRange={validation.formatConstraintRange}
+        formatParamPlaceholder={validation.formatParamPlaceholder}
+        shouldShowParamError={(paramName) =>
+          validation.shouldShowParamError(paramName, touchedFields, submitAttempted)
+        }
+      />
 
       <div className="flex items-center justify-end pt-2">
         <button
@@ -411,10 +240,10 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
           {isPending ? (
             <span className="flex items-center gap-2">
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Processando...
+              Processing...
             </span>
           ) : (
-            "Salvar"
+            "Save"
           )}
         </button>
       </div>

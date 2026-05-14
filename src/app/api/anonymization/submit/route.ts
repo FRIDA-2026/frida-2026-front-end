@@ -75,6 +75,14 @@ export async function POST(request: Request) {
       if (typeof alpha !== "number") {
         return NextResponse.json({ message: "alpha is required." }, { status: 400 });
       }
+
+      if (!(alpha > 0 && alpha < 1)) {
+        return NextResponse.json(
+          { message: "alpha must be greater than 0 and less than 1." },
+          { status: 400 }
+        );
+      }
+
       backendFormData.append("alpha", String(alpha));
     }
 
@@ -84,6 +92,20 @@ export async function POST(request: Request) {
 
       if (typeof p !== "number" || typeof q !== "number") {
         return NextResponse.json({ message: "p and q are required." }, { status: 400 });
+      }
+
+      if (!Number.isInteger(p) || p < 0) {
+        return NextResponse.json(
+          { message: "p must be a non-negative integer." },
+          { status: 400 }
+        );
+      }
+
+      if (!Number.isInteger(q) || q < 0) {
+        return NextResponse.json(
+          { message: "q must be a non-negative integer." },
+          { status: 400 }
+        );
       }
 
       backendFormData.append("p", String(p));
