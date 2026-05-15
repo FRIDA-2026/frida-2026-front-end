@@ -4,22 +4,11 @@ import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import { createDatasetSchema } from "@/schemas/dataset/CreateDatasetSchema";
 import z from "zod";
 
-export async function createDatasetRequest( body: z.infer<typeof createDatasetSchema>) {
-    const formData = new FormData();
-
-    formData.append("title", body.title);
-    formData.append("abstract", body.abstract);
-    formData.append("description", body.description);
-    formData.append("keywords", body.keywords.join(","));   
-    formData.append("owners", JSON.stringify(body.owners));       
-    if (body.image_file) {
-    formData.append("image_file", body.image_file);
-    }
-
+export async function createDatasetRequest(body: z.infer<typeof createDatasetSchema>) {
     try {
       return await apiServerFetch("/api/v1/datasets/", {
         method: "POST",
-        body: formData,
+        body: JSON.stringify(body),
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       });
