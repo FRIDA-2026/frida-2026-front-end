@@ -3,15 +3,23 @@
 import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import { createDatasetSchema } from "@/schemas/dataset/CreateDatasetSchema";
 import z from "zod";
+import UploadDatasetImage from "./UploadDatasetImage";
 
 export async function createDatasetRequest(body: z.infer<typeof createDatasetSchema>) {
-    try {
-      return await apiServerFetch("/api/v1/datasets/", {
+  try {
+      const response = await apiServerFetch("/api/v1/datasets/", {
         method: "POST",
         body: JSON.stringify(body),
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       });
+
+      if (body.image_file) {
+        const datasetId = response.id;
+        return await UploadDatasetImage(datasetId, body.image_file)
+      } else {
+        return response
+      }
     } catch (e) {
       if (e instanceof ApiServerError && e.kind === "auth") {
         throw new Error("Not logged in");
