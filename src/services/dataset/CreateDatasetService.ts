@@ -4,10 +4,11 @@ import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import { createDatasetSchema } from "@/schemas/dataset/CreateDatasetSchema";
 import z from "zod";
 import UploadDatasetImage from "./UploadDatasetImage";
+import { GetDatasetResponse } from "@/models/dataset/GetDatasetResponse";
 
 export async function createDatasetRequest(body: z.infer<typeof createDatasetSchema>) {
   try {
-      const response = await apiServerFetch("/api/v1/datasets/", {
+      const response: GetDatasetResponse = await apiServerFetch("/api/v1/datasets/", {
         method: "POST",
         body: JSON.stringify(body),
         cache: "no-store",
