@@ -1,13 +1,39 @@
-**Testing /userlist**
+# How to test /validate
 
-The way the frontend was implemented, it uses the access_token cookie to authenticate requests to the backend as a security measure. If the token does not exist, the system automatically redirects to /login, where the user must authenticate to obtain a valid token.
+1. Setup the back-end
 
-The /userlist route contains an authentication guard (token check) that runs before rendering or loading the page data.
+   - Go to `frida-2026-back-end/app/services/email.py`
 
-Original Authentication Flow
+   ```python
+   # Remove the following lines
+   backend_url = settings.BACKEND_URL.rstrip("/")
+   api_v1_prefix = settings.API_V1_STR.strip("/")
+   activation_url = f"{backend_url}/{api_v1_prefix}/users/activate?token={token}"
 
- 1) In page.tsx, the getAuthTokenFromCookies() helper is called to read the access_token cookie before fetching data.
+   # Add these lines instead
+   frontend_url = settings.FRONTEND_URL.rstrip("/")
+   activation_url = f"{frontend_url}/activate?token={token}"
+   ```
 
- 2) If the access_token cookie does not exist, page.tsx redirects the user to /login so they can authenticate and obtain a valid token.
+   - Access https://ethereal.email/, click on `Create Ethereal Account` and get the `Username` and `Password` information
+   - Click on `Open Mailbox` and leave the page open
+   - Edit `frida-2026-back-end/.env.docker` with the ethereal information
 
- 3) If the access_token cookie exists, page.tsx calls listUsers(params, token) in usersService.ts, passing the token explicitly to fetch the data to render the table.
+   ```bash
+   MAIL_USERNAME=javon.berge@ethereal.email
+   MAIL_PASSWORD=6C2mPF1ypmeu8Cc4Jc
+   ```
+
+   - Re-build the back-end containers
+
+   ```bash
+   docker compose down
+   docker compose up --build -d
+   ```
+
+2. Teste the activation flow
+
+   - Open the frontend application and create a new account
+   - Return to the mailbox and refresh the page
+   - Open the received email and click on the activation link
+   - To test the invalid token flow, change the token on the url
