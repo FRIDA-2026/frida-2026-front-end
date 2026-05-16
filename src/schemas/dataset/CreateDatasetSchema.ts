@@ -28,7 +28,7 @@ export const createDatasetSchema = z.object({
         }
       }
       return val;
-    }, z.array(z.string()).min(3, "Owners must contain at least 3 keywords" )),
+    }, z.array(z.string()).min(3, "Please provide at least 3 keywords" )),
   owners: z
     .string()
     .min(1, "Owners is required")
