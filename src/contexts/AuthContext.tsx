@@ -26,7 +26,7 @@ export function AuthProvider({children}: {children: ReactNode}){
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const fetchUser = useCallback(async () => {
-        try {
+      try {
       const data = await apiClientFetch<User | null>("/api/me", {
         method: "GET",
       });

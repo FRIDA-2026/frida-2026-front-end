@@ -1,41 +1,52 @@
-"use client"
+import SideBar from "./sidebar/SideBar";
+import SideBarItem from "./sidebar/SideBarItem";
+import TopBar from "./topbar/TopBar";
+import { getCookie } from "@/lib/auth/getCookie";
+import { StoredCookies } from "@/models/auth/StoredCookies";
 
-import { useRouter } from "next/navigation";
-import AuthArea from "./AuthArea";
-import { useEffect, useState } from "react";
-
-export default function Navbar(){
-  const router = useRouter();
-  const [isScrolled, setIsScrolled] = useState(false);
+export default async function Navbar() {
+  const homeIcon = "/navbar/home-svgrepo-com.svg";
+  const datasetIcon = "/navbar/database-svgrepo-com.svg";
+  const editIcon = "/navbar/pencil-svgrepo-com.svg";
+  const usersIcon = "/navbar/user-svgrepo-com.svg";
   
-  useEffect(() => {
-    function handleScroll(){
-      if (window.scrollY>10){
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false)
-      }
-    }
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, []);
-  
-  const defaultClassName = "flex bg-background transition-all duration-300 items-center h-22 w-full px-14 py-5 gap-5 fixed top-0 left-0 z-50";
-  const scrolledClassName = defaultClassName + " shadow-lg"
+  const role = await getCookie(StoredCookies.role);
   
   return (
-      <div
-        className={isScrolled ? scrolledClassName : defaultClassName}
-      >
-          <button 
-              className="text-neutral-900 font-semibold text-lg cursor-pointer px-5 py-2"
-              onClick={() => router.push("/")}
-          >Frida-2026</button>
-
-          <div className="flex gap-4 ml-auto">
-              <AuthArea />
-          </div>
-      </div>
+    <>
+      {
+        role &&
+        <SideBar>
+          <SideBarItem
+            label="Home"
+            altText="home"
+            iconPath={homeIcon}
+            route="/"
+          />
+          <SideBarItem
+            label="Datasets"
+            altText="datasets"
+            iconPath={datasetIcon}
+            route="/datasets"
+          />
+            
+          {role === "ADMIN" &&
+            <SideBarItem
+              label="Users"
+              altText="users"
+              iconPath={usersIcon}
+              route="/admin/users"
+            />}
+            
+          <SideBarItem
+            label="Profile"
+            altText="profile"
+            iconPath={editIcon}
+            route="/account/edit"
+          />
+        </SideBar>
+      }
+      <TopBar />
+    </>
   )
 }

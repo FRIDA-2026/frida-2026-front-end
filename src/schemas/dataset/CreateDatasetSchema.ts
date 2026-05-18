@@ -19,10 +19,16 @@ export const createDatasetSchema = z.object({
     .string()
     .min(1, "Description is required"),
   keywords: z
-    .string()
-    .min(1, "Keywords is required")
-    .transform((val) => val.split(",").map((k) => k.trim()).filter(Boolean))
-    .pipe(z.array(z.string().min(1)).min(3, "Please provide at least 3 keywords")),
+    .preprocess((val) => {
+      if (typeof val === "string") {
+        try {
+          return JSON.parse(val);
+        } catch {
+          return val;
+        }
+      }
+      return val;
+    }, z.array(z.string()).min(3, "Please provide at least 3 keywords" )),
   owners: z
     .string()
     .min(1, "Owners is required")

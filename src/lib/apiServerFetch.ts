@@ -102,7 +102,7 @@ export async function apiServerFetch<T>(
   if (!res.ok) {
     const detail =
       typeof body === "object" && body !== null && "detail" in body
-        ? (body as any).detail
+        ? (body).detail
         : null;
 
     let errorMessage = `Request failed (${res.status}).`;

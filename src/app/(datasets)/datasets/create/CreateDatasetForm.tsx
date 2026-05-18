@@ -124,7 +124,7 @@ export default function CreateDatasetForm() {
         <input 
         className="hidden"
         name="keywords"
-        value={keywords}
+        value={JSON.stringify(keywords)}
         readOnly
         />
         

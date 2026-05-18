@@ -6,7 +6,6 @@ export default function AuthArea() {
   const { user, isLoading, isAuthenticated, } = useAuth();
   const router = useRouter();
   const exitIconSvgPath = "/navbar/exit-logout-sign-out-svgrepo-com.svg"
-  
 
     if (isLoading) {
       return (

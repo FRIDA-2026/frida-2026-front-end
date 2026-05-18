@@ -7,6 +7,7 @@ import { z } from "zod";
 const meResponseSchema = z.object({
   id: z.number(),
   first_name: z.string(),
+  last_name: z.string(),
   email: z.email(),
 });
 
@@ -17,7 +18,7 @@ export async function GET() {
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
-
+    
     const parsed = meResponseSchema.safeParse(data);
 
     if (!parsed.success) {
@@ -30,6 +31,7 @@ export async function GET() {
     const safeUser = {
       id: parsed.data.id,
       first_name: parsed.data.first_name,
+      last_name: parsed.data.last_name,
       email: parsed.data.email,
     };
 
