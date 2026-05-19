@@ -24,12 +24,16 @@ export function useParameterValidation({
       "decimal",
     ].some((keyword) => normalizedType.includes(keyword));
 
-    return (
-      hasNumericKeywords ||
-      !!paramDef.constraints?.min ||
-      !!paramDef.constraints?.max ||
-      ["alpha", "p", "q"].includes(paramName)
-    );
+    const constraints = paramDef.constraints ?? ({} as Record<string, any>);
+    const hasRangeKeywords =
+      typeof constraints.gt === "number" ||
+      typeof constraints.ge === "number" ||
+      typeof constraints.lt === "number" ||
+      typeof constraints.le === "number" ||
+      typeof constraints.min === "number" ||
+      typeof constraints.max === "number";
+
+    return hasNumericKeywords || hasRangeKeywords;
   };
 
   const isParamWithinConstraints = (paramName: string): boolean => {
@@ -43,19 +47,20 @@ export function useParameterValidation({
       const num = Number(value);
       if (!Number.isFinite(num)) return false;
 
-      if (paramName === "alpha") {
-        return num > 0 && num < 1;
-      }
+      // Validate integer type
+      const normalizedType = paramDef.type.toLowerCase();
+      const isIntegerType = ["int", "integer"].some((keyword) => normalizedType.includes(keyword));
+      if (isIntegerType && !Number.isInteger(num)) return false;
 
-      if (paramName === "p" || paramName === "q") {
-        return Number.isInteger(num) && num >= 0;
-      }
+      const c = paramDef.constraints ?? ({} as Record<string, number>);
 
-      const min = paramDef.constraints?.min;
-      const max = paramDef.constraints?.max;
+      if (typeof c.ge === "number" && !(num >= c.ge)) return false;
+      if (typeof c.gt === "number" && !(num > c.gt)) return false;
+      if (typeof c.le === "number" && !(num <= c.le)) return false;
+      if (typeof c.lt === "number" && !(num < c.lt)) return false;
 
-      if (typeof min === "number" && num < min) return false;
-      if (typeof max === "number" && num > max) return false;
+      if (typeof c.min === "number" && num < c.min) return false;
+      if (typeof c.max === "number" && num > c.max) return false;
     }
 
     return true;
@@ -78,28 +83,34 @@ export function useParameterValidation({
         return `${paramName} must be a valid number.`;
       }
 
-      if (paramName === "alpha" && !(num > 0 && num < 1)) {
-        return `A valid value is greater than 0 and less than 1.`;
+      // Validate integer type
+      const normalizedType = paramDef.type.toLowerCase();
+      const isIntegerType = ["int", "integer"].some((keyword) => normalizedType.includes(keyword));
+      if (isIntegerType && !Number.isInteger(num)) {
+        return `${paramName} must be an integer.`;
       }
 
-      if ((paramName === "p" || paramName === "q") && (!Number.isInteger(num) || num < 0)) {
-        return `A valid value is a non-negative integer.`;
+      const c = paramDef.constraints ?? ({} as Record<string, number>);
+
+      if (typeof c.gt === "number" && typeof c.lt === "number") {
+        if (!(num > c.gt && num < c.lt)) return `A valid value is > ${c.gt} and < ${c.lt}.`;
       }
 
-      const min = paramDef.constraints?.min;
-      const max = paramDef.constraints?.max;
-
-      if (typeof min === "number" && typeof max === "number" && (num < min || num > max)) {
-        return `A valid value is between ${min} and ${max}.`;
+      if (typeof c.ge === "number" && typeof c.le === "number") {
+        if (!(num >= c.ge && num <= c.le)) return `A valid value is between ${c.ge} and ${c.le}.`;
       }
 
-      if (typeof min === "number" && num < min) {
-        return `A valid value is at least ${min}.`;
+      if (typeof c.ge === "number" && !(num >= c.ge)) return `A valid value is at least ${c.ge}.`;
+      if (typeof c.gt === "number" && !(num > c.gt)) return `A valid value is greater than ${c.gt}.`;
+      if (typeof c.le === "number" && !(num <= c.le)) return `A valid value is at most ${c.le}.`;
+      if (typeof c.lt === "number" && !(num < c.lt)) return `A valid value is less than ${c.lt}.`;
+
+      if (typeof c.min === "number" && typeof c.max === "number") {
+        if (num < c.min || num > c.max) return `A valid value is between ${c.min} and ${c.max}.`;
       }
 
-      if (typeof max === "number" && num > max) {
-        return `A valid value is at most ${max}.`;
-      }
+      if (typeof c.min === "number" && num < c.min) return `A valid value is at least ${c.min}.`;
+      if (typeof c.max === "number" && num > c.max) return `A valid value is at most ${c.max}.`;
     }
 
     return null;
@@ -109,20 +120,22 @@ export function useParameterValidation({
     const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
     if (!paramDef || !isNumericParam(paramName)) return null;
 
-    const min = paramDef.constraints?.min;
-    const max = paramDef.constraints?.max;
+    const c = paramDef.constraints ?? ({} as Record<string, number>);
 
-    if (typeof min === "number" && typeof max === "number") {
-      return `${min} - ${max}`;
+    const parts: string[] = [];
+    if (typeof c.ge === "number") parts.push(`>= ${c.ge}`);
+    if (typeof c.gt === "number") parts.push(`> ${c.gt}`);
+    if (typeof c.le === "number") parts.push(`<= ${c.le}`);
+    if (typeof c.lt === "number") parts.push(`< ${c.lt}`);
+
+    if (parts.length) return parts.join(" and ");
+
+    if (typeof c.min === "number" && typeof c.max === "number") {
+      return `${c.min} - ${c.max}`;
     }
 
-    if (typeof min === "number") {
-      return `>= ${min}`;
-    }
-
-    if (typeof max === "number") {
-      return `<= ${max}`;
-    }
+    if (typeof c.min === "number") return `>= ${c.min}`;
+    if (typeof c.max === "number") return `<= ${c.max}`;
 
     return null;
   };
@@ -131,28 +144,43 @@ export function useParameterValidation({
     const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
     if (!paramDef) return paramName;
 
-    const min = paramDef.constraints?.min;
-    const max = paramDef.constraints?.max;
+    const c = paramDef.constraints ?? ({} as Record<string, number>);
 
     if (isNumericParam(paramName)) {
-      if (paramName === "alpha") {
-        return "Ex.: 0.5";
+      if (typeof c.gt === "number" && typeof c.lt === "number") {
+        return `Ex.: > ${c.gt} and < ${c.lt}`;
       }
 
-      if (paramName === "p" || paramName === "q") {
-        return "Ex.: 0";
+      if (typeof c.ge === "number" && typeof c.le === "number") {
+        return `Ex.: ${c.ge} to ${c.le}`;
       }
 
-      if (typeof min === "number" && typeof max === "number") {
-        return `Ex.: ${min} to ${max}`;
+      if (typeof c.ge === "number") {
+        return `Ex.: ${c.ge} or more`;
       }
 
-      if (typeof min === "number") {
-        return `Ex.: ${min} or more`;
+      if (typeof c.gt === "number") {
+        return `Ex.: greater than ${c.gt}`;
       }
 
-      if (typeof max === "number") {
-        return `Ex.: ${max} or less`;
+      if (typeof c.le === "number") {
+        return `Ex.: ${c.le} or less`;
+      }
+
+      if (typeof c.lt === "number") {
+        return `Ex.: less than ${c.lt}`;
+      }
+
+      if (typeof c.min === "number" && typeof c.max === "number") {
+        return `Ex.: ${c.min} to ${c.max}`;
+      }
+
+      if (typeof c.min === "number") {
+        return `Ex.: ${c.min} or more`;
+      }
+
+      if (typeof c.max === "number") {
+        return `Ex.: ${c.max} or less`;
       }
 
       return "Ex.: 0.5";
@@ -162,7 +190,7 @@ export function useParameterValidation({
   };
 
   const shouldShowParamError = (paramName: string, touchedFields: Set<string>, submitAttempted: boolean): boolean => {
-    // Mostrar erro se o campo foi tocado (onBlur) ou se tentou enviar
+    // // Show error if the field was touched (onBlur) or if you try to send
     return touchedFields.has(paramName) || submitAttempted;
   };
 

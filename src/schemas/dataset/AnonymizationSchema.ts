@@ -23,7 +23,7 @@ function parseColumns(value: unknown, ctx: z.RefinementCtx) {
 export const anonymizationSchema = z
   .object({
     dataset_id: z.coerce.number().int().positive("Dataset ID must be a positive integer"),
-    algorithm: z.enum(["proportional", "structure_aware"]),
+    algorithm: z.string().min(1, "Algorithm is required"),
     columns: z
       .string()
       .transform((val, ctx) => parseColumns(val, ctx))
@@ -32,38 +32,20 @@ export const anonymizationSchema = z
       .instanceof(File, { message: "CSV file is required" })
       .refine((file) => file.size > 0, "CSV file is required"),
     alpha: z
-      .preprocess((val) => (val === "" || val === undefined ? undefined : Number(val)), z.number().gt(0).lt(1).optional()),
+      .preprocess(
+        (val) => (val === "" || val === undefined ? undefined : Number(val)),
+        z.number().optional()
+      ),
     p: z
-      .preprocess((val) => (val === "" || val === undefined ? undefined : Number(val)), z.number().int().min(0).optional()),
+      .preprocess(
+        (val) => (val === "" || val === undefined ? undefined : Number(val)),
+        z.number().optional()
+      ),
     q: z
-      .preprocess((val) => (val === "" || val === undefined ? undefined : Number(val)), z.number().int().min(0).optional()),
-  })
-  .superRefine((data, ctx) => {
-    if (data.algorithm === "proportional" && data.alpha === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["alpha"],
-        message: "Alpha is required for proportional algorithm",
-      });
-    }
-
-    if (data.algorithm === "structure_aware") {
-      if (data.p === undefined) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["p"],
-          message: "p is required for structure_aware algorithm",
-        });
-      }
-
-      if (data.q === undefined) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["q"],
-          message: "q is required for structure_aware algorithm",
-        });
-      }
-    }
+      .preprocess(
+        (val) => (val === "" || val === undefined ? undefined : Number(val)),
+        z.number().optional()
+      ),
   });
 
 export type AnonymizationFormData = z.infer<typeof anonymizationSchema>;
