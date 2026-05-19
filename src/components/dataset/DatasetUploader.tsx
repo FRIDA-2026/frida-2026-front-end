@@ -69,7 +69,7 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
     const allHeadersEqual = results.every((result) => headersAreEqual(result.headers, baseHeaders));
 
     if (!allHeadersEqual) {
-      setError("Os arquivos selecionados possuem cabeçalhos diferentes.");
+      setError("The selected files have different headers.");
       onColumnsExtracted([]);
       return;
     }
