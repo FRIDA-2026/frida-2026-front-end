@@ -1,29 +1,25 @@
-"use server";
+'use server';
 
-import { activateRequest } from "@/services/auth/activateService";
+import { AuthState } from '@/models/states/AuthState';
+import { activateRequest } from '@/services/auth/activateService';
 
-export type ActivateState = {
-    type: "success" | "fail";
-    error?: string;
-};
-
-export async function handleActivate(token: string): Promise<ActivateState> {
+export async function handleActivate(token: string): Promise<AuthState> {
     if (!token) {
         return {
-            type: "fail",
-            error: "No token provided."
+            type: 'fail',
+            error: 'No token provided.',
         };
     }
 
     try {
         await activateRequest(token);
         return {
-            type: "success",
+            type: 'success',
         };
-    } catch (e) {
-        const error = e instanceof Error ? e.message : "Something went wrong.";
+    } catch (exc) {
+        const error = exc instanceof Error ? exc.message : 'Something went wrong.';
         return {
-            type: "fail",
+            type: 'fail',
             error: error,
         };
     }
