@@ -18,7 +18,7 @@ export default function AlgorithmSelector({
 }: AlgorithmSelectorProps) {
   return (
     <section
-      className="flex flex-col gap-3 rounded-2xl border border-slate-300 bg-white p-6 shadow-sm"
+      className="flex flex-col gap-3 rounded-2xl border border-slate-400 bg-white p-6 shadow-sm"
     >
       <div>
         <p className="text-base font-semibold text-slate-900">
@@ -28,12 +28,12 @@ export default function AlgorithmSelector({
 
       <select
         name="algorithm"
-        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+        className="w-full rounded-xl border border-slate-400 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
         value={algorithm}
         onChange={(e) => onAlgorithmChange(e.target.value)}
         title="Select the desired algorithm"
       >
-        <option value="">Select</option>
+        <option value="" disabled>Select</option>
         {algorithms.map((item) => (
           <option key={item.name} value={item.name}>
             {item.display_name}

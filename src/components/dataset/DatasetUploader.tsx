@@ -77,7 +77,7 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
     onColumnsExtracted(baseHeaders);
   }
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-slate-300 bg-white p-3">
+    <div className="flex flex-col gap-3 rounded-lg border border-slate-400 bg-white p-3">
       <div className="flex items-center gap-3">
         <label className="inline-flex items-center gap-2 bg-white border rounded-md px-3 py-1 cursor-pointer">
           <span className="text-sm text-slate-700">Upload dataset</span>

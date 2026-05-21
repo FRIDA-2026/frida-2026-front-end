@@ -31,7 +31,7 @@ export default function ParametersSection({
 }: ParametersSectionProps) {
   return (
     <section
-      className="flex flex-col gap-3 rounded-2xl border border-slate-300 bg-white p-6 shadow-sm"
+      className="flex flex-col gap-3 rounded-2xl border border-slate-400 bg-white p-6 shadow-sm"
       title={!canEditParams ? "Select columns and an algorithm to edit" : ""}
     >
       <div>

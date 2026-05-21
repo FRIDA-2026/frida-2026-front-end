@@ -80,7 +80,7 @@ export function useParameterValidation({
     const value = params[paramName];
 
     if (paramDef.required && !value?.trim()) {
-      return `${paramName} It is mandatory.`;
+      return `${paramName} is mandatory.`;
     }
 
     if (value && isNumericParam(paramName)) {

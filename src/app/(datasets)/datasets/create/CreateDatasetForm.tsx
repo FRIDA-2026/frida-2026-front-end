@@ -19,36 +19,48 @@ export default function CreateDatasetForm() {
   const [state, formAction] = useActionState(handleCreateDataset, null);
   const [isPending, startTransition] = useTransition();
   const successRedirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const successToastShownRef = useRef(false);
 
   const toast = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    if(state?.type === "fail" && state?.error) {
+    if (state?.type === "fail" && state?.error) {
       toast.error(state.error);
     }
+
     if (state?.type === "success" && state?.datasetId) {
-      toast.success("Successfully created dataset!");
-      if (successRedirectTimerRef.current) {
-        clearTimeout(successRedirectTimerRef.current);
+      if (!successToastShownRef.current) {
+        toast.success("Successfully created dataset!");
+        successToastShownRef.current = true;
       }
-      successRedirectTimerRef.current = setTimeout(() => {
-        router.push(`/datasets/${state.datasetId}/anonymization`);
-      }, 1200);
+
+      // If a redirect timer is already scheduled, don't schedule another one.
+      if (!successRedirectTimerRef.current) {
+        successRedirectTimerRef.current = setTimeout(() => {
+          router.push(`/datasets/${state.datasetId}/anonymization`);
+          successRedirectTimerRef.current = null;
+        }, 1200);
+      }
     }
+  }, [state, toast]);
+
+  // Ensure any scheduled redirect is cleared only on unmount.
+  useEffect(() => {
     return () => {
       if (successRedirectTimerRef.current) {
         clearTimeout(successRedirectTimerRef.current);
+        successRedirectTimerRef.current = null;
       }
     };
-  }, [router, state, toast])
+  }, []);
   
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     startTransition(() => {
       formAction(formData);
-    })
+    });
   }
 
 
