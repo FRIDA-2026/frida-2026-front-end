@@ -17,12 +17,12 @@ export default function ColumnsSelector({
 
   return (
     <section
-      className={`flex flex-col rounded-2xl border p-6 gap-5 ${
-        errorMessage ? "border-red-500 bg-red-50" : "border-slate-400"
+      className={`flex flex-col rounded-2xl border p-6 gap-5 shadow-sm ${
+        errorMessage ? "border-red-500 bg-red-50" : "border-slate-400 bg-white"
       }`}
     >
-      <p className="font-semibold bg-slate-200 rounded-t-2xl -mx-6 -mt-6 px-6 py-5">
-        Columns for Anonymization </p>
+      <p className="font-semibold bg-slate-100 rounded-t-2xl -mx-6 -mt-6 px-6 py-5 text-slate-900">
+        Columns for Anonymization {' '} </p>
 
       <p className="text-sm text-slate-600">
         Select the columns that should be included in the anonymization.
@@ -46,7 +46,7 @@ export default function ColumnsSelector({
                 className={`flex items-center gap-3 rounded-md px-3 py-3 text-sm transition cursor-pointer ${
                   checked
                     ? "bg-slate-200 text-slate-900"
-                    : "bg-white text-slate-700 hover:bg-slate-200"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 <input
