@@ -9,7 +9,8 @@ const PROTECTED_ROUTES = {
 
 const NON_SESSIONED_ROUTES = [
   "/login",
-  "/register"
+  "/register",
+  "/activate"
 ]
 
 export async function proxy(request: NextRequest) {
