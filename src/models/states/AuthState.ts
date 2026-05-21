@@ -1,5 +1,6 @@
 interface Success {
   type: "success";
+  datasetId?: string;
 }
 
 interface Fail {

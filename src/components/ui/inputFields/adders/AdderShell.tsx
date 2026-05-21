@@ -50,7 +50,7 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center">
           <div
-            className={`flex flex-col gap-3 px-6 bg-white border border-slate-300 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${shouldAnimate ? "animate-fade-up" : "opacity-0"}`}
+            className={`flex flex-col gap-3 px-6 bg-white border border-slate-400 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${shouldAnimate ? "animate-fade-up" : "opacity-0"}`}
             onKeyDown={handleKeyDown}
           >
             <div className="flex border-b py-5">
@@ -62,7 +62,7 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
 
             <div className="flex border-t py-5">
               <div className="flex ml-auto gap-5">
-                <button type="button" onClick={() => setIsOpen(false)} className="py-3 px-4 border border-slate-300 rounded-sm cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => setIsOpen(false)} className="py-3 px-4 border border-slate-400 rounded-sm cursor-pointer">Cancel</button>
                 <button type="button" onClick={handleSave} className="py-3 px-4 rounded-sm bg-[#005FC9] text-white cursor-pointer">Save</button>
               </div>
             </div>

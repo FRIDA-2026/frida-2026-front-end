@@ -5,7 +5,7 @@ import { createDatasetSchema } from "@/schemas/dataset/CreateDatasetSchema";
 import { createDatasetRequest } from "@/services/dataset/CreateDatasetService";
 import { z } from "zod";
 
-export default async function handleCreateDataset(prevState: AuthState | null, formData: FormData): Promise<AuthState>{
+export default async function handleCreateDataset(prevState: AuthState | null, formData: FormData): Promise<AuthState> {
     const rawData = Object.fromEntries(formData.entries());
     const validatedFields = createDatasetSchema.safeParse(rawData);
     if (!validatedFields.success) {
@@ -24,8 +24,10 @@ export default async function handleCreateDataset(prevState: AuthState | null, f
       return { orcid_id, ...rest }
     })
   
-    try {
-        await createDatasetRequest({title, abstract, description, keywords, owners, image_file});
+        let createdDataset: { id?: number | string };
+
+        try {
+                createdDataset = await createDatasetRequest({title, abstract, description, keywords, owners, image_file}) as { id?: number | string };
     } catch (e) {
         const error = e instanceof Error
         ? e.message
@@ -36,7 +38,15 @@ export default async function handleCreateDataset(prevState: AuthState | null, f
         };
     }
 
+        if (createdDataset?.id === undefined || createdDataset?.id === null) {
+            return {
+                type: "fail",
+                error: "Dataset created but no id was returned.",
+            };
+        }
+
     return {
         type: "success",
+        datasetId: String(createdDataset.id),
     }
 }

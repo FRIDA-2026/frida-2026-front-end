@@ -17,10 +17,10 @@ export async function createDatasetRequest(body: z.infer<typeof createDatasetSch
 
       if (body.image_file) {
         const datasetId = response.id;
-        return await UploadDatasetImage(datasetId, body.image_file)
-      } else {
-        return response
+        await UploadDatasetImage(datasetId, body.image_file)
       }
+
+      return response;
     } catch (e) {
       if (e instanceof ApiServerError && e.kind === "auth") {
         throw new Error("Not logged in");

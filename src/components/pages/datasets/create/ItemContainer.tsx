@@ -13,9 +13,21 @@ interface ItemContainerProps<T> {
   renderItems: (item: T) => ReactNode;
   error: boolean;
   errorDetails?: string;
+  itemLabel?: string;
+  deleteLabel?: string;
 }
 
-export default function ItemContainer<T>({ title, items, setItems, Adder, renderItems, error, errorDetails }: ItemContainerProps<T>) {
+export default function ItemContainer<T>({
+  title,
+  items,
+  setItems,
+  Adder,
+  renderItems,
+  error,
+  errorDetails,
+  itemLabel = "Name",
+  deleteLabel = "Delete",
+}: ItemContainerProps<T>) {
   function removeByIndex(target: number) {
     setItems((prev) => prev.filter((item, index) => index !== target));
   }
@@ -39,8 +51,8 @@ export default function ItemContainer<T>({ title, items, setItems, Adder, render
 
           <div className="flex flex-col gap-4 px-1">
             <div className="flex font-bold px-2">
-              <p>Name</p>
-              <p className="ml-auto">Delete</p>
+              <p>{itemLabel}</p>
+              <p className="ml-auto">{deleteLabel}</p>
             </div>
 
             <div className="flex flex-col">
