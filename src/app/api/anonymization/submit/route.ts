@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
+import { ApiServerError } from "@/lib/apiServerFetch";
 import { parseAnonymizationRequest } from "./utils/parseAnonymizationRequest";
 import { validatePayload } from "./validators/validatePayload";
 import { parseParams } from "./helpers/parseParams";
 import { getHandler } from "./algorithms/registry";
 import { validateAnonymizationConfigRequest } from "@/services/dataset/AnonymizationService";
+import { getMe } from "@/services/user/getMe";
+import { getDatasetById } from "@/services/dataset/getDatasetById";
 
 export async function POST(request: Request) {
   try {
@@ -26,6 +28,16 @@ export async function POST(request: Request) {
     const { datasetId, selectedColumns } = payloadValidation.parsedData!;
     const algorithmRaw = parsed.algorithmRaw as string;
     const fileRaw = parsed.fileRaw as File;
+
+    const [currentUser, dataset] = await Promise.all([getMe(), getDatasetById(datasetId)]);
+
+    if (!dataset) {
+      return NextResponse.json({ error: "Dataset not found." }, { status: 404 });
+    }
+
+    if (dataset.uploaded_by.id !== currentUser.id) {
+      return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    }
 
     // Parse extra params
     const paramsResult = parseParams(parsed.extraParams);

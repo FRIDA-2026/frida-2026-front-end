@@ -36,6 +36,8 @@ export default function ParameterInput({
   const isNumeric = isNumericParam(param.name);
   const min = param.constraints?.min;
   const max = param.constraints?.max;
+  const normalizedType = param.type.toLowerCase();
+  const isIntegerType = ["int", "integer"].some((k) => normalizedType.includes(k));
 
   return (
     <div className="flex flex-col">
@@ -46,6 +48,8 @@ export default function ParameterInput({
       </label>
       <input
         type={isNumeric ? "number" : "text"}
+        inputMode={isNumeric ? "decimal" : undefined}
+        pattern={isNumeric && !isIntegerType ? "^-?\\d+(\\.\\d{1,2})?$" : undefined}
         name={param.name}
         placeholder={placeholderText}
         className={`w-full rounded-xl border px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${
@@ -60,7 +64,7 @@ export default function ParameterInput({
         title={param.description || (disabled ? "Select columns and an algorithm to edit" : "")}
         min={min as any}
         max={max as any}
-        step={isNumeric ? "any" : undefined}
+        step={isNumeric ? (isIntegerType ? "1" : "0.01") : undefined}
       />
 
       {displayError ? (

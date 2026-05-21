@@ -10,6 +10,12 @@ export function useParameterValidation({
   selectedAlgorithm,
   params,
 }: UseParameterValidationProps) {
+  const hasAtMostTwoDecimals = (value: string): boolean => {
+    const match = /^-?\d+(\.(\d+))?$/.exec(value);
+    const decimals = match && match[2] ? match[2].length : 0;
+    return decimals <= 2;
+  };
+
   const isNumericParam = (paramName: string): boolean => {
     const paramDef = selectedAlgorithm?.params.find((p) => p.name === paramName);
     if (!paramDef) return false;
@@ -61,6 +67,7 @@ export function useParameterValidation({
 
       if (typeof c.min === "number" && num < c.min) return false;
       if (typeof c.max === "number" && num > c.max) return false;
+      if (!isIntegerType && !hasAtMostTwoDecimals(value)) return false;
     }
 
     return true;
@@ -111,6 +118,14 @@ export function useParameterValidation({
 
       if (typeof c.min === "number" && num < c.min) return `A valid value is at least ${c.min}.`;
       if (typeof c.max === "number" && num > c.max) return `A valid value is at most ${c.max}.`;
+    }
+
+    if (value && isNumericParam(paramName)) {
+      const normalizedType = paramDef.type.toLowerCase();
+      const isIntegerType = ["int", "integer"].some((keyword) => normalizedType.includes(keyword));
+      if (!isIntegerType && !hasAtMostTwoDecimals(value)) {
+        return `${paramName} must have at most 2 decimal places.`;
+      }
     }
 
     return null;
