@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/shadcn/badge";
-
 interface DatasetCardProps {
   dataset: {
     id: number;
@@ -15,42 +13,37 @@ interface DatasetCardProps {
 export function DatasetCard({ dataset }: DatasetCardProps) {
   const mainOwner = dataset.owners?.[0] 
     ? `${dataset.owners[0].first_name} ${dataset.owners[0].last_name}`
-    : "Desconhecido";
+    : "Unknown";
 
-  // 1. Capturamos a URL do backend (buscando do .env ou forçando o localhost para desenvolvimento)
+  // 1. Capture the backend URL (from .env or fallback to localhost for development)
   const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-  // 2. O truque mágico: Se tiver imagem, juntamos o servidor (8000) com o caminho (/static...).
-  const placeholderImg = `https://placehold.co/600x400/f8fafc/94a3b8?text=Sem+Capa`;
+  // 2. The magic trick: If there's an image, we append the server URL to the static path.
+  const placeholderImg = `https://placehold.co/600x400/f8fafc/94a3b8?text=No+Cover`;
   const bannerImage = dataset.image_url 
     ? `${backendUrl}${dataset.image_url}` 
     : placeholderImg;
 
   return (
-    <div className="flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full overflow-hidden">
+    <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm hover:shadow-md transition-shadow h-full overflow-hidden">
       
-      {/* Thumbnail / Capa do Dataset */}
-      <div className="w-full h-40 bg-gray-100 border-b border-gray-100 relative shrink-0">
+      {/* Thumbnail / Dataset Cover */}
+      <div className="w-full h-40 bg-muted border-b border-border relative shrink-0">
         <img 
           src={bannerImage} 
-          alt={`Capa do dataset ${dataset.title}`} 
+          alt={`Cover of dataset ${dataset.title}`} 
           className="w-full h-full object-cover"
         />
-        <div className="absolute top-3 right-3">
-          <Badge variant="outline" className="bg-white/90 text-green-700 border-green-200 backdrop-blur-sm shadow-sm">
-            Ativo
-          </Badge>
-        </div>
       </div>
 
-      {/* Corpo do Card */}
+      {/* Card Body */}
       <div className="p-5 flex flex-col flex-grow">
         
-        <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 mb-2" title={dataset.title}>
+        <h3 className="font-semibold text-lg line-clamp-2 mb-2" title={dataset.title}>
           {dataset.title}
         </h3>
 
-        <p className="text-sm text-gray-500 line-clamp-3 mb-4">
+        <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
           {dataset.abstract}
         </p>
 
@@ -59,7 +52,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
             {dataset.keywords.map((kw, index) => (
               <span 
                 key={index} 
-                className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200"
+                className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border"
               >
                 {kw}
               </span>
@@ -67,14 +60,14 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
           </div>
         )}
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
+        <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
           <div className="flex flex-col">
-            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Enviado por</span>
-            <span className="text-sm font-medium text-gray-700 truncate max-w-[120px]">{mainOwner}</span>
+            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Uploaded by</span>
+            <span className="text-sm font-medium truncate max-w-[120px]">{mainOwner}</span>
           </div>
           
-          <button className="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors">
-            Detalhes &rarr;
+          <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+            Details &rarr;
           </button>
         </div>
 

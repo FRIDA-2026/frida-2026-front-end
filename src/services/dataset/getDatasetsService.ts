@@ -5,16 +5,16 @@ export async function getDatasetsService(
   limit: number = 8, 
   offset: number = 0,
   searchQuery?: string,
-  view: 'todos' | 'meus' = 'todos' // Novo parâmetro para saber qual aba foi clicada!
+  view: 'all' | 'mine' = 'all'
 ): Promise<PaginatedDatasetResponse> {
   try {
-    // 1. Escolhemos a rota base baseada na aba que o usuário clicou
-    let baseEndpoint = view === 'meus' ? '/api/v1/datasets/me' : '/api/v1/datasets/';
+    // 1. Choose the base route based on the selected tab
+    const baseEndpoint = view === 'mine' ? '/api/v1/datasets/me' : '/api/v1/datasets/';
     
-    // 2. Montamos os parâmetros obrigatórios de paginação
+    // 2. Build the mandatory pagination parameters
     let endpoint = `${baseEndpoint}?limit=${limit}&offset=${offset}`;
 
-    // 3. Se o usuário digitou algo na busca, embutimos o filtro do título
+    // 3. If the user typed something in the search, embed the title filter
     if (searchQuery) {
       endpoint += `&title__ilike=${encodeURIComponent(searchQuery)}`;
     }
@@ -27,11 +27,11 @@ export async function getDatasetsService(
     return data;
   } catch (error) {
     if (error instanceof ApiServerError) {
-      console.error(`[GET Datasets Error] Status HTTP: ${error.status}`);
-      console.error(`[GET Datasets Error] Detalhes do FastAPI:`, error.data);
-      throw new Error(error.message || "Falha de comunicação com a API.");
+      console.error(`[GET Datasets Error] HTTP Status: ${error.status}`);
+      console.error(`[GET Datasets Error] FastAPI Details:`, error.data);
+      throw new Error(error.message || "Communication failure with the API.");
     }
-    console.error("[GET Datasets Error] Erro inesperado:", error);
-    throw new Error("Erro interno ao tentar buscar a lista de datasets.");
+    console.error("[GET Datasets Error] Unexpected error:", error);
+    throw new Error("Internal error while trying to fetch the dataset list.");
   }
 }
