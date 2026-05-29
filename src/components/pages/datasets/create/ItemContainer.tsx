@@ -8,13 +8,14 @@ export interface AdderProps<T> {
 interface ItemContainerProps<T> {
   title: string;
   items: T[];
-  setItems: Dispatch<SetStateAction<T[]>>;
-  Adder: ComponentType<AdderProps<T>>;
+  setItems?: Dispatch<SetStateAction<T[]>>;
+  Adder?: ComponentType<AdderProps<T>>;
   renderItems: (item: T) => ReactNode;
   error: boolean;
   errorDetails?: string;
   itemLabel?: string;
   deleteLabel?: string;
+  readOnly?: boolean;
 }
 
 export default function ItemContainer<T>({
@@ -27,14 +28,17 @@ export default function ItemContainer<T>({
   errorDetails,
   itemLabel = "Name",
   deleteLabel = "Delete",
+  readOnly = false,
 }: ItemContainerProps<T>) {
   function removeByIndex(target: number) {
+    if (!setItems) return;
     setItems((prev) => prev.filter((item, index) => index !== target));
   }
 
   const baseClasses = "flex flex-col rounded-2xl p-6 gap-5 ";
   const normalBorders = "border border-slate-400";
   const errorBorders = "border border-red-500";
+  const canRenderAdder = !readOnly && !!Adder && !!setItems;
   
   return (
     <div className="flex flex-col">
@@ -45,14 +49,16 @@ export default function ItemContainer<T>({
       }>
         <p className="font-semibold bg-slate-200 rounded-t-2xl -mx-6 -mt-6 px-6 py-5">{title}</p>
 
+          {canRenderAdder ? (
           <div className="ml-auto">
-            <Adder items={items} setItems={setItems} />
+            <Adder items={items} setItems={setItems!} />
           </div>
+          ) : null}
 
           <div className="flex flex-col gap-4 px-1">
             <div className="flex font-bold px-2">
               <p>{itemLabel}</p>
-              <p className="ml-auto">{deleteLabel}</p>
+              {!readOnly ? <p className="ml-auto">{deleteLabel}</p> : null}
             </div>
 
             <div className="flex flex-col">
@@ -62,14 +68,16 @@ export default function ItemContainer<T>({
                   className={index % 2 === 0 ? "bg-slate-200 px-3 py-2 rounded-md flex" : "px-3 py-3 rounded-md flex"}
                 >
                   {renderItems(item)}
-                  <button
-                    type="button"
-                    aria-label={`Delete ${title} item ${index + 1}`}
-                    className="ml-auto pr-4 cursor-pointer"
-                    onClick={() => removeByIndex(index)}
-                  >
-                    x
-                  </button>
+                  {!readOnly ? (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${title} item ${index + 1}`}
+                      className="ml-auto pr-4 cursor-pointer"
+                      onClick={() => removeByIndex(index)}
+                    >
+                      x
+                    </button>
+                  ) : null}
                 </div>
               ))}
             </div>
