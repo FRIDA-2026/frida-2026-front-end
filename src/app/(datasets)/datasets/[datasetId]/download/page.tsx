@@ -21,10 +21,7 @@ export default async function DatasetDownloadPage(props: { params: Params }) {
 
   return (
     <div className="py-3 px-30 max-w-7xl mx-auto">
-      <DatasetDownloadView
-        dataset={dataset as GetDatasetResponse}
-        downloadHref={`/api/datasets/${datasetId}/download`}
-      />
+      <DatasetDownloadView dataset={dataset as GetDatasetResponse} />
     </div>
   );
 }

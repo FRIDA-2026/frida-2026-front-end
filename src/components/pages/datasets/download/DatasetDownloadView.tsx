@@ -5,14 +5,15 @@ import type { GetDatasetResponse } from "@/models/dataset/GetDatasetResponse";
 
 type Props = {
   dataset: GetDatasetResponse;
-  downloadHref: string;
 };
 
-export default function DatasetDownloadView({ dataset, downloadHref }: Props) {
+export default function DatasetDownloadView({ dataset }: Props) {
   const owners = dataset.owners.map((owner) => {
     const fullName = [owner.first_name, owner.last_name].filter(Boolean).join(" ").trim();
     return owner.orcid_id ? `${fullName} - ${owner.orcid_id}` : fullName;
   });
+
+  const downloadHref = `/api/datasets/${dataset.id}/download`;
 
   return (
     <div className="flex flex-col gap-5">
@@ -62,10 +63,11 @@ export default function DatasetDownloadView({ dataset, downloadHref }: Props) {
           deleteLabel="Delete"
         />
 
-        <div className="flex justify-end">
+        <div>
           <a
             href={downloadHref}
-            className="inline-flex items-center justify-center rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg"
+            download
+            className="flex w-full items-center justify-center rounded-lg bg-[#005FC9] px-4 py-3 font-bold text-white shadow-md transition-colors duration-300 ease-in-out hover:cursor-pointer hover:bg-[#004EB5]"
           >
             Download anonymized dataset
           </a>
