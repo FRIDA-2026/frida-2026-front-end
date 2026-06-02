@@ -13,4 +13,5 @@ export interface GetDatasetResponse {
   image_url: string,
   uploaded_by: User,
   is_deleted: boolean,
+  anonymization_algorithm?: string | null,
 }
