@@ -41,11 +41,11 @@ export default function DatasetDownloadView({ dataset }: Props) {
       />
 
       <form className="flex flex-col gap-8">
-        <FormInputField name="title" label="Title *" error={false} value={dataset.title} disabled />
+        <FormInputField name="title" label="Title" error={false} value={dataset.title} disabled />
 
         <FormInputField
           name="abstract"
-          label="Abstract *"
+          label="Abstract"
           error={false}
           isTextArea={true}
           value={dataset.abstract}
@@ -54,7 +54,7 @@ export default function DatasetDownloadView({ dataset }: Props) {
 
         <FormInputField
           name="description"
-          label="Description *"
+          label="Description"
           error={false}
           isTextArea={true}
           value={dataset.description}
@@ -63,14 +63,14 @@ export default function DatasetDownloadView({ dataset }: Props) {
 
         <FormInputField
           name="anonymization-method"
-          label="Anonymization method *"
+          label="Anonymization method"
           error={false}
           value={anonymizationMethod}
           disabled
         />
 
         <ItemContainer<string>
-          title="Keywords *"
+          title="Keywords"
           items={dataset.keywords}
           renderItems={(keyword) => <p>{keyword}</p>}
           error={false}
@@ -80,7 +80,7 @@ export default function DatasetDownloadView({ dataset }: Props) {
         />
 
         <ItemContainer<string>
-          title="Owners *"
+          title="Owners"
           items={owners}
           renderItems={(owner) => <p>{owner}</p>}
           error={false}
