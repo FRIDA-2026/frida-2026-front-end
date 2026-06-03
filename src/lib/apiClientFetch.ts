@@ -47,6 +47,10 @@ export async function apiClientFetch<T>(
   const body = await parseBody(res, ApiClientError);
 
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth:expire"));
+    }
+
     const detail =
       typeof body === "object" && body !== null && "detail" in body
         ? (body as any).detail
@@ -56,9 +60,7 @@ export async function apiClientFetch<T>(
 
     if (typeof detail === "string") {
       errorMessage = detail;
-    }
-
-    else if (Array.isArray(detail) && detail.length > 0) {
+    } else if (Array.isArray(detail) && detail.length > 0) {
       const firstError = detail[0];
       if (firstError?.msg) {
         errorMessage = firstError.msg;

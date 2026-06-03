@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { clearSessionAndRedirect } from "./lib/auth/clearSession";
-import { baseCookieOptions, getAuthCookieConfigs } from "./lib/auth/cookieConfig";
+import { clearSessionAndRedirect } from "./lib/auth/proxyHelper";
 import { StoredCookies } from "./models/auth/StoredCookies";
 import { refreshTokens } from "./services/auth/refreshTokenService";
 
@@ -63,17 +62,27 @@ export async function proxy(request: NextRequest) {
     request: { headers: requestHeaders },
   });
 
-  const configs = getAuthCookieConfigs({
-    access_token_expires_in: refreshData.access_token_expires_in,
-    refresh_token_expires_in: refreshData.refresh_token_expires_in,
-  });
+  const baseOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/"
+  };
 
   // Save the newly generated tokens in the user's browser
-  configs.forEach(({ name, maxAge }) => {
-    response.cookies.set(name, refreshData[name as keyof typeof refreshData] as string, {
-      ...baseCookieOptions,
-      maxAge,
-    });
+  response.cookies.set(StoredCookies.access_token, refreshData.access_token, {
+    ...baseOptions,
+    maxAge: refreshData.access_token_expires_in,
+  });
+
+  response.cookies.set(StoredCookies.refresh_token, refreshData.refresh_token, {
+    ...baseOptions,
+    maxAge: refreshData.refresh_token_expires_in,
+  });
+
+  response.cookies.set(StoredCookies.role, refreshData.role, {
+    ...baseOptions,
+    maxAge: refreshData.refresh_token_expires_in,
   });
 
   return response;

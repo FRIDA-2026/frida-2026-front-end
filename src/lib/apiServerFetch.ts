@@ -1,6 +1,7 @@
-import "server-only";
-import { getAccessToken } from "@/lib/auth/getToken";
+import { getCookie } from "@/lib/auth/getCookie";
 import { parseBody } from "@/lib/http/parseBody";
+import { StoredCookies } from "@/models/auth/StoredCookies";
+import "server-only";
 
 export type ApiServerFetchOptions = RequestInit & {
   skipAuth?: boolean;
@@ -65,13 +66,13 @@ export async function apiServerFetch<T>(
 
   if (!headers.has("Accept")) headers.set("Accept", "application/json");
   const isFormData = options.body instanceof FormData;
-  
+
   if (!options.skipContentType && !headers.has("Content-Type") && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
 
   if (!options.skipAuth) {
-    const token = options.token ?? (await getAccessToken());
+    const token = options.token ?? (await getCookie(StoredCookies.access_token));
 
     if (!token) {
       throw new ApiServerError({

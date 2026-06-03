@@ -1,6 +1,6 @@
 "use server";
 
-import { clearAuthCookies } from "@/lib/auth/clearAuthCookies";
+import { clearAuthCookies } from "@/lib/auth/clearSession";
 import { getCookie } from "@/lib/auth/getCookie";
 import { StoredCookies } from "@/models/auth/StoredCookies";
 import { logoutRequest } from "@/services/auth/logoutService";

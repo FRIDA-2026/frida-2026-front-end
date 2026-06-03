@@ -1,12 +1,11 @@
-import { StoredCookies } from "@/models/auth/StoredCookies";
-import { NextRequest, NextResponse } from "next/server";
+"use server";
 
-export function clearSessionAndRedirect(request: NextRequest, path: string) {
-    const response = NextResponse.redirect(
-        new URL(`/login?redirect=${encodeURIComponent(path)}`, request.url)
-    );
-    response.cookies.delete(StoredCookies.access_token);
-    response.cookies.delete(StoredCookies.refresh_token);
-    response.cookies.delete(StoredCookies.role);
-    return response;
+import { StoredCookies } from "@/models/auth/StoredCookies";
+import { cookies } from "next/headers";
+
+export async function clearAuthCookies() {
+    const cookieStore = await cookies();
+    cookieStore.delete(StoredCookies.access_token);
+    cookieStore.delete(StoredCookies.refresh_token);
+    cookieStore.delete(StoredCookies.role);
 }

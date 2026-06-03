@@ -1,22 +1,26 @@
 "use client"
 
-import type { User } from "@/models/user";
+import { handleLogout } from '@/actions/auth/handleLogout';
+import { apiClientFetch } from '@/lib/apiClientFetch';
+import type { User } from '@/models/user';
 import {
   createContext,
   useContext,
   type ReactNode,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useState,
-} from "react";
-import { apiClientFetch } from "@/lib/apiClientFetch";
+  type ReactNode,
+} from 'react';
 
 interface AuthState {
-  user: User | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  refresh: () => Promise<void>
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  refresh: () => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -36,20 +40,35 @@ export function AuthProvider({children}: {children: ReactNode}){
       setUser(null);
     } finally {
       setIsLoading(false);
-  }
-    }, [])
+    }
+  }, []);
 
-    useEffect(() => {
-        fetchUser();
-    }, [fetchUser])
-  
+  const logout = useCallback(async () => {
+    setUser(null);
+    await handleLogout();
+  }, []);
 
-  const contextValue = useMemo(() => ({
-    user,
-    isAuthenticated: !!user,
-    isLoading,
-    refresh: fetchUser,
-  }), [user, isLoading, fetchUser])
+  useEffect(() => {
+    fetchUser();
+
+    const handleAuthExpire = () => {
+      setUser(null);
+    };
+
+    window.addEventListener('auth:expire', handleAuthExpire);
+    return () => window.removeEventListener('auth:expire', handleAuthExpire);
+  }, [fetchUser]);
+
+  const contextValue = useMemo(
+    () => ({
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      refresh: fetchUser,
+      logout,
+    }),
+    [user, isLoading, fetchUser, logout],
+  );
 
   return (
       <AuthContext.Provider value={contextValue}>
@@ -65,5 +84,3 @@ export function useAuth(): AuthState {
     }
     return ctx;
 }
-
-
