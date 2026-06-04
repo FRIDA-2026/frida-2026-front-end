@@ -1,48 +1,59 @@
+import Link from "next/link";
+import Image from "next/image";
+import { Database } from "lucide-react";
+import { GetDatasetResponse } from "@/models/dataset/GetDatasetResponse";
+import { Button } from "@/components/ui/shadcn/button";
+
 interface DatasetCardProps {
-  dataset: {
-    id: number;
-    title: string;
-    abstract: string;
-    keywords?: string[];
-    image_url?: string | null;
-    owners: { first_name: string; last_name: string }[];
-    uploaded_by?: { first_name: string; last_name: string };
-  };
+  dataset: GetDatasetResponse;
 }
 
 export function DatasetCard({ dataset }: DatasetCardProps) {
-  const mainOwner = dataset.owners?.[0] 
-    ? `${dataset.owners[0].first_name} ${dataset.owners[0].last_name}`
+  const uploader = dataset.uploaded_by
+    ? `${dataset.uploaded_by.first_name} ${dataset.uploaded_by.last_name}`
     : "Unknown";
 
-  // 1. Capture the backend URL (from .env or fallback to localhost for development)
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-  // 2. The magic trick: If there's an image, we append the server URL to the static path.
-  const placeholderImg = `https://placehold.co/600x400/f8fafc/94a3b8?text=No+Cover`;
-  const bannerImage = dataset.image_url 
-    ? `${backendUrl}${dataset.image_url}` 
-    : placeholderImg;
+  const rawBackendUrl = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV !== 'production' ? 'http://localhost:8000' : '');
+  const cleanBackendUrl = rawBackendUrl.replace(/\/$/, '');
+
+
+  let safeImageUrl = dataset.image_url || '';
+  if (safeImageUrl.includes('host.docker.internal')) {
+    safeImageUrl = safeImageUrl.replace('host.docker.internal', 'localhost');
+  }
+
+
+  const bannerImage = safeImageUrl 
+    ? /^https?:\/\//i.test(safeImageUrl) 
+      ? safeImageUrl 
+      : `${cleanBackendUrl}${safeImageUrl.startsWith('/') ? '' : '/'}${safeImageUrl}`
+    : null;
 
   return (
-    <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm hover:shadow-md transition-shadow h-full overflow-hidden">
+    <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm hover:shadow-lg cursor-pointer transition-shadow h-full overflow-hidden relative">
       
-      {/* Thumbnail / Dataset Cover */}
-      <div className="w-full h-40 bg-muted border-b border-border relative shrink-0">
-        <img 
-          src={bannerImage} 
-          alt={`Cover of dataset ${dataset.title}`} 
-          className="w-full h-full object-cover"
-        />
+      <div className="w-full h-40 bg-muted border-b border-border relative shrink-0 flex items-center justify-center overflow-hidden">
+        {bannerImage ? (
+          <Image 
+            src={bannerImage} 
+            alt={`Cover of dataset ${dataset.title}`} 
+            fill
+            className="object-cover"
+            unoptimized={true} 
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-center text-muted-foreground opacity-50">
+            <Database className="h-10 w-10 mb-2" />
+            <span className="text-xs font-medium uppercase tracking-wider">No Cover</span>
+          </div>
+        )}
       </div>
 
-      {/* Card Body */}
       <div className="p-5 flex flex-col flex-grow">
-        
         <h3 className="font-semibold text-lg line-clamp-2 mb-2" title={dataset.title}>
           {dataset.title}
         </h3>
-
         <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
           {dataset.abstract}
         </p>
@@ -63,14 +74,20 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
         <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
           <div className="flex flex-col">
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Uploaded by</span>
-            <span className="text-sm font-medium truncate max-w-[120px]">{mainOwner}</span>
+            <span className="text-sm font-medium truncate max-w-[120px]" title={uploader}>
+              {uploader}
+            </span>
           </div>
           
-          <button className="text-sm font-medium text-primary hover:text-primary/80 transition-colors">
-            Details &rarr;
-          </button>
+          <Button asChild variant="outline" size="sm" className="transition-colors hover:bg-primary hover:text-primary-foreground">
+            <Link 
+              href={`/datasets/${dataset.id}`}
+              aria-label={`View details for ${dataset.title}`}
+            >
+              Details &rarr;
+            </Link>
+          </Button>
         </div>
-
       </div>
     </div>
   );

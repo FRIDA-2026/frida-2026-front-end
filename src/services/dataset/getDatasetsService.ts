@@ -1,3 +1,5 @@
+"use server";
+
 import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch'; 
 import { PaginatedDatasetResponse } from '@/models/dataset/Dataset';
 
@@ -22,6 +24,7 @@ export async function getDatasetsService(
     const data = await apiServerFetch<PaginatedDatasetResponse>(endpoint, {
       method: 'GET',
       cache: 'no-store',
+      signal: AbortSignal.timeout(8000), 
     });
 
     return data;
@@ -29,7 +32,7 @@ export async function getDatasetsService(
     if (error instanceof ApiServerError) {
       console.error(`[GET Datasets Error] HTTP Status: ${error.status}`);
       console.error(`[GET Datasets Error] FastAPI Details:`, error.data);
-      throw new Error(error.message || "Communication failure with the API.");
+      throw error; 
     }
     console.error("[GET Datasets Error] Unexpected error:", error);
     throw new Error("Internal error while trying to fetch the dataset list.");
