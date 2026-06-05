@@ -25,7 +25,8 @@ export default function LoginPage() {
     if (state?.type === "success") {
       toast.success("Login successful");
       refresh();
-      const redirect = getSafeRedirect(searchParams.get("redirect") || "/");
+      router.refresh();
+      const redirect = getSafeRedirect(searchParams.get('redirect') || '/');
       router.push(redirect);
     }
   }, [state, refresh, router, toast, searchParams])
