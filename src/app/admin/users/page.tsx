@@ -38,8 +38,10 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
   const data: { items: User[]; total: number } = { items: res.items, total: res.total };
 
   return (
-    <div className="container mx-auto py-10 space-y-4">
-      <h1 className="text-xl font-semibold text-center">User Management (userlist)</h1>
+    <div className="container mx-auto py-10 space-y-4 max-w-7xl">
+      <h1 className="text-xl font-semibold text-center">
+        User Management (userlist)
+      </h1>
 
       <TableWrapper
         data={data.items}

@@ -1,13 +1,14 @@
-'use client'
-import { useEffect, useMemo, useState } from "react";
-import { useToast } from "@/components/ui/toastNotification/Toast";
-import DatasetUploader from "@/components/dataset/DatasetUploader";
-import { apiClientFetch } from "@/lib/apiClientFetch";
-import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
-import { useParameterValidation } from "./hooks/useParameterValidation";
-import ColumnsSelector from "./components/ColumnsSelector";
-import AlgorithmSelector from "./components/AlgorithmSelector";
-import ParametersSection from "./components/ParametersSection";
+'use client';
+import DatasetUploader from '@/components/dataset/DatasetUploader';
+import { useToast } from '@/components/ui/toastNotification/Toast';
+import { apiClientFetch } from '@/lib/apiClientFetch';
+import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import AlgorithmSelector from './components/AlgorithmSelector';
+import ColumnsSelector from './components/ColumnsSelector';
+import ParametersSection from './components/ParametersSection';
+import { useParameterValidation } from './hooks/useParameterValidation';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -25,6 +26,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
   const toast = useToast();
+  const router = useRouter();
 
   const selectedAlgorithm = useMemo(
     () => initialAlgorithms.find((item) => item.name === algorithm),
@@ -173,7 +175,8 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
         skipContentType: true,
       });
 
-      toast.success("Dataset anonymized successfully!");
+      toast.success('Dataset anonymized successfully!');
+      router.push(`/datasets/${initialDatasetId}/download`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to anonymize dataset.");
     } finally {
@@ -233,8 +236,8 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
           disabled={!canSave}
           className={
             canSave
-              ? "rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg"
-              : "cursor-not-allowed rounded-xl bg-slate-400 px-6 py-3 font-semibold text-white"
+              ? 'w-full rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg'
+              : 'w-full cursor-not-allowed rounded-xl bg-slate-400 px-6 py-3 font-semibold text-white'
           }
         >
           {isPending ? (
