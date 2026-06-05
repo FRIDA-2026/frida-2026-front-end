@@ -22,6 +22,12 @@ type StructureAwarePayload = {
   q: number;
 };
 
+type KAnonymityPayload = {
+  file: File;
+  columns: string[];
+  k: number;
+};
+
 function resolveAnonymizationError(e: unknown, fallbackMessage: string): never {
   if (e instanceof ApiServerError) {
     if (e.kind === "auth") throw new Error("Not logged in");
@@ -98,5 +104,23 @@ export async function runStructureAwareAnonymizationRequest(
     });
   } catch (e) {
     resolveAnonymizationError(e, "Failed to anonymize dataset with structure-aware algorithm.");
+  }
+}
+
+export async function runKAnonymityRequest(datasetId: number, payload: KAnonymityPayload) {
+  const formData = new FormData();
+  formData.append("file", payload.file);
+  payload.columns.forEach((column) => formData.append("columns", column));
+  formData.append("k", String(payload.k));
+
+  try {
+    return await apiServerFetch(`/api/v1/anonymization/${datasetId}/k-anonymity`, {
+      method: "POST",
+      body: formData,
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (e) {
+    resolveAnonymizationError(e, "Failed to anonymize dataset with k-anonymity algorithm.");
   }
 }
