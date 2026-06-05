@@ -1,7 +1,13 @@
-export default function Header() {
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+export default function Header({ title = "Dataset Creation", description }: Props) {
   return (
-    <div className="border-b border-slate-200">
-      <h1 className="font-bold text-xl">Dataset Creation</h1>
+    <div className="border-b border-slate-200 pb-4">
+      <h1 className="font-bold text-xl">{title}</h1>
+      {description ? <p className="mt-2 text-sm text-slate-600">{description}</p> : null}
     </div>
   )
 }
