@@ -9,6 +9,7 @@ export async function refreshTokens(refreshToken: string): Promise<LoginResponse
             method: "POST",
             body: JSON.stringify({ refresh_token: refreshToken }),
             cache: "no-store",
+            skipAuth: true,
             signal: AbortSignal.timeout(8000),
         });
     } catch (error) {

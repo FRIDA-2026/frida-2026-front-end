@@ -1,8 +1,9 @@
-"use client"
+'use client';
 
 import { handleLogout } from '@/actions/auth/handleLogout';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import type { User } from '@/models/user';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   createContext,
   useCallback,
@@ -23,16 +24,23 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({children}: {children: ReactNode}){
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    const fetchUser = useCallback(async () => {
-      try {
-      const data = await apiClientFetch<User | null>("/api/me", {
-        method: "GET",
-      });
+  const router = useRouter();
+  const pathname = usePathname();
 
+  const fetchUser = useCallback(async () => {
+    try {
+      const data = await apiClientFetch<User | null>('/api/me', {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
+        },
+      });
       setUser(data);
     } catch {
       setUser(null);
@@ -44,18 +52,29 @@ export function AuthProvider({children}: {children: ReactNode}){
   const logout = useCallback(async () => {
     setUser(null);
     await handleLogout();
-  }, []);
+    router.push('/login');
+    router.refresh();
+  }, [router]);
+
+  useEffect(() => {
+    const publicRoutes = ['/login', '/register', '/activate'];
+
+    if (publicRoutes.includes(pathname) && user !== null) {
+      setUser(null);
+      router.refresh();
+    }
+  }, [pathname, user, router]);
 
   useEffect(() => {
     fetchUser();
-
     const handleAuthExpire = () => {
       setUser(null);
+      router.refresh();
     };
 
     window.addEventListener('auth:expire', handleAuthExpire);
     return () => window.removeEventListener('auth:expire', handleAuthExpire);
-  }, [fetchUser]);
+  }, [fetchUser, router]);
 
   const contextValue = useMemo(
     () => ({
@@ -69,16 +88,14 @@ export function AuthProvider({children}: {children: ReactNode}){
   );
 
   return (
-      <AuthContext.Provider value={contextValue}>
-      {children}
-      </AuthContext.Provider>
-  )
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {
-    const ctx = useContext(AuthContext);
-    if (!ctx){
-        throw new Error ("useAuth must be used inside <AuthProvider>");
-    }
-    return ctx;
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used inside <AuthProvider>');
+  }
+  return ctx;
 }
