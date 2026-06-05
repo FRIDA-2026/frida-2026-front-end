@@ -1,5 +1,6 @@
+import { getCookie } from "@/lib/auth/getCookie";
+import { StoredCookies } from "@/models/auth/StoredCookies";
 import { NextResponse } from "next/server";
-import { getAccessToken } from "@/lib/auth/getToken";
 
 const DOWNLOAD_ROUTE_TEMPLATE = "/api/v1/datasets/{datasetId}/download/";
 
@@ -20,7 +21,7 @@ export async function GET(
 ) {
   try {
     const { datasetId } = await params;
-    const accessToken = await getAccessToken();
+    const accessToken = await getCookie(StoredCookies.access_token);
 
     if (!accessToken) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
