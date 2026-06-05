@@ -1,69 +1,101 @@
-"use client"
+'use client';
 
-import type { User } from "@/models/user";
+import { handleLogout } from '@/actions/auth/handleLogout';
+import { apiClientFetch } from '@/lib/apiClientFetch';
+import type { User } from '@/models/user';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   createContext,
-  useContext,
-  type ReactNode,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useState,
-} from "react";
-import { apiClientFetch } from "@/lib/apiClientFetch";
+  type ReactNode,
+} from 'react';
 
 interface AuthState {
-  user: User | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  refresh: () => Promise<void>
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  refresh: () => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({children}: {children: ReactNode}){
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    const fetchUser = useCallback(async () => {
-      try {
-      const data = await apiClientFetch<User | null>("/api/me", {
-        method: "GET",
-      });
+  const router = useRouter();
+  const pathname = usePathname();
 
+  const fetchUser = useCallback(async () => {
+    try {
+      const data = await apiClientFetch<User | null>('/api/me', {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
+        },
+      });
       setUser(data);
     } catch {
       setUser(null);
     } finally {
       setIsLoading(false);
-  }
-    }, [])
+    }
+  }, []);
 
-    useEffect(() => {
-        fetchUser();
-    }, [fetchUser])
-  
+  const logout = useCallback(async () => {
+    setUser(null);
+    await handleLogout();
+    router.push('/login');
+    router.refresh();
+  }, [router]);
 
-  const contextValue = useMemo(() => ({
-    user,
-    isAuthenticated: !!user,
-    isLoading,
-    refresh: fetchUser,
-  }), [user, isLoading, fetchUser])
+  useEffect(() => {
+    const publicRoutes = ['/login', '/register', '/activate'];
+
+    if (publicRoutes.includes(pathname) && user !== null) {
+      setUser(null);
+      router.refresh();
+    }
+  }, [pathname, user, router]);
+
+  useEffect(() => {
+    fetchUser();
+    const handleAuthExpire = () => {
+      setUser(null);
+      router.refresh();
+    };
+
+    window.addEventListener('auth:expire', handleAuthExpire);
+    return () => window.removeEventListener('auth:expire', handleAuthExpire);
+  }, [fetchUser, router]);
+
+  const contextValue = useMemo(
+    () => ({
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      refresh: fetchUser,
+      logout,
+    }),
+    [user, isLoading, fetchUser, logout],
+  );
 
   return (
-      <AuthContext.Provider value={contextValue}>
-      {children}
-      </AuthContext.Provider>
-  )
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {
-    const ctx = useContext(AuthContext);
-    if (!ctx){
-        throw new Error ("useAuth must be used inside <AuthProvider>");
-    }
-    return ctx;
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used inside <AuthProvider>');
+  }
+  return ctx;
 }
-
-
