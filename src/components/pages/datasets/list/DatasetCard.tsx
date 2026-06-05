@@ -78,10 +78,15 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
               {uploader}
             </span>
           </div>
-          
-          <Button asChild variant="outline" size="sm" className="transition-colors hover:bg-primary hover:text-primary-foreground">
-            <Link 
-              href={`/datasets/${dataset.id}`}
+
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="transition-colors hover:bg-[#004EB5] bg-[#005FC9] text-white hover:text-white"
+          >
+            <Link
+              href={`/datasets/${dataset.id}/download`}
               aria-label={`View details for ${dataset.title}`}
             >
               Details &rarr;

@@ -54,8 +54,8 @@ export function DatasetControls({ currentView, currentSearch, searchSuffix }: Da
         <Link 
           href={`/datasets?view=all${searchSuffix}`} 
           className={`flex-1 flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md transition-all ${
-            currentView !== 'mine' 
-              ? 'bg-primary text-primary-foreground shadow-sm font-semibold' 
+            currentView !== 'mine'
+              ? 'hover:bg-[#004EB5] bg-[#005FC9] text-white shadow-sm font-semibold'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -64,8 +64,8 @@ export function DatasetControls({ currentView, currentSearch, searchSuffix }: Da
         <Link 
           href={`/datasets?view=mine${searchSuffix}`} 
           className={`flex-1 flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md transition-all ${
-            currentView === 'mine' 
-              ? 'bg-primary text-primary-foreground shadow-sm font-semibold' 
+            currentView === 'mine'
+              ? 'hover:bg-[#004EB5] bg-[#005FC9] text-white shadow-sm font-semibold'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -86,7 +86,10 @@ export function DatasetControls({ currentView, currentSearch, searchSuffix }: Da
         </div>
       </div>
 
-      <Button asChild className="w-full lg:w-auto shrink-0 h-11 shadow-md transition-all active:scale-95 cursor-pointer">
+      <Button
+        asChild
+        className="w-full lg:w-auto shrink-0 h-11 shadow-md transition-all active:scale-95 cursor-pointer hover:bg-[#004EB5] bg-[#005FC9] text-white font-semibold"
+      >
         <Link href="/datasets/create">
           <Plus className="mr-2 h-5 w-5" />
           New Dataset

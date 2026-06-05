@@ -29,8 +29,7 @@ export default async function DatasetsPage({
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="container mx-auto py-10 px-4 space-y-8 text-foreground">
-      
+    <div className="container py-10 px-4 space-y-8 text-foreground max-w-7xl mx-auto">
       <div className="flex flex-col gap-6 border-b border-border pb-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
