@@ -1,8 +1,10 @@
 import { validateProportional } from "../validators/validateProportional";
 import { validateStructureAware } from "../validators/validateStructureAware";
+import { validateKAnonymity } from "../validators/validateKAnonymity";
 import {
   runProportionalAnonymizationRequest,
   runStructureAwareAnonymizationRequest,
+  runKAnonymityRequest,
 } from "@/services/dataset/AnonymizationService";
 
 type Handler = {
@@ -31,6 +33,16 @@ const handlers: Record<string, Handler> = {
         columns: selectedColumns,
         p: params.p,
         q: params.q,
+      }),
+  },
+  k_anonymity: {
+    name: "k_anonymity",
+    validateLocal: validateKAnonymity,
+    run: async (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) =>
+      await runKAnonymityRequest(datasetId, {
+        file,
+        columns: selectedColumns,
+        k: params.k,
       }),
   },
 };
