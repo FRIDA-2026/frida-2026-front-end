@@ -2,10 +2,10 @@
 
 import FormInputField from "@/components/ui/inputFields/FormInputField";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
-import RequirementCircle from "../../register/RequirementCircle";
 import Button from "@/components/ui/buttons/button";
 import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import handleChangePassword from "@/actions/auth/handleChangePassword";
+import PassReqCheckers from "@/components/ui/auth/PassReqCheckers";
 
 export default function ChangePasswordForm() {
 
@@ -42,7 +42,7 @@ export default function ChangePasswordForm() {
   }, [state, toast])
   
   return (
-    <form className="flex flex-col gap-7" action={formAction}>
+    <form className="flex flex-col gap-10" action={formAction}>
       <FormInputField
         name="old_password"
         label="Old Password"
@@ -85,27 +85,14 @@ export default function ChangePasswordForm() {
         />
       </div>
   
-      <div className="flex flex-col gap-3">
-        <p className="text-slate-600">Password must contain at least:</p>
-  
-        <div className="grid grid-cols-2 grid-rows-3 gap-1 [&>*:nth-child(even)]:ml-3">
-          <RequirementCircle label="8 characters" check={characterReq} />
-          <RequirementCircle label="One number" check={numberReq} />
-          <RequirementCircle
-            label="One upper case letter"
-            check={upperCaseReq}
-          />
-          <RequirementCircle
-            label="One lower case letter"
-            check={lowerCaseReq}
-          />
-          <RequirementCircle
-            label="One special character (@, !, #, $, %, ^, &, *)"
-            check={specialCharReq}
-          />
-        </div>
-      </div>
-
+      <PassReqCheckers
+        characterReq = {characterReq}
+        numberReq = {numberReq}
+        upperCaseReq = {upperCaseReq}
+        lowerCaseReq = {lowerCaseReq}
+        specialCharReq = {specialCharReq}
+      />
+      
       <Button
         label="Change Password"
         disabled={isPending}
