@@ -20,10 +20,10 @@ export default function UserCard({ firstName, middleName, lastName, email }: Use
       </div>
       
       <div className="flex flex-col gap-1 mt-6 sm:mt-0 items-center sm:items-start min-w-0 flex-1">
-        <p className="text-slate-900 font-bold text-2xl sm:text-3xl text-center sm:text-left break-words w-full">
+        <p className="text-slate-900 font-bold text-2xl sm:text-3xl text-center sm:text-left wrap-break-word w-full">
           {firstName} {middleName && middleName} {lastName}
         </p>
-        <p className="text-slate-600 text-base sm:text-lg break-words w-full">{email}</p>
+        <p className="text-slate-600 text-base sm:text-lg wrap-break-word w-full">{email}</p>
       </div>
       
       <div className="sm:ml-auto bg-blue-200 px-3 py-2 rounded-lg">
