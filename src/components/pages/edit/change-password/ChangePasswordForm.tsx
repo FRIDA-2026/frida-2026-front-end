@@ -4,7 +4,7 @@ import FormInputField from "@/components/ui/inputFields/FormInputField";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import RequirementCircle from "../../register/RequirementCircle";
 import Button from "@/components/ui/buttons/button";
-import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import handleChangePassword from "@/actions/auth/handleChangePassword";
 
 export default function ChangePasswordForm() {

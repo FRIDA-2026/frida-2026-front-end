@@ -1,5 +1,5 @@
 import { ChangeEvent, Dispatch, SetStateAction, useEffect, useRef } from "react";
-import { useToast } from "../toastNotification/Toast";
+import { useToast } from "../alerts/toastNotification/Toast";
 
 interface UploadFileInputProps {
   label: string;

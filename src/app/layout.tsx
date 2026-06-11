@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./number-input-fix.css";
-import { ToastProvider } from "@/components/ui/toastNotification/Toast";
+import { ToastProvider } from "@/components/ui/alerts/toastNotification/Toast";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Navbar from "@/components/navbar/Navbar";
 

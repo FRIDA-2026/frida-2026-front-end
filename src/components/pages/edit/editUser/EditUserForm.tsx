@@ -4,7 +4,7 @@ import handleUpdate from "@/actions/auth/handleUpdate";
 import Button from "@/components/ui/buttons/button";
 import FormBox from "@/components/ui/form/FormBox";
 import FormInputField from "@/components/ui/inputFields/FormInputField"
-import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import { GetUserResponse } from "@/models/GetUserResponse";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";

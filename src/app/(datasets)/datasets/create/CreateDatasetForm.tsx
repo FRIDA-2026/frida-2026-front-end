@@ -9,7 +9,7 @@ import { Owner } from "@/models/dataset/Owner";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
 import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
-import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import { useRouter } from "next/navigation";
 
 export default function CreateDatasetForm() {

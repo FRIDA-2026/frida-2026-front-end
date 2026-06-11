@@ -5,7 +5,7 @@ import handleLogin from "@/actions/auth/handleLogin";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import { useSearchParams } from "next/navigation";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
 import { getSafeRedirect } from "@/lib/nav/getSafeRedirect";
