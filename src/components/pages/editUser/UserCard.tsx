@@ -7,7 +7,7 @@ interface UserCardProps {
 
 export default function UserCard({ firstName, middleName, lastName, email }: UserCardProps) {
   return (
-    <div className="flex flex-col sm:flex-row w-full animate-fade-up [animation-delay:200ms] gap-6 sm:gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 items-center">
+    <div className="flex flex-col sm:flex-row w-full gap-6 sm:gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 items-center">
       
       <div className="flex items-center w-full sm:w-sm">
         <div className="relative w-full flex justify-center">

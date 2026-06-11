@@ -7,7 +7,7 @@ import Image from "next/image";
 interface FormInputFieldProps {
   name: string;
   label: string;
-  error: boolean;
+  error?: boolean;
   isTextArea?: boolean;
   errorDetails?: string;
 
