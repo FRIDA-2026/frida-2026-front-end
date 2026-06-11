@@ -3,6 +3,7 @@
 import handleUpdate from "@/actions/auth/handleUpdate";
 import SaveChangesButton from "@/components/pages/editUser/SaveChangesButton"
 import UserCard from "@/components/pages/editUser/UserCard";
+import Button from "@/components/ui/buttons/button";
 import FormInputField from "@/components/ui/inputFields/FormInputField"
 import { useToast } from "@/components/ui/toastNotification/Toast";
 import { GetUserResponse } from "@/models/GetUserResponse";
@@ -130,6 +131,19 @@ export default function EditUserForm({ user }: EditUserFormProps) {
               />
             </div>
           </form>
+        </div>
+        
+        <div className="flex flex-col animate-fade-up [animation-delay:250ms] gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 text-left w-full pb-10 sm:pb-15">
+          <p className="text-slate-900 font-bold text-xl sm:text-2xl">Credentials</p>
+
+          <div className="flex flex-col gap-2">
+            <p className="text-slate-900 font-semibold">Password</p>
+            <Button
+              label="Change Password"
+              type="secondary"
+              onClick={() => console.log("hello world!")}
+            />
+          </div>
         </div>
       </div>
     </main>
