@@ -6,6 +6,7 @@ export default async function EditMePage() {
   return (
     <EditUserForm
       user={me}
+      isSelf={true}
     />
   )
 }

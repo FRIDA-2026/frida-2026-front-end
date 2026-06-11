@@ -12,10 +12,11 @@ import { ChangeEvent, useActionState, useEffect, useState } from "react";
 
 
 interface EditUserFormProps {
-  user: GetUserResponse
+  user: GetUserResponse,
+  isSelf: boolean
 }
 
-export default function EditUserForm({ user }: EditUserFormProps) {
+export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
   const handleUpdateWithId = handleUpdate.bind(null, user.id);
   const [state, formAction, isPending] = useActionState(handleUpdateWithId, null);
   const router = useRouter();
@@ -132,19 +133,21 @@ export default function EditUserForm({ user }: EditUserFormProps) {
             </div>
           </form>
         </div>
-        
-        <div className="flex flex-col animate-fade-up [animation-delay:250ms] gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 text-left w-full pb-10 sm:pb-15">
-          <p className="text-slate-900 font-bold text-xl sm:text-2xl">Credentials</p>
 
-          <div className="flex flex-col gap-2">
-            <p className="text-slate-900 font-semibold">Password</p>
-            <Button
-              label="Change Password"
-              type="secondary"
-              onClick={() => console.log("hello world!")}
-            />
+        {isSelf &&
+          <div className="flex flex-col animate-fade-up [animation-delay:250ms] gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 text-left w-full pb-10 sm:pb-15">
+            <p className="text-slate-900 font-bold text-xl sm:text-2xl">Credentials</p>
+  
+            <div className="flex flex-col gap-2">
+              <p className="text-slate-900 font-semibold">Password</p>
+              <Button
+                label="Change Password"
+                type="secondary"
+                onClick={() => router.push("/account/edit/change-password")}
+              />
+            </div>
           </div>
-        </div>
+        }
       </div>
     </main>
   )
