@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { ApiServerError } from "@/lib/apiServerFetch";
 import { getUserById } from "@/services/user/getUserById";
-import EditUserForm from "../../../../../components/pages/editUser/EditUserForm";
+import EditUserForm from "../../../../../components/pages/edit/editUser/EditUserForm";
 import { getMe } from "@/services/user/getMe";
 
 interface Props {

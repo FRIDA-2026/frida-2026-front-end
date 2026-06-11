@@ -1,8 +1,6 @@
 "use client"
 
 import handleUpdate from "@/actions/auth/handleUpdate";
-import SaveChangesButton from "@/components/pages/editUser/SaveChangesButton"
-import UserCard from "@/components/pages/editUser/UserCard";
 import Button from "@/components/ui/buttons/button";
 import FormBox from "@/components/ui/form/FormBox";
 import FormInputField from "@/components/ui/inputFields/FormInputField"
@@ -10,6 +8,8 @@ import { useToast } from "@/components/ui/toastNotification/Toast";
 import { GetUserResponse } from "@/models/GetUserResponse";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
+import SaveChangesButton from "./SaveChangesButton";
+import UserCard from "./UserCard";
 
 
 interface EditUserFormProps {
