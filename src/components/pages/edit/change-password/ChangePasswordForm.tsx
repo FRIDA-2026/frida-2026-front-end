@@ -42,7 +42,7 @@ export default function ChangePasswordForm() {
   }, [state, toast])
   
   return (
-    <form className="flex flex-col gap-10" action={formAction}>
+    <form className="flex flex-col gap-9" action={formAction}>
       <FormInputField
         name="old_password"
         label="Old Password"
@@ -56,43 +56,46 @@ export default function ChangePasswordForm() {
         }
       />
       
-      <div className="flex gap-7">
-        <FormInputField
-          name="new_password"
-          label="New Password"
-          isSecret
-          required
-          onChange={handlePasswordChange}
-          value={passwordField}
-          error={state?.type === "fail" && !!state?.details?.new_password}
-          errorDetails={
-            state?.type === "fail" && state?.details?.new_password
-            ? state.details.new_password.errors[0]
-            : undefined
-          }
+      <div className="flex flex-col gap-7">
+        <div className="flex gap-7">
+          <FormInputField
+            name="new_password"
+            label="New Password"
+            isSecret
+            required
+            onChange={handlePasswordChange}
+            value={passwordField}
+            error={state?.type === "fail" && !!state?.details?.new_password}
+            errorDetails={
+              state?.type === "fail" && state?.details?.new_password
+              ? state.details.new_password.errors[0]
+              : undefined
+            }
+          />
+    
+          <FormInputField
+            name="new_password_confirmation"
+            label="Confirm New Password"
+            isSecret
+            error={state?.type === "fail" && !!state?.details?.new_password_confirmation}
+            errorDetails={
+              state?.type === "fail" && state?.details?.new_password_confirmation
+              ? state.details.new_password_confirmation.errors[0]
+              : undefined
+            }
+          />
+        </div>
+        
+        <PassReqCheckers
+          characterReq = {characterReq}
+          numberReq = {numberReq}
+          upperCaseReq = {upperCaseReq}
+          lowerCaseReq = {lowerCaseReq}
+          specialCharReq = {specialCharReq}
         />
-  
-        <FormInputField
-          name="new_password_confirmation"
-          label="Confirm New Password"
-          isSecret
-          error={state?.type === "fail" && !!state?.details?.new_password_confirmation}
-          errorDetails={
-            state?.type === "fail" && state?.details?.new_password_confirmation
-            ? state.details.new_password_confirmation.errors[0]
-            : undefined
-          }
-        />
+        
       </div>
   
-      <PassReqCheckers
-        characterReq = {characterReq}
-        numberReq = {numberReq}
-        upperCaseReq = {upperCaseReq}
-        lowerCaseReq = {lowerCaseReq}
-        specialCharReq = {specialCharReq}
-      />
-      
       <Button
         label="Change Password"
         disabled={isPending}
