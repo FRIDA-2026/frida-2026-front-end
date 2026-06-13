@@ -11,6 +11,7 @@ import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInp
 import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
 import { useToast } from "@/components/ui/toastNotification/Toast";
 import { useRouter } from "next/navigation";
+import ConfirmationModal from "@/components/ui/modals/ConfirmationModal";
 
 export default function CreateDatasetForm() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
@@ -18,8 +19,9 @@ export default function CreateDatasetForm() {
   const [owners, setOwners] = useState<Owner[]>([]);
   const [state, formAction] = useActionState(handleCreateDataset, null);
   const [isPending, startTransition] = useTransition();
-  const successRedirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const successToastShownRef = useRef(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const toast = useToast();
   const router = useRouter();
@@ -34,26 +36,10 @@ export default function CreateDatasetForm() {
         toast.success("Successfully created dataset!");
         successToastShownRef.current = true;
       }
-
-      // If a redirect timer is already scheduled, don't schedule another one.
-      if (!successRedirectTimerRef.current) {
-        successRedirectTimerRef.current = setTimeout(() => {
-          router.push(`/datasets/${state.datasetId}/anonymization`);
-          successRedirectTimerRef.current = null;
-        }, 1200);
-      }
+      
+      setIsModalOpen(true);
     }
   }, [state, toast]);
-
-  // Ensure any scheduled redirect is cleared only on unmount.
-  useEffect(() => {
-    return () => {
-      if (successRedirectTimerRef.current) {
-        clearTimeout(successRedirectTimerRef.current);
-        successRedirectTimerRef.current = null;
-      }
-    };
-  }, []);
   
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,7 +48,6 @@ export default function CreateDatasetForm() {
       formAction(formData);
     });
   }
-
 
   return (
     <div className="flex flex-col gap-5">
@@ -134,10 +119,10 @@ export default function CreateDatasetForm() {
         />
 
         <input 
-        className="hidden"
-        name="keywords"
-        value={JSON.stringify(keywords)}
-        readOnly
+          className="hidden"
+          name="keywords"
+          value={JSON.stringify(keywords)}
+          readOnly
         />
         
         <ItemContainer<Owner>
@@ -155,21 +140,39 @@ export default function CreateDatasetForm() {
         />
 
         <input 
-        className="hidden"
-        name="owners"
-        value={JSON.stringify(owners)}
-        readOnly
+          className="hidden"
+          name="owners"
+          value={JSON.stringify(owners)}
+          readOnly
         />
 
         <button 
           type="submit"
           disabled={isPending}
-          className="w-full hover:bg-[#004EB5] bg-[#005FC9] text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer
-          ease-in-out duration-300"
-          >
+          className="w-full hover:bg-[#004EB5] bg-[#005FC9] text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer ease-in-out duration-300"
+        >
           {isPending ? "Saving..." : "Save Dataset"}
         </button>
       </form>
+
+      <ConfirmationModal 
+        isOpen={isModalOpen}
+        title="Dataset Upload"
+        message="Do you want to continue submitting the dataset?"
+        confirmLabel="Continue now"
+        cancelLabel="Finish later"
+        onConfirm={() => {
+          setIsModalOpen(false);
+          const datasetId = (state as any)?.datasetId;
+          if (datasetId) {
+            router.push(`/datasets/${datasetId}/anonymization`);
+          }
+        }}
+        onCancel={() => {
+          setIsModalOpen(false);
+          router.push("/datasets"); 
+        }}
+      />
     </div>
-  )
+  );
 }
