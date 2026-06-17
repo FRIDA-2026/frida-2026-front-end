@@ -10,3 +10,9 @@ export type User = {
   role: UserRole
   status: UserStatus
 }
+
+export type UserDataset = {
+  id: number
+  first_name: string
+  last_name: string
+}
