@@ -22,6 +22,7 @@ export default function CreateDatasetForm() {
   const successToastShownRef = useRef(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
 
   const toast = useToast();
   const router = useRouter();
@@ -158,18 +159,19 @@ export default function CreateDatasetForm() {
       <ConfirmationModal 
         isOpen={isModalOpen}
         title="Dataset Upload"
-        message="Do you want to continue submitting the dataset?"
-        confirmLabel="Continue now"
+        message={isNavigating ? "Redirecting, please wait..." : "Do you want to continue submitting the dataset?"}
+        confirmLabel={isNavigating ? "Connecting..." : "Continue now"}
         cancelLabel="Finish later"
+        isLoading={isNavigating} 
         onConfirm={() => {
-          setIsModalOpen(false);
+          setIsNavigating(true);
           const datasetId = (state as any)?.datasetId;
           if (datasetId) {
             router.push(`/datasets/${datasetId}/anonymization`);
           }
         }}
         onCancel={() => {
-          setIsModalOpen(false);
+          setIsNavigating(true);
           router.push("/datasets"); 
         }}
       />

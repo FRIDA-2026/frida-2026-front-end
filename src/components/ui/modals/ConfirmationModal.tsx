@@ -8,6 +8,7 @@ interface ConfirmationModalProps {
   message: string;
   confirmLabel: string;
   cancelLabel: string;
+  isLoading?: boolean; 
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -18,6 +19,7 @@ export default function ConfirmationModal({
   message,
   confirmLabel,
   cancelLabel,
+  isLoading = false,
   onConfirm,
   onCancel,
 }: ConfirmationModalProps) {
@@ -35,9 +37,13 @@ export default function ConfirmationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50">
+    <div className="fixed inset-0 flex items-center justify-center z-40">
       <div
-        className={`flex flex-col gap-3 px-6 bg-white border border-slate-400 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${
+        className={`absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity duration-300 ${
+          shouldAnimate ? "opacity-100" : "opacity-0"}`}
+      />
+      
+      <div className={`relative z-10 flex flex-col gap-3 px-6 bg-white border border-slate-400 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${
           shouldAnimate ? "animate-fade-up" : "opacity-0"
         }`}
       >
@@ -57,7 +63,8 @@ export default function ConfirmationModal({
             <button
               type="button"
               onClick={onCancel}
-              className="py-3 px-4 border border-slate-400 rounded-sm cursor-pointer"
+              disabled={isLoading}
+              className={`py-3 px-4 border border-slate-400 rounded-sm transition-opacity ${isLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
               {cancelLabel}
             </button>
@@ -65,7 +72,9 @@ export default function ConfirmationModal({
             <button
               type="button"
               onClick={onConfirm}
-              className="py-3 px-4 rounded-sm bg-[#005FC9] text-white cursor-pointer"
+              disabled={isLoading}
+              className={`py-3 px-4 rounded-sm bg-[#005FC9] text-white transition-opacity ${
+                isLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
               {confirmLabel}
             </button>
