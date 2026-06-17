@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import type { ChangeEventHandler, InputHTMLAttributes } from "react";
-import { useId, useState } from "react";
-import Image from "next/image";
+import Image from 'next/image';
+import type { ChangeEventHandler, InputHTMLAttributes } from 'react';
+import { useId, useState } from 'react';
 
 interface FormInputFieldProps {
   name: string;
@@ -15,10 +15,10 @@ interface FormInputFieldProps {
   onChange?: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
 
   /** Optional input attributes */
-  type?: InputHTMLAttributes<HTMLInputElement>["type"];
-  autoComplete?: InputHTMLAttributes<HTMLInputElement>["autoComplete"];
-  placeholder?: InputHTMLAttributes<HTMLInputElement>["placeholder"];
-  inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
+  type?: InputHTMLAttributes<HTMLInputElement>['type'];
+  autoComplete?: InputHTMLAttributes<HTMLInputElement>['autoComplete'];
+  placeholder?: InputHTMLAttributes<HTMLInputElement>['placeholder'];
+  inputMode?: InputHTMLAttributes<HTMLInputElement>['inputMode'];
 
   /** If true, show eye toggle and default to password */
   isSecret?: boolean;
@@ -41,37 +41,47 @@ export default function FormInputField({
   inputMode,
   disabled,
   required,
-  isTextArea = false
+  isTextArea = false,
 }: FormInputFieldProps) {
   const inputClassName =
-    "flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all ";
-  const normalInputBorders = "border border-slate-400";
-  const errorInputBorders = "border border-red-500";
+    'flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all ';
+  const normalInputBorders = 'border border-slate-400';
+  const errorInputBorders = 'border border-red-500';
 
   const hide = isSecret ?? false;
   const [isCensored, setIsCensored] = useState<boolean>(hide);
   const eyeSvgPath = isCensored
-    ? "/FormInputField/eye-closed-svgrepo-com.svg"
-    : "/FormInputField/eye-svgrepo-com.svg";
+    ? '/FormInputField/eye-closed-svgrepo-com.svg'
+    : '/FormInputField/eye-svgrepo-com.svg';
 
   const inputId = useId();
   const errorId = `${inputId}-error`;
 
-  const resolvedType: InputHTMLAttributes<HTMLInputElement>["type"] =
-    hide ? (isCensored ? "password" : "text") : (type ?? "text");
+  const resolvedType: InputHTMLAttributes<HTMLInputElement>['type'] = hide
+    ? isCensored
+      ? 'password'
+      : 'text'
+    : (type ?? 'text');
 
   function toggleCensor() {
     setIsCensored((v) => !v);
   }
-  
+
   if (isTextArea) {
     return (
-        <div className="flex-1 min-w-0 w-full">
+      <div className="flex-1 min-w-0 w-full">
+        <div className="flex flex-col gap-3">
           <label htmlFor={inputId} className="text-slate-900 font-semibold">
             {label}
           </label>
-    
-          <div className={error ? inputClassName + " h-36 " + errorInputBorders : inputClassName + " h-36 " + normalInputBorders}>
+
+          <div
+            className={
+              error
+                ? inputClassName + ' min-h-36 ' + errorInputBorders
+                : inputClassName + ' min-h-36 ' + normalInputBorders
+            }
+          >
             <textarea
               id={inputId}
               name={name}
@@ -84,33 +94,49 @@ export default function FormInputField({
               required={required}
               aria-invalid={error || undefined}
               aria-describedby={error && errorDetails ? errorId : undefined}
-              className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
+              className="flex-1 min-w-0 w-full bg-transparent outline-none border-none resize-y min-h-30"
             />
-    
+
             {hide && (
-              <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
-                <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
+              <button
+                type="button"
+                onClick={toggleCensor}
+                className="text-slate-900 ml-auto pl-2"
+              >
+                <Image
+                  src={eyeSvgPath}
+                  alt={isCensored ? 'Show password' : 'Hide password'}
+                  width={18}
+                  height={18}
+                />
               </button>
             )}
           </div>
-    
-          {error && errorDetails ? (
-            <p id={errorId} className="text-red-500 text-sm">
-              {errorDetails}
-            </p>
-          ) : null}
         </div>
-    )
+
+        {error && errorDetails ? (
+          <p id={errorId} className="text-red-500 text-sm">
+            {errorDetails}
+          </p>
+        ) : null}
+      </div>
+    );
   }
-  
+
   return (
     <div className="flex-1 min-w-0 w-full">
       <div className="flex flex-col gap-3">
         <label htmlFor={inputId} className="text-slate-900 font-semibold">
           {label}
         </label>
-  
-        <div className={error ? inputClassName + errorInputBorders : inputClassName + normalInputBorders}>
+
+        <div
+          className={
+            error
+              ? inputClassName + errorInputBorders
+              : inputClassName + normalInputBorders
+          }
+        >
           <input
             id={inputId}
             name={name}
@@ -127,8 +153,17 @@ export default function FormInputField({
             className="flex-1 min-w-0 w-full bg-transparent outline-none border-none"
           />
           {hide && (
-            <button type="button" onClick={toggleCensor} className="text-slate-900 ml-auto pl-2">
-              <Image src={eyeSvgPath} alt={isCensored ? "Show password" : "Hide password"} width={18} height={18} />
+            <button
+              type="button"
+              onClick={toggleCensor}
+              className="text-slate-900 ml-auto pl-2"
+            >
+              <Image
+                src={eyeSvgPath}
+                alt={isCensored ? 'Show password' : 'Hide password'}
+                width={18}
+                height={18}
+              />
             </button>
           )}
         </div>
