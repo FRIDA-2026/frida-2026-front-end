@@ -15,11 +15,14 @@ type Props = {
   initialDatasetId: string;
 };
 
-export default function AnonymizationForm({ initialAlgorithms, initialDatasetId }: Props) {
+export default function AnonymizationForm({
+  initialAlgorithms,
+  initialDatasetId,
+}: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [csvFile, setCsvFile] = useState<File | null>(null);
-  const [algorithm, setAlgorithm] = useState("");
+  const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [isPending, setIsPending] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
@@ -30,7 +33,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
 
   const selectedAlgorithm = useMemo(
     () => initialAlgorithms.find((item) => item.name === algorithm),
-    [algorithm, initialAlgorithms]
+    [algorithm, initialAlgorithms],
   );
 
   const validation = useParameterValidation({ selectedAlgorithm, params });
@@ -40,54 +43,51 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
       selectedAlgorithm?.params
         .filter((param) => param.required)
         .map((param) => param.name) ?? [],
-    [selectedAlgorithm]
+    [selectedAlgorithm],
   );
 
-  const canSave = useMemo(
-    () => {
-      // Check basic requirements
-      if (
-        !initialDatasetId.trim().length ||
-        !csvFile ||
-        !columns.length ||
-        !selectedColumns.length ||
-        !algorithm.length
-      ) {
-        return false;
-      }
+  const canSave = useMemo(() => {
+    // Check basic requirements
+    if (
+      !initialDatasetId.trim().length ||
+      !csvFile ||
+      !columns.length ||
+      !selectedColumns.length ||
+      !algorithm.length
+    ) {
+      return false;
+    }
 
-      // Check all required params have values
-      if (!requiredParamKeys.every((key) => params[key]?.trim())) {
-        return false;
-      }
+    // Check all required params have values
+    if (!requiredParamKeys.every((key) => params[key]?.trim())) {
+      return false;
+    }
 
-      // Check ALL params with values are within constraints (not just required)
-      if (selectedAlgorithm?.params) {
-        for (const param of selectedAlgorithm.params) {
-          const value = params[param.name];
-          if (value?.trim()) {
-            // If param has a value, validate it
-            if (!validation.isParamWithinConstraints(param.name)) {
-              return false;
-            }
+    // Check ALL params with values are within constraints (not just required)
+    if (selectedAlgorithm?.params) {
+      for (const param of selectedAlgorithm.params) {
+        const value = params[param.name];
+        if (value?.trim()) {
+          // If param has a value, validate it
+          if (!validation.isParamWithinConstraints(param.name)) {
+            return false;
           }
         }
       }
+    }
 
-      return true;
-    },
-    [
-      initialDatasetId,
-      csvFile,
-      columns,
-      selectedColumns,
-      algorithm,
-      requiredParamKeys,
-      params,
-      validation,
-      selectedAlgorithm,
-    ]
-  );
+    return true;
+  }, [
+    initialDatasetId,
+    csvFile,
+    columns,
+    selectedColumns,
+    algorithm,
+    requiredParamKeys,
+    params,
+    validation,
+    selectedAlgorithm,
+  ]);
 
   const canChooseAlgorithm = selectedColumns.length > 0;
   const canEditParams = canChooseAlgorithm && algorithm.length > 0;
@@ -95,7 +95,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
   function handleColumnsExtracted(extractedColumns: string[]) {
     setColumns(extractedColumns);
     setSelectedColumns([]);
-    setAlgorithm("");
+    setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
   }
@@ -114,7 +114,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
 
       // If no columns left, reset algorithm and params
       if (next.length === 0) {
-        setAlgorithm("");
+        setAlgorithm('');
         setParams({});
       }
 
@@ -124,7 +124,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
 
   function handleAlgorithmChange(value: string) {
     if (selectedColumns.length === 0) {
-      const msg = "Select at least one column to enable algorithm selection.";
+      const msg = 'Select at least one column to enable algorithm selection.';
       setAlgorithmWarning(msg);
       toast.error(msg);
       return;
@@ -140,7 +140,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
     const nextParams: Record<string, string> = {};
 
     algorithmParams.forEach((param) => {
-      nextParams[param.name] = params[param.name] ?? "";
+      nextParams[param.name] = params[param.name] ?? '';
     });
 
     setParams(nextParams);
@@ -155,12 +155,12 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
     }
 
     const payload = new FormData();
-    payload.append("dataset_id", initialDatasetId);
-    payload.append("algorithm", algorithm);
-    payload.append("columns", JSON.stringify(selectedColumns));
+    payload.append('dataset_id', initialDatasetId);
+    payload.append('algorithm', algorithm);
+    payload.append('columns', JSON.stringify(selectedColumns));
 
     if (csvFile) {
-      payload.append("csv_file", csvFile);
+      payload.append('csv_file', csvFile);
     }
 
     Object.entries(params).forEach(([key, value]) => {
@@ -169,16 +169,21 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
 
     try {
       setIsPending(true);
-      await apiClientFetch<{ ok: boolean; message?: string }>("/api/anonymization/submit", {
-        method: "POST",
-        body: payload,
-        skipContentType: true,
-      });
+      await apiClientFetch<{ ok: boolean; message?: string }>(
+        '/api/anonymization/submit',
+        {
+          method: 'POST',
+          body: payload,
+          skipContentType: true,
+        },
+      );
 
       toast.success('Dataset anonymized successfully!');
-      router.push(`/datasets/${initialDatasetId}/download`);
+      router.push(`/datasets/${initialDatasetId}`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to anonymize dataset.");
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to anonymize dataset.',
+      );
     } finally {
       setIsPending(false);
     }
@@ -215,7 +220,9 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
         selectedAlgorithm={selectedAlgorithm}
         params={params}
         canEditParams={canEditParams}
-        onParamChange={(paramName, value) => setParams({ ...params, [paramName]: value })}
+        onParamChange={(paramName, value) =>
+          setParams({ ...params, [paramName]: value })
+        }
         onParamBlur={(paramName) => {
           const newTouched = new Set(touchedFields);
           newTouched.add(paramName);
@@ -226,7 +233,11 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
         formatConstraintRange={validation.formatConstraintRange}
         formatParamPlaceholder={validation.formatParamPlaceholder}
         shouldShowParamError={(paramName) =>
-          validation.shouldShowParamError(paramName, touchedFields, submitAttempted)
+          validation.shouldShowParamError(
+            paramName,
+            touchedFields,
+            submitAttempted,
+          )
         }
       />
 
@@ -246,7 +257,7 @@ export default function AnonymizationForm({ initialAlgorithms, initialDatasetId 
               Processing...
             </span>
           ) : (
-            "Save"
+            'Save'
           )}
         </button>
       </div>
