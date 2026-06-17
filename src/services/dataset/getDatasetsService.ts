@@ -1,18 +1,19 @@
 "use server";
 
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch'; 
+import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 import { PaginatedDatasetResponse } from '@/models/dataset/Dataset';
 
 export async function getDatasetsService(
-  limit: number = 8, 
+  limit: number = 8,
   offset: number = 0,
   searchQuery?: string,
-  view: 'all' | 'mine' = 'all'
+  view: 'all' | 'mine' = 'all',
+  status?: string
 ): Promise<PaginatedDatasetResponse> {
   try {
     // 1. Choose the base route based on the selected tab
     const baseEndpoint = view === 'mine' ? '/api/v1/datasets/me' : '/api/v1/datasets/';
-    
+
     // 2. Build the mandatory pagination parameters
     let endpoint = `${baseEndpoint}?limit=${limit}&offset=${offset}`;
 
@@ -21,10 +22,14 @@ export async function getDatasetsService(
       endpoint += `&title__ilike=${encodeURIComponent(searchQuery)}`;
     }
 
+    if (status) {
+      endpoint += `&status=${encodeURIComponent(status)}`;
+    }
+
     const data = await apiServerFetch<PaginatedDatasetResponse>(endpoint, {
       method: 'GET',
       cache: 'no-store',
-      signal: AbortSignal.timeout(8000), 
+      signal: AbortSignal.timeout(8000),
     });
 
     return data;
@@ -32,7 +37,7 @@ export async function getDatasetsService(
     if (error instanceof ApiServerError) {
       console.error(`[GET Datasets Error] HTTP Status: ${error.status}`);
       console.error(`[GET Datasets Error] FastAPI Details:`, error.data);
-      throw error; 
+      throw error;
     }
     console.error("[GET Datasets Error] Unexpected error:", error);
     throw new Error("Internal error while trying to fetch the dataset list.");
