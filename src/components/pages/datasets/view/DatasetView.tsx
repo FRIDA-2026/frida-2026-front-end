@@ -1,18 +1,40 @@
+'use client';
+
+import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset';
 import Header from '@/components/pages/datasets/create/Header';
 import ItemContainer from '@/components/pages/datasets/create/ItemContainer';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import { formatDatasetOwners, resolveDisplayMethod } from '@/lib/utils';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
+import type { DownloadState } from '@/models/states/DownloadState';
 import Link from 'next/link';
+import { useActionState, useEffect } from 'react';
 import { DownloadButton } from './DownloadButton';
 
 type Props = {
   dataset: GetDatasetResponse;
 };
 
+const initialState: DownloadState = { type: 'idle' };
+
 export default function DatasetView({ dataset }: Props) {
   const owners = formatDatasetOwners(dataset.owners);
   const displayMethod = resolveDisplayMethod(dataset);
+  const toast = useToast();
+
+  const [downloadState, formAction, isPending] = useActionState(
+    downloadDatasetAction.bind(null, dataset.id),
+    initialState,
+  );
+
+  useEffect(() => {
+    if (downloadState.type === 'success') {
+      toast.success(downloadState.message);
+    } else if (downloadState.type === 'fail') {
+      toast.error(downloadState.error);
+    }
+  }, [downloadState, toast]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -21,7 +43,7 @@ export default function DatasetView({ dataset }: Props) {
         description="Review the dataset metadata, status and processing details."
       />
 
-      <form className="flex flex-col gap-8">
+      <form action={formAction} className="flex flex-col gap-8">
         <FormInputField
           name="title"
           label="Title"
@@ -102,7 +124,7 @@ export default function DatasetView({ dataset }: Props) {
 
           {dataset.status === 'processed' && (
             <div>
-              <DownloadButton datasetId={dataset.id} />
+              <DownloadButton isDownloading={isPending} />
             </div>
           )}
         </div>
