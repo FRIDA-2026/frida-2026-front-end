@@ -179,6 +179,7 @@ export default function AnonymizationForm({
       );
 
       toast.success('Dataset anonymized successfully!');
+      router.refresh();
       router.push('/datasets?view=mine');
     } catch (error) {
       toast.error(

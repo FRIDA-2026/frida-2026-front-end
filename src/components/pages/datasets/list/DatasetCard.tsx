@@ -20,7 +20,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
   return (
     <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm  transition-shadow h-full overflow-hidden relative">
       <div className="w-full h-40 bg-muted border-b border-border relative shrink-0 flex items-center justify-center overflow-hidden">
-        <div className="absolute top-3 right-3 z-10">
+        <div className="absolute top-3 right-3 z-7">
           <DatasetStatusBadge status={dataset.status} />
         </div>
 
