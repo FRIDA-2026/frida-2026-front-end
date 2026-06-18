@@ -21,10 +21,14 @@ export default function CreateDatasetForm() {
   const [isPending, startTransition] = useTransition();
   const successToastShownRef = useRef(false);
 
+  const [isNavigating, setIsNavigating] = useState(false);
+
   const toast = useToast();
   const router = useRouter();
 
   const isModalOpen = state?.type === "success" && "datasetId" in state && !!state.datasetId;
+
+  const isModalLoading = isPending || isNavigating;
 
   useEffect(() => {
     if (state?.type === "fail" && state?.error) {
@@ -156,11 +160,12 @@ export default function CreateDatasetForm() {
       <ConfirmationModal 
         isOpen={isModalOpen}
         title="Dataset Upload"
-        message={isPending ? "Redirecting, please wait..." : "Do you wish to proceed to the anonymization process?"}
-        confirmLabel={isPending ? "Connecting..." : "Continue now"}
+        message={isModalLoading ? "Redirecting, please wait..." : "Do you wish to proceed to the anonymization process?"}
+        confirmLabel={isModalLoading ? "Connecting..." : "Continue now"}
         cancelLabel="Finish later"
-        isLoading={isPending} 
+        isLoading={isModalLoading} 
         onConfirm={() => {
+          setIsNavigating(true);
           if (state?.type === "success" && "datasetId" in state && state.datasetId) {
             startTransition(() => {
               router.push(`/datasets/${state.datasetId}/anonymization`);
@@ -168,6 +173,7 @@ export default function CreateDatasetForm() {
           }
         }}
         onCancel={() => {
+          setIsNavigating(true);
           startTransition(() => {
             router.push("/datasets"); 
           });
