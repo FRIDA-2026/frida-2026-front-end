@@ -2,7 +2,6 @@ import { AuthState } from "@/models/states/AuthState";
 import { changePasswordSchema } from "@/schemas/auth/changePasswordSchema";
 import { changePasswordRequest } from "@/services/auth/changePasswordService";
 import z from "zod";
-import { handleLogout } from "./handleLogout";
 
 export default async function handleChangePassword(prevState: AuthState | null, formData: FormData): Promise<AuthState> {
 
@@ -31,7 +30,6 @@ export default async function handleChangePassword(prevState: AuthState | null, 
     };
   }
 
-  handleLogout();
   return {
     type: "success"
   }

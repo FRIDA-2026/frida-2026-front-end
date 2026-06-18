@@ -6,6 +6,7 @@ import Button from "@/components/ui/buttons/button";
 import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import handleChangePassword from "@/actions/auth/handleChangePassword";
 import PassReqCheckers from "@/components/ui/auth/PassReqCheckers";
+import { handleLogout } from "@/actions/auth/handleLogout";
 
 export default function ChangePasswordForm() {
 
@@ -38,6 +39,7 @@ export default function ChangePasswordForm() {
     }
     if (state?.type === "success") {
       toast.success("Successfully updated user password.");
+      handleLogout();
     }
   }, [state, toast])
   
