@@ -1,20 +1,23 @@
 "use client"
 
 import handleUpdate from "@/actions/auth/handleUpdate";
-import SaveChangesButton from "@/components/pages/editUser/SaveChangesButton"
-import UserCard from "@/components/pages/editUser/UserCard";
+import Button from "@/components/ui/buttons/button";
+import FormBox from "@/components/ui/form/FormBox";
 import FormInputField from "@/components/ui/inputFields/FormInputField"
-import { useToast } from "@/components/ui/toastNotification/Toast";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import { GetUserResponse } from "@/models/GetUserResponse";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
+import SaveChangesButton from "./SaveChangesButton";
+import UserCard from "./UserCard";
 
 
 interface EditUserFormProps {
-  user: GetUserResponse
+  user: GetUserResponse,
+  isSelf: boolean
 }
 
-export default function EditUserForm({ user }: EditUserFormProps) {
+export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
   const handleUpdateWithId = handleUpdate.bind(null, user.id);
   const [state, formAction, isPending] = useActionState(handleUpdateWithId, null);
   const router = useRouter();
@@ -67,9 +70,9 @@ export default function EditUserForm({ user }: EditUserFormProps) {
   
   return (
     <main className="flex flex-col items-center min-h-screen bg-slate-50">
-      <div className="flex flex-col w-full max-w-4xl gap-8 items-center justify-center p-4 sm:p-8 md:p-14">
+      <div className="container flex flex-col w-full gap-8 items-center justify-center">
         
-        <div className="animate-fade-up [animation-delay:150ms] text-left mr-auto flex flex-col gap-3">
+        <div className="text-left mr-auto flex flex-col gap-3">
           <p className="text-slate-900 font-bold text-2xl sm:text-3xl">Edit Profile</p>
         </div>
         
@@ -79,10 +82,8 @@ export default function EditUserForm({ user }: EditUserFormProps) {
           lastName={newLastName}
           email={user.email}
         />
-        
-        <div className="flex flex-col animate-fade-up [animation-delay:250ms] gap-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 sm:px-10 text-left w-full pb-10 sm:pb-15">
-          <p className="text-slate-900 font-bold text-xl sm:text-2xl">Personal Information</p>
-          
+
+        <FormBox label="Personal Information">
           <form action={formAction} noValidate>
             <div className="flex flex-col gap-6 sm:gap-8">
               <FormInputField
@@ -130,7 +131,20 @@ export default function EditUserForm({ user }: EditUserFormProps) {
               />
             </div>
           </form>
-        </div>
+        </FormBox>
+
+        {isSelf &&
+          <FormBox
+            label="Credentials"
+          >
+            <p className="text-slate-900 font-semibold">Password</p>
+            <Button
+              label="Change Password"
+              type="secondary"
+              onClick={() => router.push("/account/edit/change-password")}
+            />
+          </FormBox>
+        }
       </div>
     </main>
   )

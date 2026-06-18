@@ -2,7 +2,7 @@
 
 import handleResendVerificationEmail from '@/actions/auth/handleResendVerificationEmail';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
-import { useToast } from '@/components/ui/toastNotification/Toast';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import Image from 'next/image';
 import { ChangeEvent, useActionState, useEffect, useState } from 'react';
 import ActivateResendSuccess from './ActivateResendSuccess';

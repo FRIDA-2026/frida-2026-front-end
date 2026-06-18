@@ -152,7 +152,7 @@ function Toast({ id, type, title, message, duration = 4000, onRemove }: ToastPro
           onClick={dismiss}
           aria-label="Dismiss notification"
           type="button"
-          className="shrink-0 mt-0.5 text-gray-300 hover:text-gray-500 transition-colors"
+          className="shrink-0 mt-0.5 text-gray-300 hover:text-gray-500 transition-colors hover:cursor-pointer"
         >
           <CloseIcon />
         </button>
