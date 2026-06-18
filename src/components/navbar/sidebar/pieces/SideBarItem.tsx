@@ -1,7 +1,7 @@
 "use client"
 
 import { useContext } from "react"
-import { SidebarContext } from "./SideBar"
+import { SidebarContext } from "./SideBarBase"
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 

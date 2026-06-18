@@ -4,7 +4,8 @@ import "./globals.css";
 import "./number-input-fix.css";
 import { ToastProvider } from "@/components/ui/toastNotification/Toast";
 import { AuthProvider } from "@/contexts/AuthContext";
-import Navbar from "@/components/navbar/Navbar";
+import SideBar from "@/components/navbar/sidebar/SideBar";
+import TopBar from "@/components/navbar/topbar/TopBar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,10 +34,18 @@ export default function RootLayout({
       >
         <AuthProvider>
           <ToastProvider>
-            <main className="pt-22">
-              <Navbar />
-              {children}
-            </main>
+            <div className="h-screen flex overflow-hidden">
+              
+              <SideBar />
+              
+              <div className="flex flex-col flex-1 w-full h-full">
+                <TopBar />
+                
+                <main className="flex-1 overflow-y-auto">
+                  {children}
+                </main>
+              </div>
+            </div>
           </ToastProvider>
         </AuthProvider>
       </body>
