@@ -29,9 +29,10 @@ export default function ConfirmationModal({
     if (isOpen) {
       const id = requestAnimationFrame(() => setShouldAnimate(true));
       return () => cancelAnimationFrame(id);
+    } else {
+      const timerId = setTimeout(() => setShouldAnimate(false), 0);
+      return () => clearTimeout(timerId);
     }
-
-    setShouldAnimate(false);
   }, [isOpen]);
 
   if (!isOpen) return null;

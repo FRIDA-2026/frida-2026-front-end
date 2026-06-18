@@ -21,11 +21,10 @@ export default function CreateDatasetForm() {
   const [isPending, startTransition] = useTransition();
   const successToastShownRef = useRef(false);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isNavigating, setIsNavigating] = useState(false);
-
   const toast = useToast();
   const router = useRouter();
+
+  const isModalOpen = state?.type === "success" && "datasetId" in state && !!state.datasetId;
 
   useEffect(() => {
     if (state?.type === "fail" && state?.error) {
@@ -34,11 +33,9 @@ export default function CreateDatasetForm() {
 
     if (state?.type === "success" && state?.datasetId) {
       if (!successToastShownRef.current) {
-        toast.success("Successfully created dataset!");
+        toast.success("Successfully submitted dataset's metadata!");
         successToastShownRef.current = true;
       }
-      
-      setIsModalOpen(true);
     }
   }, [state, toast]);
   
@@ -159,20 +156,21 @@ export default function CreateDatasetForm() {
       <ConfirmationModal 
         isOpen={isModalOpen}
         title="Dataset Upload"
-        message={isNavigating ? "Redirecting, please wait..." : "Do you want to continue submitting the dataset?"}
-        confirmLabel={isNavigating ? "Connecting..." : "Continue now"}
+        message={isPending ? "Redirecting, please wait..." : "Do you wish to proceed to the anonymization process?"}
+        confirmLabel={isPending ? "Connecting..." : "Continue now"}
         cancelLabel="Finish later"
-        isLoading={isNavigating} 
+        isLoading={isPending} 
         onConfirm={() => {
-          setIsNavigating(true);
-          const datasetId = (state as any)?.datasetId;
-          if (datasetId) {
-            router.push(`/datasets/${datasetId}/anonymization`);
+          if (state?.type === "success" && "datasetId" in state && state.datasetId) {
+            startTransition(() => {
+              router.push(`/datasets/${state.datasetId}/anonymization`);
+            });
           }
         }}
         onCancel={() => {
-          setIsNavigating(true);
-          router.push("/datasets"); 
+          startTransition(() => {
+            router.push("/datasets"); 
+          });
         }}
       />
     </div>
