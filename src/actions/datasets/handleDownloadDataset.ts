@@ -23,7 +23,7 @@ export const downloadDatasetAction = async (
 
         return {
             type: 'success',
-            message: 'Download concluded successfully!',
+            message: 'Download started successfully!',
             timestamp: Date.now(),
         };
     } catch (err) {

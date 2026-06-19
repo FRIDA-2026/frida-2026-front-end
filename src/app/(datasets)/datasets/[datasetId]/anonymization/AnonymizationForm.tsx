@@ -179,8 +179,8 @@ export default function AnonymizationForm({
       );
 
       toast.success('Dataset anonymized successfully!');
-      router.refresh();
       router.push('/datasets?view=mine');
+      router.refresh();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',

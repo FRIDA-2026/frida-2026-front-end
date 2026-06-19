@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { DatasetCard } from '@/components/pages/datasets/list/DatasetCard';
 import { DatasetControls } from '@/components/pages/datasets/list/DatasetControls';
 import { Button } from '@/components/ui/shadcn/button';
