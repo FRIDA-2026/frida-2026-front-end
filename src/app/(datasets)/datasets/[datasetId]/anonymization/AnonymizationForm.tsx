@@ -20,6 +20,7 @@ export default function AnonymizationForm({
 }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
+  const [isLoadingColumns, setIsLoadingColumns] = useState(false);
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
@@ -96,6 +97,7 @@ export default function AnonymizationForm({
     setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
+    setIsLoadingColumns(false);
   }
 
   function toggleSelectedColumn(column: string) {
@@ -145,6 +147,11 @@ export default function AnonymizationForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [algorithm, initialAlgorithms]);
 
+  function handleFileSelected(file: File | null) {
+    setCsvFile(file);
+    setIsLoadingColumns(!!file);
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canSave) {
@@ -178,7 +185,7 @@ export default function AnonymizationForm({
 
       toast.success('Dataset started anonymization successfully!');
       await new Promise((r) => setTimeout(r, 1000));
-      window.location.href = '/datasets?view=mine';
+      window.location.href = '/datasets?view=all';
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',
@@ -195,7 +202,7 @@ export default function AnonymizationForm({
         <DatasetUploader
           inputName="csv_file"
           onColumnsExtracted={handleColumnsExtracted}
-          onFileSelected={setCsvFile}
+          onFileSelected={handleFileSelected}
         />
       </section>
 
@@ -203,6 +210,10 @@ export default function AnonymizationForm({
         columns={columns}
         selectedColumns={selectedColumns}
         onToggleColumn={toggleSelectedColumn}
+        onToggleAllColumns={(selectAll) => {
+          setSelectedColumns(selectAll ? columns : []);
+        }}
+        isLoading={isLoadingColumns}
         errorMessage={algorithmWarning}
       />
 
@@ -246,7 +257,7 @@ export default function AnonymizationForm({
           disabled={!canSave}
           className={
             canSave
-              ? 'w-full rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg'
+              ? 'w-full rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg hover:cursor-pointer'
               : 'w-full cursor-not-allowed rounded-xl bg-slate-400 px-6 py-3 font-semibold text-white'
           }
         >

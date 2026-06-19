@@ -1,17 +1,23 @@
-"use client";
+'use client';
 
-import Header from "@/components/pages/datasets/create/Header";
-import FormInputField from "@/components/ui/inputFields/FormInputField";
-import ItemContainer from "@/components/pages/datasets/create/ItemContainer";
-import KeywordAdder from "@/components/ui/inputFields/adders/KeywordAdder";
-import OwnerAdder from "@/components/ui/inputFields/adders/OwnerAdder";
-import { Owner } from "@/models/dataset/Owner";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import UploadFileInput from "../../../../components/ui/inputFields/UploadFileInput";
-import handleCreateDataset from "@/actions/datasets/handleCreateDataset";
-import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
-import { useRouter } from "next/navigation";
-import ConfirmationModal from "@/components/ui/modals/ConfirmationModal";
+import handleCreateDataset from '@/actions/datasets/handleCreateDataset';
+import Header from '@/components/pages/datasets/create/Header';
+import ItemContainer from '@/components/pages/datasets/create/ItemContainer';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import KeywordAdder from '@/components/ui/inputFields/adders/KeywordAdder';
+import OwnerAdder from '@/components/ui/inputFields/adders/OwnerAdder';
+import FormInputField from '@/components/ui/inputFields/FormInputField';
+import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
+import { Owner } from '@/models/dataset/Owner';
+import { useRouter } from 'next/navigation';
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
+import UploadFileInput from '../../../../components/ui/inputFields/UploadFileInput';
 
 export default function CreateDatasetForm() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
@@ -26,23 +32,24 @@ export default function CreateDatasetForm() {
   const toast = useToast();
   const router = useRouter();
 
-  const isModalOpen = state?.type === "success" && "datasetId" in state && !!state.datasetId;
+  const isModalOpen =
+    state?.type === 'success' && 'datasetId' in state && !!state.datasetId;
 
   const isModalLoading = isPending || isNavigating;
 
   useEffect(() => {
-    if (state?.type === "fail" && state?.error) {
+    if (state?.type === 'fail' && state?.error) {
       toast.error(state.error);
     }
 
-    if (state?.type === "success" && state?.datasetId) {
+    if (state?.type === 'success' && state?.datasetId) {
       if (!successToastShownRef.current) {
         toast.success("Successfully submitted dataset's metadata!");
         successToastShownRef.current = true;
       }
     }
   }, [state, toast]);
-  
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -55,17 +62,14 @@ export default function CreateDatasetForm() {
     <div className="flex flex-col gap-5">
       <Header />
 
-      <form 
-        className="flex flex-col gap-8"
-        onSubmit={handleSubmit}
-      >
-        <UploadFileInput 
+      <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
+        <UploadFileInput
           label="Cover Image"
           file={coverImage}
           setFile={setCoverImage}
-          error={state?.type === "fail" && !!state?.details?.image_file}
+          error={state?.type === 'fail' && !!state?.details?.image_file}
           errorDetails={
-            state?.type === "fail" && state?.details?.image_file
+            state?.type === 'fail' && state?.details?.image_file
               ? state.details.image_file.errors[0]
               : undefined
           }
@@ -74,99 +78,111 @@ export default function CreateDatasetForm() {
         <FormInputField
           name="title"
           label="Title *"
-          error={state?.type === "fail" && !!state?.details?.title}
+          error={state?.type === 'fail' && !!state?.details?.title}
           errorDetails={
-            state?.type === "fail" && state?.details?.title
+            state?.type === 'fail' && state?.details?.title
               ? state.details.title.errors[0]
               : undefined
           }
         />
-        
+
         <FormInputField
           name="abstract"
           label="Abstract *"
           isTextArea={true}
-          error={state?.type === "fail" && !!state?.details?.abstract}
+          error={state?.type === 'fail' && !!state?.details?.abstract}
           errorDetails={
-            state?.type === "fail" && state?.details?.abstract
+            state?.type === 'fail' && state?.details?.abstract
               ? state.details.abstract.errors[0]
               : undefined
           }
         />
-        
+
         <FormInputField
           name="description"
           label="Description *"
           isTextArea={true}
-          error={state?.type === "fail" && !!state?.details?.description}
+          error={state?.type === 'fail' && !!state?.details?.description}
           errorDetails={
-            state?.type === "fail" && state?.details?.description
+            state?.type === 'fail' && state?.details?.description
               ? state.details.description.errors[0]
               : undefined
           }
         />
-        
+
         <ItemContainer<string>
           title="Keywords *"
           items={keywords}
           setItems={setKeywords}
           Adder={KeywordAdder}
           renderItems={(k) => <p>{k}</p>}
-          error={state?.type === "fail" && !!state?.details?.keywords}
+          error={state?.type === 'fail' && !!state?.details?.keywords}
           errorDetails={
-            state?.type === "fail" && state?.details?.keywords
+            state?.type === 'fail' && state?.details?.keywords
               ? state.details.keywords.errors[0]
               : undefined
           }
         />
 
-        <input 
+        <input
           className="hidden"
           name="keywords"
           value={JSON.stringify(keywords)}
           readOnly
         />
-        
+
         <ItemContainer<Owner>
           title="Owners *"
           items={owners}
           setItems={setOwners}
           Adder={OwnerAdder}
-          renderItems={(o) => <p>{o.first_name} {o.last_name} {o.orcid_id ? `- ${o.orcid_id}` : ""}</p>}
-          error={state?.type === "fail" && !!state?.details?.owners}
+          renderItems={(o) => (
+            <p>
+              {o.first_name} {o.last_name} {o.orcid_id ? `- ${o.orcid_id}` : ''}
+            </p>
+          )}
+          error={state?.type === 'fail' && !!state?.details?.owners}
           errorDetails={
-            state?.type === "fail" && state?.details?.owners
+            state?.type === 'fail' && state?.details?.owners
               ? state.details.owners.errors[0]
               : undefined
           }
         />
 
-        <input 
+        <input
           className="hidden"
           name="owners"
           value={JSON.stringify(owners)}
           readOnly
         />
 
-        <button 
+        <button
           type="submit"
           disabled={isPending}
           className="w-full hover:bg-[#004EB5] bg-[#005FC9] text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer ease-in-out duration-300"
         >
-          {isPending ? "Saving..." : "Save Dataset"}
+          {isPending ? 'Saving...' : 'Save Dataset'}
         </button>
       </form>
 
-      <ConfirmationModal 
+      <ConfirmationModal
         isOpen={isModalOpen}
         title="Dataset Upload"
-        message={isModalLoading ? "Redirecting, please wait..." : "Do you wish to proceed to the anonymization process?"}
-        confirmLabel={isModalLoading ? "Connecting..." : "Continue now"}
+        message={
+          isModalLoading
+            ? 'Redirecting, please wait...'
+            : 'Do you wish to proceed to the anonymization process?'
+        }
+        confirmLabel={isModalLoading ? 'Connecting...' : 'Continue now'}
         cancelLabel="Finish later"
-        isLoading={isModalLoading} 
+        isLoading={isModalLoading}
         onConfirm={() => {
           setIsNavigating(true);
-          if (state?.type === "success" && "datasetId" in state && state.datasetId) {
+          if (
+            state?.type === 'success' &&
+            'datasetId' in state &&
+            state.datasetId
+          ) {
             startTransition(() => {
               router.push(`/datasets/${state.datasetId}/anonymization`);
             });
@@ -175,7 +191,7 @@ export default function CreateDatasetForm() {
         onCancel={() => {
           setIsNavigating(true);
           startTransition(() => {
-            router.push("/datasets"); 
+            router.push('/datasets?view-mine');
           });
         }}
       />
