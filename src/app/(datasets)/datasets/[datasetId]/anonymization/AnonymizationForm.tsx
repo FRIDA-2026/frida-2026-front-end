@@ -3,7 +3,6 @@ import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import AlgorithmSelector from './components/AlgorithmSelector';
 import ColumnsSelector from './components/ColumnsSelector';
@@ -29,7 +28,6 @@ export default function AnonymizationForm({
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
   const toast = useToast();
-  const router = useRouter();
 
   const selectedAlgorithm = useMemo(
     () => initialAlgorithms.find((item) => item.name === algorithm),
@@ -178,9 +176,9 @@ export default function AnonymizationForm({
         },
       );
 
-      toast.success('Dataset anonymized successfully!');
-      router.push('/datasets?view=mine');
-      router.refresh();
+      toast.success('Dataset started anonymization successfully!');
+      await new Promise((r) => setTimeout(r, 1000));
+      window.location.href = '/datasets?view=mine';
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',
