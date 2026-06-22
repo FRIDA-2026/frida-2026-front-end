@@ -1,4 +1,4 @@
-import { User } from "../user";
+import { UserDataset } from "../user";
 import { Owner } from "./Owner";
 
 export interface GetDatasetResponse {
@@ -7,11 +7,12 @@ export interface GetDatasetResponse {
   abstract: string,
   description: string,
   keywords: string[],
-  keywords_number: string,
+  keywords_number: number,
   owners: Owner[],
   owners_number: number,
-  image_url: string,
-  uploaded_by: User,
+  image_url?: string,
+  uploaded_by: UserDataset,
   is_deleted: boolean,
-  anonymization_algorithm?: string | null,
+  status: string,
+  anonymization_algorithm?: string,
 }

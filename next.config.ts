@@ -4,7 +4,11 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       bodySizeLimit: "6mb"
-    }
+    },
+    staleTimes: {
+      dynamic: 0,
+      static: 180,
+    },
   }
 };
 

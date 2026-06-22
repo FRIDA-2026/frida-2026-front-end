@@ -1,45 +1,47 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/shadcn/button';
 import { Plus, Search } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 interface DatasetControlsProps {
   currentView: 'all' | 'mine';
   currentSearch: string;
-  searchSuffix: string;
 }
 
-export function DatasetControls({ currentView, currentSearch, searchSuffix }: DatasetControlsProps) {
+export function DatasetControls({
+  currentView,
+  currentSearch,
+}: DatasetControlsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  
-  const [inputValue, setInputValue] = useState(currentSearch);
 
+  const [inputValue, setInputValue] = useState(currentSearch);
 
   useEffect(() => {
     setInputValue(currentSearch);
   }, [currentSearch]);
 
-
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-
       if (inputValue !== currentSearch) {
         const params = new URLSearchParams(searchParams.toString());
-        
+
         if (inputValue.trim()) {
           params.set('search', inputValue.trim());
         } else {
           params.delete('search');
         }
-        
 
-        params.delete('page'); 
-        
+        params.delete('page');
+
+        if (params.get('view') === 'all') {
+          params.delete('view');
+        }
+
         router.push(`${pathname}?${params.toString()}`);
       }
     }, 500);
@@ -47,12 +49,22 @@ export function DatasetControls({ currentView, currentSearch, searchSuffix }: Da
     return () => clearTimeout(timeoutId);
   }, [inputValue, currentSearch, pathname, router, searchParams]);
 
+  const allParams = new URLSearchParams();
+  if (currentSearch) allParams.set('search', currentSearch);
+  const allUrl = allParams.toString()
+    ? `/datasets?${allParams.toString()}`
+    : '/datasets';
+
+  const mineParams = new URLSearchParams();
+  mineParams.set('view', 'mine');
+  if (currentSearch) mineParams.set('search', currentSearch);
+  const mineUrl = `/datasets?${mineParams.toString()}`;
+
   return (
     <div className="flex flex-col lg:flex-row gap-4 items-center w-full">
-      
-      <div className="flex bg-muted p-1 rounded-lg w-full lg:w-[350px] shrink-0 h-11 border border-border">
-        <Link 
-          href={`/datasets?view=all${searchSuffix}`} 
+      <div className="flex bg-muted p-1 rounded-lg w-full lg:w-87.5 shrink-0 h-11 border border-border">
+        <Link
+          href={allUrl}
           className={`flex-1 flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md transition-all ${
             currentView !== 'mine'
               ? 'hover:bg-[#004EB5] bg-[#005FC9] text-white shadow-sm font-semibold'
@@ -61,8 +73,8 @@ export function DatasetControls({ currentView, currentSearch, searchSuffix }: Da
         >
           All datasets
         </Link>
-        <Link 
-          href={`/datasets?view=mine${searchSuffix}`} 
+        <Link
+          href={mineUrl}
           className={`flex-1 flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md transition-all ${
             currentView === 'mine'
               ? 'hover:bg-[#004EB5] bg-[#005FC9] text-white shadow-sm font-semibold'
