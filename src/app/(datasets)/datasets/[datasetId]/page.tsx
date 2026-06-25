@@ -20,7 +20,7 @@ export default async function DatasetPage(props: { params: Params }) {
   }
 
   return (
-    <div className="py-3 px-30 max-w-7xl mx-auto">
+    <div className="w-full h-full max-w-7xl">
       <DatasetView dataset={dataset as GetDatasetResponse} />
     </div>
   );

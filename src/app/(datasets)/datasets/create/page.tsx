@@ -3,7 +3,7 @@ import CreateDatasetForm from "./CreateDatasetForm";
 export default function CreateDataset() {
   return (
     <>
-      <div className="py-3 px-30 max-w-7xl mx-auto">
+      <div className="w-full h-full max-w-7xl">
         <CreateDatasetForm />
       </div>
     </>

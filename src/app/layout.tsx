@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
       >
         <AuthProvider>
           <ToastProvider>
@@ -40,8 +40,8 @@ export default function RootLayout({
               
               <div className="flex flex-col flex-1 w-full h-full">
                 <TopBar />
-                
-                <main className="flex-1 overflow-y-auto px-20">
+
+                <main className="flex flex-1 overflow-y-auto px-10 w-full h-max-[calc(100vh - 88px)] justify-center">
                   {children}
                 </main>
               </div>

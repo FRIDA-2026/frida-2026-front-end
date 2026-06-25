@@ -69,7 +69,7 @@ export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
   }, [state, toast, router])
   
   return (
-    <main className="flex flex-col items-center min-h-screen bg-slate-50">
+    <main className="flex flex-col items-center min-h-screen">
       <div className="flex flex-col w-full gap-8 items-center justify-center">
         
         <div className="text-left mr-auto flex flex-col gap-3">
