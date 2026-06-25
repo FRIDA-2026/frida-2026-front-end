@@ -28,7 +28,7 @@ export default function PasswordRecoveryForm(
             h1
             className="text-slate-900 font-bold text-2xl sm:text-3xl"
           >
-            Password Reset
+            Password Recovery
           </h1>
           <p>{description}</p>
         </div>
