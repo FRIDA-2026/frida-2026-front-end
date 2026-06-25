@@ -60,20 +60,29 @@ export default function LoginPage() {
             }
           />
 
-          <FormInputField
-            name="password"
-            label="Password"
-            isSecret
-            autoComplete="current-password"
-            required
-            error={state?.type === "fail" && !!state?.details?.password}
-            errorDetails={
-              state?.type === "fail" && state?.details?.password
-                ? state.details.password.errors[0]
-                : undefined
-            }
-          />
-
+          <div className="flex flex-col gap-2">
+            <FormInputField
+              name="password"
+              label="Password"
+              isSecret
+              autoComplete="current-password"
+              required
+              error={state?.type === "fail" && !!state?.details?.password}
+              errorDetails={
+                state?.type === "fail" && state?.details?.password
+                  ? state.details.password.errors[0]
+                  : undefined
+              }
+            />
+            <span className="w-fit">
+              <a
+                onClick={() => router.push("/recovery")}
+                className="text-blue-600 hover:cursor-pointer hover:underline"
+              >
+                Forgot your password?
+              </a>
+            </span>
+          </div>
           <SignInButton isPending={isPending} />
         </form>
       </div>
