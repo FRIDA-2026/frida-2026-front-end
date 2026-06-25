@@ -6,10 +6,11 @@ import Button from "@/components/ui/buttons/button";
 import PassReqCheckers from "@/components/ui/auth/PassReqCheckers";
 import FormBox from "@/components/ui/form/FormBox";
 import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
+import handleResetPassword from "@/actions/recovery/handleResetPassword";
 
 export default function ResetPasswordForm() {
   // form and toast management
-  const [state, formAction, isPending] = useActionState()
+  const [state, formAction, isPending] = useActionState(handleResetPassword, null)
   const toast = useToast();
   useEffect(() => {
     if (state?.type === "fail" && state?.error) {
@@ -20,7 +21,8 @@ export default function ResetPasswordForm() {
       toast.success("E-mail sent!");
     }
   }, [state, toast,])
-
+  // 
+  
   const [passwordField, setPasswordField] = useState<string>("");
 
   const [characterReq, setCharacterReq] = useState<boolean>(false);

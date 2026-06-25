@@ -2,15 +2,15 @@
 
 import { z } from "zod";
 import { AuthState } from "@/models/states/AuthState";
-import { passwordResetSchema } from "@/schemas/recovery/passwordResetSchema";
+import { sendRecoveryEmailSchema } from "@/schemas/recovery/sendRecoveryEmailSchema";
 
-export default async function sendSendRecoveryEmail(
+export default async function handleSendSendRecoveryEmail(
   prevState: AuthState | null,
   formData: FormData): Promise<AuthState>
 {
 
   const rawData = Object.fromEntries(formData.entries());
-  const validatedFields = passwordResetSchema.safeParse(rawData);
+  const validatedFields = sendRecoveryEmailSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
     return {
