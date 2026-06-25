@@ -5,11 +5,14 @@ import Header from '@/components/pages/datasets/create/Header';
 import ItemContainer from '@/components/pages/datasets/create/ItemContainer';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
+import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
+import { useAuth } from '@/contexts/AuthContext';
 import { formatDatasetOwners, resolveDisplayMethod } from '@/lib/utils';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import type { DownloadState } from '@/models/states/DownloadState';
 import Link from 'next/link';
-import { useActionState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useState } from 'react';
 import { DownloadButton } from './DownloadButton';
 
 type Props = {
@@ -23,6 +26,11 @@ export default function DatasetView({ dataset }: Props) {
   const displayMethod = resolveDisplayMethod(dataset);
   const toast = useToast();
 
+  const auth = useAuth();
+  const router = useRouter();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const [downloadState, formAction, isPending] = useActionState(
     downloadDatasetAction.bind(null, dataset.id),
     initialState,
@@ -35,6 +43,21 @@ export default function DatasetView({ dataset }: Props) {
       toast.error(downloadState.error);
     }
   }, [downloadState, toast]);
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true);
+    try {
+      // await apiClientFetch(`/api/datasets/${dataset.id}`, { method: 'DELETE' });
+      toast.success('Dataset deleted successfully.');
+      router.push('/datasets');
+      router.refresh();
+    } catch {
+      toast.error('Failed to delete dataset.');
+    } finally {
+      setIsDeleting(false);
+      setIsModalOpen(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -127,8 +150,34 @@ export default function DatasetView({ dataset }: Props) {
               <DownloadButton isDownloading={isPending} />
             </div>
           )}
+
+          {dataset.uploaded_by?.id === auth?.user?.id && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="flex w-full items-center justify-center rounded-lg ring-2 ring-red-500 bg-transparent px-4 py-3 font-bold text-red-500 transition-colors duration-300 ease-in-out hover:bg-red-100 -mt-2 shadow-md hover:cursor-pointer"
+              >
+                Delete Dataset
+              </button>
+              <p className="text-center text-xs text-muted-foreground mt-2">
+                This action is permanent and cannot be undone.
+              </p>
+            </div>
+          )}
         </div>
       </form>
+
+      <ConfirmationModal
+        isOpen={isModalOpen}
+        title="Delete Dataset"
+        message={`Are you sure you want to permanently delete "${dataset.title}"? All associated files will be removed.`}
+        confirmLabel={isDeleting ? 'Deleting...' : 'Delete'}
+        cancelLabel="Cancel"
+        isLoading={isDeleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }

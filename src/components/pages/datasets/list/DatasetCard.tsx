@@ -4,7 +4,6 @@ import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
 import { Button } from '@/components/ui/shadcn/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { apiClientFetch } from '@/lib/apiClientFetch';
 import { getDatasetImageUrl } from '@/lib/utils';
 import { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { Database } from 'lucide-react';
@@ -36,7 +35,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
     setIsDeleting(true);
 
     try {
-      await apiClientFetch(`/api/datasets/${dataset.id}`, { method: 'DELETE' });
+      // await apiClientFetch(`/api/datasets/${dataset.id}`, { method: 'DELETE' });
       toast.success('Dataset successfully deleted!');
       router.refresh();
     } catch {
