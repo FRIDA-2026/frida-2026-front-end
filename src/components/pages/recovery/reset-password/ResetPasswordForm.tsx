@@ -1,21 +1,26 @@
 "use client"
 
 import FormInputField from "@/components/ui/inputFields/FormInputField";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import Button from "@/components/ui/buttons/button";
 import PassReqCheckers from "@/components/ui/auth/PassReqCheckers";
 import FormBox from "@/components/ui/form/FormBox";
-import { AuthState } from "@/models/states/AuthState";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 
-interface UpdatePasswordFormProps {
-  state: AuthState,
-  formAction: (payload: FormData) => void;
-  isPending: boolean
-}
+export default function ResetPasswordForm() {
+  // form and toast management
+  const [state, formAction, isPending] = useActionState()
+  const toast = useToast();
+  useEffect(() => {
+    if (state?.type === "fail" && state?.error) {
+      toast.error(state.error);
+    }
+    
+    if (state?.type === "success") {
+      toast.success("E-mail sent!");
+    }
+  }, [state, toast,])
 
-export default function ResetPasswordForm(
-  {state, formAction, isPending}: UpdatePasswordFormProps
-) {
   const [passwordField, setPasswordField] = useState<string>("");
 
   const [characterReq, setCharacterReq] = useState<boolean>(false);

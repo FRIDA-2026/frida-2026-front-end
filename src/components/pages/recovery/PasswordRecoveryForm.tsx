@@ -1,17 +1,30 @@
+"use client"
+
 import Button from "@/components/ui/buttons/button";
 import FormBox from "@/components/ui/form/FormBox";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
-import { AuthState } from "@/models/states/AuthState";
+import handleSendRecoveryEmail from "@/actions/recovery/handleSendRecoveryEmail"
+import { useActionState, useEffect } from "react";
+import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 
-interface PasswordRecoveryFormProps {
-  state: AuthState | null;
-  formAction: (payload: FormData) => void;
-  isPending: boolean;
-}
+export default function PasswordRecoveryForm() {
+  // actionState and toast management
+  const [state, formAction, isPending] = useActionState(
+    handleSendRecoveryEmail, null
+  );
+  const toast = useToast();
+  useEffect(() => {
+    if (state?.type === "fail" && state?.error) {
+      toast.error(state.error);
+    }
+    
+    if (state?.type === "success") {
+      toast.success("E-mail sent!");
+    }
+  }, [state, toast,])
+  //
 
-export default function PasswordRecoveryForm(
-  { state, formAction, isPending } : PasswordRecoveryFormProps
-) {
+  
   const description = `
     Enter the email associated with your account and we will
     send you instructions to reset your password.
