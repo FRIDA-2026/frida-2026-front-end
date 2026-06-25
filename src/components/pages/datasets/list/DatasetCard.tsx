@@ -1,9 +1,17 @@
+'use client';
+
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
 import { Button } from '@/components/ui/shadcn/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { apiClientFetch } from '@/lib/apiClientFetch';
 import { getDatasetImageUrl } from '@/lib/utils';
 import { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { Database } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { DatasetStatusBadge } from './DatasetStatusBadge';
 
 interface DatasetCardProps {
@@ -11,11 +19,33 @@ interface DatasetCardProps {
 }
 
 export function DatasetCard({ dataset }: DatasetCardProps) {
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
   const uploader = dataset.uploaded_by
     ? `${dataset.uploaded_by.first_name} ${dataset.uploaded_by.last_name}`
     : 'Unknown';
 
   const bannerImage = getDatasetImageUrl(dataset.image_url);
+
+  const auth = useAuth();
+  const router = useRouter();
+  const toast = useToast();
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true);
+
+    try {
+      await apiClientFetch(`/api/datasets/${dataset.id}`, { method: 'DELETE' });
+      toast.success('Dataset successfully deleted!');
+      router.refresh();
+    } catch {
+      toast.error('Unable to delete the dataset. Try again.');
+    } finally {
+      setIsDeleting(false);
+      setIsModalOpen(false);
+    }
+  };
 
   return (
     <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm  transition-shadow h-full overflow-hidden relative">
@@ -109,9 +139,36 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
                 Details
               </Link>
             </Button>
+
+            {dataset.uploaded_by.id === auth?.user?.id && (
+              <Button
+                size="icon"
+                onClick={() => setIsModalOpen(true)}
+                className="h-8 bg-[#005FC9]/20 hover:bg-[#005FC9]/40 hover:cursor-pointer transition-colors"
+              >
+                <Image
+                  src="/misc/trash-svgrepo-com.svg"
+                  alt="Delete"
+                  width={18}
+                  height={18}
+                  className="opacity-75"
+                />
+              </Button>
+            )}
           </div>
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={isModalOpen}
+        title="Delete Dataset"
+        message={`Are you sure you want to permanently delete "${dataset.title}"? All associated files will be removed.`}
+        confirmLabel={isDeleting ? 'Deleting...' : 'Delete'}
+        cancelLabel="Cancel"
+        isLoading={isDeleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }
