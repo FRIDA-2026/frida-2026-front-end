@@ -44,7 +44,7 @@ export default async function DatasetsPage({
   };
 
   return (
-    <div className="w-full h-full max-w-7xl space-y-8 text-foreground">
+    <div className="space-y-8 text-foreground">
       <div className="flex flex-col gap-6 border-b border-border pb-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Datasets</h1>

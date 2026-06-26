@@ -26,8 +26,6 @@ export default async function EditUserPage({ params }: Props) {
   if (!user) notFound();
 
   return (
-    <div className="w-full h-full max-w-7xl">
-      <EditUserForm user={user} isSelf={me.id === +id} />
-    </div>
+    <EditUserForm user={user} isSelf={me.id === +id} />
   );
 }
