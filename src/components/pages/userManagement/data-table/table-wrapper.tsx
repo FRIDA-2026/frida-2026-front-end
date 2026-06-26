@@ -102,8 +102,9 @@ const onToggleSort = React.useCallback(
     try {
       await softDeleteUser(String(u.id))
       router.refresh()
-    } catch (err: any) {
-      alert("Error disabling user: " + (err?.message ?? "Unknown error"))
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error"
+      alert("Error disabling user: " + (msg))
     }
   },
   [router]
@@ -124,8 +125,9 @@ const handleHardDelete = React.useCallback(
     try {
       await hardDeleteUser(String(u.id))
       router.refresh()
-    } catch (err: any) {
-      alert("Error permanently deleting user: " + (err?.message ?? "Unknown error"))
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error"
+      alert("Error permanently deleting user: " + (msg))
     }
   },
   [router]

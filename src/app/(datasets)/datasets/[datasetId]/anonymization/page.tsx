@@ -47,8 +47,9 @@ export default async function AnonymizationPage(props: { params: Params }) {
   }
 
   return (
-    <div className="py-3 px-30 max-w-7xl mx-auto">
-      <AnonymizationForm initialAlgorithms={initialAlgorithms} initialDatasetId={params.datasetId} />
-    </div>
+    <AnonymizationForm
+      initialAlgorithms={initialAlgorithms}
+      initialDatasetId={params.datasetId}
+    />
   );
 }
