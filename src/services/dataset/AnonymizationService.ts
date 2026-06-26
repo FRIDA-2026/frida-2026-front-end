@@ -28,6 +28,12 @@ type KAnonymityPayload = {
   k: number;
 };
 
+type DifferentialPrivacyPayload = {
+  file: File;
+  columns: string[];
+  epsilon: number;
+};
+
 function resolveAnonymizationError(e: unknown, fallbackMessage: string): never {
   if (e instanceof ApiServerError) {
     if (e.kind === "auth") throw new Error("Not logged in");
@@ -122,5 +128,32 @@ export async function runKAnonymityRequest(datasetId: number, payload: KAnonymit
     });
   } catch (e) {
     resolveAnonymizationError(e, "Failed to anonymize dataset with k-anonymity algorithm.");
+  }
+}
+
+export async function runDifferentialPrivacyRequest(
+  datasetId: number,
+  payload: DifferentialPrivacyPayload
+) {
+  const formData = new FormData();
+  formData.append("file", payload.file);
+  payload.columns.forEach((column) => formData.append("columns", column));
+  formData.append("epsilon", String(payload.epsilon));
+
+  try {
+    return await apiServerFetch(
+      `/api/v1/anonymization/${datasetId}/differential-privacy`,
+      {
+        method: "POST",
+        body: formData,
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      }
+    );
+  } catch (e) {
+    resolveAnonymizationError(
+      e,
+      "Failed to anonymize dataset with differential privacy algorithm."
+    );
   }
 }
