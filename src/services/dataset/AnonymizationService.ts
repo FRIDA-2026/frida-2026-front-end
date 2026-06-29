@@ -3,54 +3,58 @@
 import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
 import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
 
-type ConfigPayload = {
-  columns: string[];
-  algorithm: string;
-  params: Record<string, number>;
-};
-
-type ProportionalPayload = {
-  file: File;
-  columns: string[];
-  alpha: number;
-};
-
-type StructureAwarePayload = {
-  file: File;
-  columns: string[];
-  p: number;
-  q: number;
-};
-
-type KAnonymityPayload = {
-  file: File;
-  columns: string[];
-  k: number;
-};
-
-type DifferentialPrivacyPayload = {
-  file: File;
-  columns: string[];
-  epsilon: number;
-};
+import type {
+  ConfigPayload,
+  ProportionalPayload,
+  StructureAwarePayload,
+  KAnonymityPayload,
+  DifferentialPrivacyPayload,
+} from "@/models/anonymization/payloads";
 
 function resolveAnonymizationError(e: unknown, fallbackMessage: string): never {
   if (e instanceof ApiServerError) {
     if (e.kind === "auth") throw new Error("Not logged in");
-    if (e.kind === "network") throw new Error("Failed to connect to server. Try again later.");
-    if (e.kind === "http") throw new Error(e.message || fallbackMessage);
+    if (e.kind === "network") {
+      throw new Error("Failed to connect to server. Try again later.");
+    }
+    if (e.kind === "http") {
+      throw new Error(e.message || fallbackMessage);
+    }
   }
 
   throw new Error(fallbackMessage);
 }
 
+async function runAnonymizationRequest(
+  datasetId: number,
+  algorithm: string,
+  formData: FormData
+) {
+  try {
+    return await apiServerFetch(`/api/v1/anonymization/${datasetId}/${algorithm}`, {
+      method: "POST",
+      body: formData,
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (e) {
+    resolveAnonymizationError(
+      e,
+      `Failed to anonymize dataset with ${algorithm} algorithm.`
+    );
+  }
+}
+
 export async function listAnonymizationAlgorithmsRequest(): Promise<AnonymizationAlgorithm[]> {
   try {
-    return await apiServerFetch<AnonymizationAlgorithm[]>("/api/v1/anonymization/algorithms", {
-      method: "GET",
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
+    return await apiServerFetch<AnonymizationAlgorithm[]>(
+      "/api/v1/anonymization/algorithms",
+      {
+        method: "GET",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }
+    );
   } catch (e) {
     resolveAnonymizationError(e, "Failed to list anonymization algorithms.");
   }
@@ -61,7 +65,9 @@ export async function validateAnonymizationConfigRequest(payload: ConfigPayload)
     return await apiServerFetch("/api/v1/anonymization/anon/config", {
       method: "POST",
       body: JSON.stringify(payload),
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -75,20 +81,16 @@ export async function runProportionalAnonymizationRequest(
   payload: ProportionalPayload
 ) {
   const formData = new FormData();
+
   formData.append("file", payload.file);
   payload.columns.forEach((column) => formData.append("columns", column));
   formData.append("alpha", String(payload.alpha));
 
-  try {
-    return await apiServerFetch(`/api/v1/anonymization/${datasetId}/proportional`, {
-      method: "POST",
-      body: formData,
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch (e) {
-    resolveAnonymizationError(e, "Failed to anonymize dataset with proportional algorithm.");
-  }
+  return runAnonymizationRequest(
+    datasetId,
+    "proportional",
+    formData
+  );
 }
 
 export async function runStructureAwareAnonymizationRequest(
@@ -96,39 +98,34 @@ export async function runStructureAwareAnonymizationRequest(
   payload: StructureAwarePayload
 ) {
   const formData = new FormData();
+
   formData.append("file", payload.file);
   payload.columns.forEach((column) => formData.append("columns", column));
   formData.append("p", String(payload.p));
   formData.append("q", String(payload.q));
 
-  try {
-    return await apiServerFetch(`/api/v1/anonymization/${datasetId}/structure-aware`, {
-      method: "POST",
-      body: formData,
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch (e) {
-    resolveAnonymizationError(e, "Failed to anonymize dataset with structure-aware algorithm.");
-  }
+  return runAnonymizationRequest(
+    datasetId,
+    "structure-aware",
+    formData
+  );
 }
 
-export async function runKAnonymityRequest(datasetId: number, payload: KAnonymityPayload) {
+export async function runKAnonymityRequest(
+  datasetId: number,
+  payload: KAnonymityPayload
+) {
   const formData = new FormData();
+
   formData.append("file", payload.file);
   payload.columns.forEach((column) => formData.append("columns", column));
   formData.append("k", String(payload.k));
 
-  try {
-    return await apiServerFetch(`/api/v1/anonymization/${datasetId}/k-anonymity`, {
-      method: "POST",
-      body: formData,
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch (e) {
-    resolveAnonymizationError(e, "Failed to anonymize dataset with k-anonymity algorithm.");
-  }
+  return runAnonymizationRequest(
+    datasetId,
+    "k-anonymity",
+    formData
+  );
 }
 
 export async function runDifferentialPrivacyRequest(
@@ -136,24 +133,14 @@ export async function runDifferentialPrivacyRequest(
   payload: DifferentialPrivacyPayload
 ) {
   const formData = new FormData();
+
   formData.append("file", payload.file);
   payload.columns.forEach((column) => formData.append("columns", column));
   formData.append("epsilon", String(payload.epsilon));
 
-  try {
-    return await apiServerFetch(
-      `/api/v1/anonymization/${datasetId}/differential-privacy`,
-      {
-        method: "POST",
-        body: formData,
-        cache: "no-store",
-        signal: AbortSignal.timeout(15000),
-      }
-    );
-  } catch (e) {
-    resolveAnonymizationError(
-      e,
-      "Failed to anonymize dataset with differential privacy algorithm."
-    );
-  }
+  return runAnonymizationRequest(
+    datasetId,
+    "differential-privacy",
+    formData
+  );
 }
