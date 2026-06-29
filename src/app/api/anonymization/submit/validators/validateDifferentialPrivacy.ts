@@ -1,25 +1,16 @@
 import { NextResponse } from "next/server";
+import { differentialPrivacySchema } from "@/schemas/anonymization/differentialPrivacySchema";
 
 export function validateDifferentialPrivacy(
   params: Record<string, number>
 ): { isValid: boolean; response?: ReturnType<typeof NextResponse.json> } {
-  const epsilon = params.epsilon;
+  const result = differentialPrivacySchema.safeParse(params);
 
-  if (typeof epsilon !== "number") {
+  if (!result.success) {
     return {
       isValid: false,
       response: NextResponse.json(
-        { message: "epsilon is required." },
-        { status: 400 }
-      ),
-    };
-  }
-
-  if (epsilon <= 0) {
-    return {
-      isValid: false,
-      response: NextResponse.json(
-        { message: "epsilon must be greater than 0." },
+        { message: result.error.issues[0].message },
         { status: 400 }
       ),
     };

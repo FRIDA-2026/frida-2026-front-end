@@ -1,7 +1,9 @@
-import { validateProportional } from "../validators/validateProportional";
-import { validateStructureAware } from "../validators/validateStructureAware";
-import { validateKAnonymity } from "../validators/validateKAnonymity";
-import { validateDifferentialPrivacy } from "../validators/validateDifferentialPrivacy";
+import { NextResponse } from "next/server";
+
+import { proportionalSchema } from "@/schemas/anonymization/proportionalSchema";
+import { structureAwareSchema } from "@/schemas/anonymization/structureAwareSchema";
+import { kAnonymitySchema } from "@/schemas/anonymization/kAnonymitySchema";
+import { differentialPrivacySchema } from "@/schemas/anonymization/differentialPrivacySchema";
 
 import {
   runProportionalAnonymizationRequest,
@@ -16,12 +18,31 @@ type Handler = {
   run: (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) => Promise<any>;
 };
 
+function validate(schema: any, params: Record<string, number>) {
+  const result = schema.safeParse(params);
+
+  if (!result.success) {
+    return {
+      isValid: false,
+      response: NextResponse.json(
+        {
+          message:
+            result.error.issues[0]?.message ?? "Invalid parameters.",
+        },
+        { status: 400 }
+      ),
+    };
+  }
+
+  return { isValid: true };
+}
+
 const handlers: Record<string, Handler> = {
   proportional: {
     name: "proportional",
-    validateLocal: validateProportional,
+    validateLocal: (params) => validate(proportionalSchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
-      await runProportionalAnonymizationRequest(datasetId, {
+      runProportionalAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
         alpha: params.alpha,
@@ -30,9 +51,9 @@ const handlers: Record<string, Handler> = {
 
   structure_aware: {
     name: "structure_aware",
-    validateLocal: validateStructureAware,
+    validateLocal: (params) => validate(structureAwareSchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
-      await runStructureAwareAnonymizationRequest(datasetId, {
+      runStructureAwareAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
         p: params.p,
@@ -42,9 +63,9 @@ const handlers: Record<string, Handler> = {
 
   k_anonymity: {
     name: "k_anonymity",
-    validateLocal: validateKAnonymity,
+    validateLocal: (params) => validate(kAnonymitySchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
-      await runKAnonymityRequest(datasetId, {
+      runKAnonymityRequest(datasetId, {
         file,
         columns: selectedColumns,
         k: params.k,
@@ -53,9 +74,9 @@ const handlers: Record<string, Handler> = {
 
   differential_privacy: {
     name: "differential_privacy",
-    validateLocal: validateDifferentialPrivacy,
+    validateLocal: (params) => validate(differentialPrivacySchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
-      await runDifferentialPrivacyRequest(datasetId, {
+      runDifferentialPrivacyRequest(datasetId, {
         file,
         columns: selectedColumns,
         epsilon: params.epsilon,

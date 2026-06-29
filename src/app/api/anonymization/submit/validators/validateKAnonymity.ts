@@ -1,21 +1,18 @@
 import { NextResponse } from "next/server";
+import { kAnonymitySchema } from "@/schemas/anonymization/kAnonymitySchema";
 
 export function validateKAnonymity(
   params: Record<string, number>
 ): { isValid: boolean; response?: ReturnType<typeof NextResponse.json> } {
-  const k = params.k;
+  const result = kAnonymitySchema.safeParse(params);
 
-  if (typeof k !== "number") {
+  if (!result.success) {
     return {
       isValid: false,
-      response: NextResponse.json({ message: "k is required." }, { status: 400 }),
-    };
-  }
-
-  if (!Number.isInteger(k) || k < 1) {
-    return {
-      isValid: false,
-      response: NextResponse.json({ message: "k must be an integer >= 1." }, { status: 400 }),
+      response: NextResponse.json(
+        { message: result.error.issues[0]?.message ?? "Invalid parameters." },
+        { status: 400 }
+      ),
     };
   }
 

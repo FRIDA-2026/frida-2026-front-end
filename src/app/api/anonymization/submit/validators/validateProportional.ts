@@ -1,22 +1,16 @@
 import { NextResponse } from "next/server";
+import { proportionalSchema } from "@/schemas/anonymization/proportionalSchema";
 
 export function validateProportional(
   params: Record<string, number>
 ): { isValid: boolean; response?: ReturnType<typeof NextResponse.json> } {
-  const alpha = params.alpha;
+  const result = proportionalSchema.safeParse(params);
 
-  if (typeof alpha !== "number") {
-    return {
-      isValid: false,
-      response: NextResponse.json({ message: "alpha is required." }, { status: 400 }),
-    };
-  }
-
-  if (!(alpha > 0 && alpha < 1)) {
+  if (!result.success) {
     return {
       isValid: false,
       response: NextResponse.json(
-        { message: "alpha must be greater than 0 and less than 1." },
+        { message: result.error.issues[0]?.message ?? "Invalid parameters." },
         { status: 400 }
       ),
     };
