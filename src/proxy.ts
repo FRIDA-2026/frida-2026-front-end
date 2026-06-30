@@ -14,6 +14,7 @@ const NON_SESSIONED_ROUTES = [
   "/register",
   "/activate",
   "/recovery",
+  "/recovery/reset-password",
 ];
 
 export async function proxy(request: NextRequest) {
