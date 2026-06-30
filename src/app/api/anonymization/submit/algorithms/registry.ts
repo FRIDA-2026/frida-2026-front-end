@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { ZodType } from "zod";
 
 import { proportionalSchema } from "@/schemas/anonymization/proportionalSchema";
 import { structureAwareSchema } from "@/schemas/anonymization/structureAwareSchema";
@@ -12,13 +13,26 @@ import {
   runDifferentialPrivacyRequest,
 } from "@/services/dataset/AnonymizationService";
 
-type Handler = {
-  name: string;
-  validateLocal: (params: Record<string, number>) => { isValid: boolean; response?: any; };
-  run: (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) => Promise<any>;
+type ValidationResult = {
+  isValid: boolean;
+  response?: ReturnType<typeof NextResponse.json>;
 };
 
-function validate(schema: any, params: Record<string, number>) {
+type Handler = {
+  name: string;
+  validateLocal: (params: Record<string, number>) => ValidationResult;
+  run: (
+    datasetId: number,
+    file: File,
+    selectedColumns: string[],
+    params: Record<string, number>
+  ) => Promise<any>;
+};
+
+function validate(
+  schema: ZodType,
+  params: Record<string, number>
+): ValidationResult {
   const result = schema.safeParse(params);
 
   if (!result.success) {
@@ -26,8 +40,7 @@ function validate(schema: any, params: Record<string, number>) {
       isValid: false,
       response: NextResponse.json(
         {
-          message:
-            result.error.issues[0]?.message ?? "Invalid parameters.",
+          message: result.error.issues[0]?.message ?? "Invalid parameters.",
         },
         { status: 400 }
       ),
