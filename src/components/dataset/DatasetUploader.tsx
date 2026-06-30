@@ -60,7 +60,7 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
     );
 
     if (results.some((result) => result.error)) {
-      setError("Erro ao ler um ou mais arquivos CSV.");
+      setError("Error reading one or more CSV files.");
       onColumnsExtracted([]);
       return;
     }
@@ -84,7 +84,7 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
           <input type="file" name={inputName} accept=".csv" multiple onChange={handleFileChange} className="hidden" />
         </label>
 
-        <span className="text-sm text-slate-600 truncate">{selectedFileName ?? "Nenhum arquivo selecionado"}</span>
+        <span className="text-sm text-slate-600 truncate">{selectedFileName ?? "No file selected"}</span>
       </div>
 
       {error && <p className="text-red-600">{error}</p>}
