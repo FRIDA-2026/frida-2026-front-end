@@ -2,7 +2,6 @@
 
 import FormInputField from "@/components/ui/inputFields/FormInputField";
 import RegisterPageBanner from "@/components/pages/register/RegisterPageBanner";
-import RequirementCircle from "@/components/pages/register/RequirementCircle";
 import { ChangeEvent, useState } from "react";
 import SignUpButton from "@/components/pages/register/SignUpButton";
 import { AuthState } from "@/models/states/AuthState";
