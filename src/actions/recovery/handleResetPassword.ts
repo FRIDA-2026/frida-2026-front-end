@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { AuthState } from "@/models/states/AuthState";
 import { resetPasswordSchema } from "@/schemas/recovery/resetPasswordSchema";
+import { passwordResetRequest } from "@/services/password-recovery/passwordResetRequest";
 
 export default async function handleResetPassword(
   prevState: AuthState | null,
@@ -20,11 +21,18 @@ export default async function handleResetPassword(
     };
   }
 
-  /*
-  const { email } = validatedFields.data;
-  
+  const {
+    token,
+    new_password,
+    new_password_confirmation
+  } = validatedFields.data;
+
   try {
-    await passwordResetRequest({ email });
+    await passwordResetRequest(
+      token,
+      new_password,
+      new_password_confirmation
+    );
   } catch (e) {
     const error = e instanceof Error
       ? e.message
@@ -34,8 +42,6 @@ export default async function handleResetPassword(
       error: error,
     };
   }
-  
-  */
 
   return {
     type: "success",

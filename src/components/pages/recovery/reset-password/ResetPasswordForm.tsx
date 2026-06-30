@@ -7,8 +7,10 @@ import PassReqCheckers from "@/components/ui/auth/PassReqCheckers";
 import FormBox from "@/components/ui/form/FormBox";
 import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import handleResetPassword from "@/actions/recovery/handleResetPassword";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function ResetPasswordForm() {
+  const router = useRouter()
   // form and toast management
   const [state, formAction, isPending] = useActionState(handleResetPassword, null)
   const toast = useToast();
@@ -18,11 +20,16 @@ export default function ResetPasswordForm() {
     }
     
     if (state?.type === "success") {
-      toast.success("E-mail sent!");
+      toast.success("Password updated!");
+      router.push("/login")
     }
-  }, [state, toast,])
+  }, [state, toast, router])
   // 
-  
+
+  const searchParams = useSearchParams();
+  const token = searchParams.get('token');
+  console.log(token)
+
   const [passwordField, setPasswordField] = useState<string>("");
 
   const [characterReq, setCharacterReq] = useState<boolean>(false);
@@ -90,6 +97,17 @@ export default function ResetPasswordForm() {
             />
             
           </div>
+
+          <input
+            hidden
+            readOnly
+            name="token"
+            value={
+              token
+                ? token
+                : ""
+            }
+          />
       
           <Button
             label="Reset Password"

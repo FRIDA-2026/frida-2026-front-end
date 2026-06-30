@@ -2,11 +2,19 @@
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 
-export async function passwordResetRequest(email: string): Promise<void> {
+export async function passwordResetRequest(
+  token: string,
+  new_password: string,
+  new_password_confirmation: string,
+): Promise<void> {
   try {
-    await apiServerFetch('/api/v1/users/forgot-password', {
+    await apiServerFetch('/api/v1/users/reset-password', {
       method: 'POST',
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ 
+        token,
+        new_password,
+        new_password_confirmation
+      }),
       cache: 'no-store',
       skipAuth: true,
       signal: AbortSignal.timeout(8000),
