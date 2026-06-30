@@ -9,7 +9,13 @@ const PROTECTED_ROUTES = {
   "/datasets": ["CLIENT", "ADMIN"],
 };
 
-const NON_SESSIONED_ROUTES = ["/login", "/register", "/activate"];
+const NON_SESSIONED_ROUTES = [
+  "/login",
+  "/register",
+  "/activate",
+  "/recovery",
+  "/recovery/reset-password",
+];
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;

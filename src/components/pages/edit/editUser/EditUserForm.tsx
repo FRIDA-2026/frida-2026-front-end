@@ -131,19 +131,6 @@ export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
           </div>
         </form>
       </FormBox>
-
-      {isSelf &&
-        <FormBox
-          label="Credentials"
-        >
-          <p className="text-slate-900 font-semibold">Password</p>
-          <Button
-            label="Change Password"
-            type="secondary"
-            onClick={() => router.push("/account/edit/change-password")}
-          />
-        </FormBox>
-      }
     </div>
   )
 }
