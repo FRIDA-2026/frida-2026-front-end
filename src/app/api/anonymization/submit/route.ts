@@ -4,7 +4,7 @@ import { parseAnonymizationRequest } from "./utils/parseAnonymizationRequest";
 import { validatePayload } from "./validators/validatePayload";
 import { parseParams } from "./helpers/parseParams";
 import { getHandler } from "./algorithms/registry";
-import { validateAnonymizationConfigRequest } from "@/services/dataset/AnonymizationService";
+
 import { getMe } from "@/services/user/getMe";
 import { getDatasetById } from "@/services/dataset/getDatasetById";
 
@@ -47,12 +47,7 @@ export async function POST(request: Request) {
 
     const params = paramsResult.params!;
 
-    // Validate config on backend
-    const validationResponse = await validateAnonymizationConfigRequest({
-      columns: selectedColumns,
-      algorithm: algorithmRaw,
-      params,
-    });
+
 
     // Lookup algorithm handler
     const handler = getHandler(algorithmRaw);
@@ -70,7 +65,7 @@ export async function POST(request: Request) {
     // Run algorithm via handler (delegates to service)
     const result = await handler.run(datasetId, fileRaw, selectedColumns, params);
 
-    return NextResponse.json({ ok: true, validationResponse, result });
+    return NextResponse.json({ ok: true, result });
   } catch (error) {
     if (error instanceof ApiServerError) {
       if (error.kind === "auth") {

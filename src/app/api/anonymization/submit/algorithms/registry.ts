@@ -1,48 +1,105 @@
-import { validateProportional } from "../validators/validateProportional";
-import { validateStructureAware } from "../validators/validateStructureAware";
-import { validateKAnonymity } from "../validators/validateKAnonymity";
-import {
-  runProportionalAnonymizationRequest,
-  runStructureAwareAnonymizationRequest,
-  runKAnonymityRequest,
-} from "@/services/dataset/AnonymizationService";
+import { NextResponse } from "next/server";
+import type { ZodType } from "zod";
+
+import { proportionalSchema } from "@/schemas/anonymization/proportionalSchema";
+import { structureAwareSchema } from "@/schemas/anonymization/structureAwareSchema";
+import { kAnonymitySchema } from "@/schemas/anonymization/kAnonymitySchema";
+import { differentialPrivacySchema } from "@/schemas/anonymization/differentialPrivacySchema";
+
+import { runAnonymizationRequest } from "@/services/dataset/AnonymizationService";
+
+type ValidationResult = {
+  isValid: boolean;
+  response?: ReturnType<typeof NextResponse.json>;
+};
 
 type Handler = {
   name: string;
-  validateLocal: (params: Record<string, number>) => { isValid: boolean; response?: any };
-  run: (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) => Promise<any>;
+  validateLocal: (params: Record<string, number>) => ValidationResult;
+  run: (
+    datasetId: number,
+    file: File,
+    selectedColumns: string[],
+    params: Record<string, number>
+  ) => Promise<any>;
 };
+
+function validate(
+  schema: ZodType,
+  params: Record<string, number>
+): ValidationResult {
+  const result = schema.safeParse(params);
+
+  if (!result.success) {
+    return {
+      isValid: false,
+      response: NextResponse.json(
+        {
+          message: result.error.issues[0]?.message ?? "Invalid parameters.",
+        },
+        { status: 400 }
+      ),
+    };
+  }
+
+  return { isValid: true };
+}
 
 const handlers: Record<string, Handler> = {
   proportional: {
     name: "proportional",
-    validateLocal: validateProportional,
-    run: async (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) =>
-      await runProportionalAnonymizationRequest(datasetId, {
+    validateLocal: (params) => validate(proportionalSchema, params),
+    run: async (datasetId, file, selectedColumns, params) =>
+      runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        alpha: params.alpha,
+        algorithm: "proportional",
+        params: {
+          alpha: params.alpha,
+        },
       }),
   },
+
   structure_aware: {
     name: "structure_aware",
-    validateLocal: validateStructureAware,
-    run: async (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) =>
-      await runStructureAwareAnonymizationRequest(datasetId, {
+    validateLocal: (params) => validate(structureAwareSchema, params),
+    run: async (datasetId, file, selectedColumns, params) =>
+      runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        p: params.p,
-        q: params.q,
+        algorithm: "structure-aware",
+        params: {
+          p: params.p,
+          q: params.q,
+        },
       }),
   },
+
   k_anonymity: {
     name: "k_anonymity",
-    validateLocal: validateKAnonymity,
-    run: async (datasetId: number, file: File, selectedColumns: string[], params: Record<string, number>) =>
-      await runKAnonymityRequest(datasetId, {
+    validateLocal: (params) => validate(kAnonymitySchema, params),
+    run: async (datasetId, file, selectedColumns, params) =>
+      runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        k: params.k,
+        algorithm: "k-anonymity",
+        params: {
+          k: params.k,
+        },
+      }),
+  },
+
+  differential_privacy: {
+    name: "differential_privacy",
+    validateLocal: (params) => validate(differentialPrivacySchema, params),
+    run: async (datasetId, file, selectedColumns, params) =>
+      runAnonymizationRequest(datasetId, {
+        file,
+        columns: selectedColumns,
+        algorithm: "differential-privacy",
+        params: {
+          epsilon: params.epsilon,
+        },
       }),
   },
 };
