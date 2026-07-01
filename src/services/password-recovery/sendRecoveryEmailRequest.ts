@@ -16,15 +16,7 @@ export async function sendRecoveryEmailRequest(email: string): Promise<void> {
       if (error.kind === 'network') {
         throw new Error('Failed to connect to server. Try again later.');
       }
-      if (
-        error.kind === 'http' &&
-        (error.status === 400 || error.status === 404)
-      ) {
-        throw new Error(
-          'Your account is already activated or the token is invalid.',
-        );
-      }
     }
-    throw new Error('Failed to activate account. Try again later.');
+    throw new Error("Failed to send E-mail. Try again later.");
   }
 }
