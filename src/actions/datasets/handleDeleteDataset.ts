@@ -1,4 +1,4 @@
-'use client';
+'use server';
 
 import type { DeleteState } from '@/models/states/DeleteState';
 import { deleteDatasetService } from '@/services/dataset/DeleteDatasetService';
