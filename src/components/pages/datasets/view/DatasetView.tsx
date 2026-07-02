@@ -1,5 +1,6 @@
 'use client';
 
+import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
 import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset';
 import Header from '@/components/pages/datasets/create/Header';
 import ItemContainer from '@/components/pages/datasets/create/ItemContainer';
@@ -8,10 +9,11 @@ import FormInputField from '@/components/ui/inputFields/FormInputField';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDatasetOwners, resolveDisplayMethod } from '@/lib/utils';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
+import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DownloadButton } from './DownloadButton';
 
@@ -19,7 +21,8 @@ type Props = {
   dataset: GetDatasetResponse;
 };
 
-const initialState: DownloadState = { type: 'idle' };
+const initialDownloadState: DownloadState = { type: 'idle' };
+const initialDeleteState: DeleteState = { type: 'idle' };
 
 export default function DatasetView({ dataset }: Props) {
   const owners = formatDatasetOwners(dataset.owners);
@@ -28,9 +31,14 @@ export default function DatasetView({ dataset }: Props) {
   const auth = useAuth();
   const router = useRouter();
 
-  const [downloadState, formAction, isPending] = useActionState(
+  const [downloadState, downloadFormAction, isDownloading] = useActionState(
     downloadDatasetAction.bind(null, dataset.id),
-    initialState,
+    initialDownloadState,
+  );
+
+  const [deleteState, deleteAction, isDeleting] = useActionState(
+    deleteDatasetAction.bind(null, dataset.id),
+    initialDeleteState,
   );
 
   useEffect(() => {
@@ -41,6 +49,16 @@ export default function DatasetView({ dataset }: Props) {
     }
   }, [downloadState, toast]);
 
+  useEffect(() => {
+    if (deleteState.type === 'success') {
+      toast.success(deleteState.message || 'Dataset deleted successfully.');
+      router.push('/datasets');
+      router.refresh();
+    } else if (deleteState.type === 'fail') {
+      toast.error(deleteState.error || 'Failed to delete dataset.');
+    }
+  }, [deleteState, toast, router]);
+
   return (
     <div className="flex flex-col gap-5">
       <Header
@@ -48,7 +66,7 @@ export default function DatasetView({ dataset }: Props) {
         description="Review the dataset metadata, status and processing details."
       />
 
-      <form action={formAction} className="flex flex-col gap-8">
+      <form action={downloadFormAction} className="flex flex-col gap-8">
         <FormInputField
           name="title"
           label="Title"
@@ -130,18 +148,15 @@ export default function DatasetView({ dataset }: Props) {
 
             {dataset.status === 'processed' && (
               <div className="flex-1 w-full">
-                <DownloadButton isDownloading={isPending} />
+                <DownloadButton isDownloading={isDownloading} />
               </div>
             )}
 
             {dataset.uploaded_by?.id === auth?.user?.id && (
               <DeleteDatasetButton
-                datasetId={dataset.id}
                 datasetTitle={dataset.title}
-                onSuccess={() => {
-                  router.push('/datasets');
-                  router.refresh();
-                }}
+                isPending={isDeleting}
+                onConfirm={() => startTransition(() => deleteAction())}
                 className="h-12 w-12 rounded-lg shadow-md"
                 size={20}
               />

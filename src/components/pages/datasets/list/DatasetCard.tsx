@@ -1,19 +1,25 @@
 'use client';
 
+import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { Button } from '@/components/ui/shadcn/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDatasetImageUrl } from '@/lib/utils';
 import { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
+import type { DeleteState } from '@/models/states/DeleteState';
 import { Database } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DatasetStatusBadge } from './DatasetStatusBadge';
 
 interface DatasetCardProps {
   dataset: GetDatasetResponse;
 }
+
+const initialDeleteState: DeleteState = { type: 'idle' };
 
 export function DatasetCard({ dataset }: DatasetCardProps) {
   const uploader = dataset.uploaded_by
@@ -24,6 +30,21 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
 
   const auth = useAuth();
   const router = useRouter();
+  const toast = useToast();
+
+  const [deleteState, deleteAction, isDeleting] = useActionState(
+    deleteDatasetAction.bind(null, dataset.id),
+    initialDeleteState,
+  );
+
+  useEffect(() => {
+    if (deleteState.type === 'success') {
+      toast.success(deleteState.message || 'Dataset deleted successfully.');
+      router.refresh();
+    } else if (deleteState.type === 'fail') {
+      toast.error(deleteState.error || 'Failed to delete dataset.');
+    }
+  }, [deleteState, toast, router]);
 
   return (
     <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm  transition-shadow h-full overflow-hidden relative">
@@ -120,10 +141,10 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
 
             {dataset.uploaded_by?.id === auth?.user?.id && (
               <DeleteDatasetButton
-                datasetId={dataset.id}
                 datasetTitle={dataset.title}
                 variant="icon"
-                onSuccess={() => router.refresh()}
+                isPending={isDeleting}
+                onConfirm={() => startTransition(() => deleteAction())}
               />
             )}
           </div>

@@ -1,55 +1,39 @@
 'use client';
 
-import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/lib/utils';
-import type { DeleteState } from '@/models/states/DeleteState';
 import Image from 'next/image';
 import { useState } from 'react';
 
 interface DeleteDatasetButtonProps {
-  datasetId: number;
   datasetTitle: string;
+  onConfirm: () => void;
+  isPending: boolean;
   variant?: 'icon' | 'text';
-  onSuccess?: () => void;
   className?: string;
   size?: number;
 }
 
-const initialState: DeleteState = { type: 'idle' };
-
 export function DeleteDatasetButton({
-  datasetId,
   datasetTitle,
+  onConfirm,
+  isPending,
   variant = 'icon',
-  onSuccess,
   className = '',
   size = 18,
 }: DeleteDatasetButtonProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isPending, setIsPending] = useState(false);
-  const toast = useToast();
+  const [prevPending, setPrevPending] = useState(isPending);
 
-  const handleDeleteClick = () => setIsModalOpen(true);
-
-  const handleConfirm = async () => {
-    setIsPending(true);
-
-    const result = await deleteDatasetAction(datasetId, initialState);
-
-    if (result.type === 'success') {
-      toast.success(result.message || 'Dataset deleted successfully.');
-      setIsModalOpen(false);
-      if (onSuccess) onSuccess();
-    } else {
-      toast.error(result.error || 'Failed to delete dataset.');
+  if (isPending !== prevPending) {
+    setPrevPending(isPending);
+    if (prevPending && !isPending) {
       setIsModalOpen(false);
     }
+  }
 
-    setIsPending(false);
-  };
+  const handleDeleteClick = () => setIsModalOpen(true);
 
   return (
     <>
@@ -96,7 +80,7 @@ export function DeleteDatasetButton({
         confirmLabel={isPending ? 'Deleting...' : 'Delete'}
         cancelLabel="Cancel"
         isLoading={isPending}
-        onConfirm={handleConfirm}
+        onConfirm={onConfirm}
         onCancel={() => setIsModalOpen(false)}
       />
     </>
