@@ -191,7 +191,7 @@ export default function CreateDatasetForm() {
         onCancel={() => {
           setIsNavigating(true);
           startTransition(() => {
-            router.push('/datasets?view-mine');
+            router.push('/datasets?view=mine');
           });
         }}
       />
