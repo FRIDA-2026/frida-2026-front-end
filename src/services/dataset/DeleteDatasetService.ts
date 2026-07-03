@@ -1,17 +1,25 @@
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 
-export async function deleteDatasetService(datasetId: number) {
+export async function deleteDatasetService(datasetId: number, password: string) {
     try {
-        const response = await apiServerFetch(`/api/datasets/${datasetId}`, {
+        const response = await apiServerFetch(`/api/v1/datasets/${datasetId}`, {
             method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ password }),
             signal: AbortSignal.timeout(8000),
         });
 
         return response;
-    } catch (error) {
+    } catch (error: unknown) {
         if (error instanceof ApiServerError) {
-            if (error?.kind === 'auth' || error?.status === 401) {
-                throw new Error('Not logged in.');
+            if (error?.kind === 'auth') {
+                throw new Error('Session expired. Please log in again.');
+            }
+
+            if (error?.status === 422) {
+                throw new Error('Verify your password and try again.');
             }
 
             if (error?.kind === 'network') {
@@ -23,8 +31,6 @@ export async function deleteDatasetService(datasetId: number) {
             }
         }
 
-        throw new Error(
-            'Failed to delete the dataset. Try again later.'
-        );
+        throw new Error('Failed to delete the dataset. Try again later.');
     }
 }

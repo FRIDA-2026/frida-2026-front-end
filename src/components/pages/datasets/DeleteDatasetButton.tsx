@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 interface DeleteDatasetButtonProps {
   datasetTitle: string;
-  onConfirm: () => void;
+  onConfirm: (password: string) => void;
   isPending: boolean;
   variant?: 'icon' | 'text';
   className?: string;
@@ -25,15 +25,21 @@ export function DeleteDatasetButton({
 }: DeleteDatasetButtonProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [prevPending, setPrevPending] = useState(isPending);
+  const [password, setPassword] = useState('');
 
   if (isPending !== prevPending) {
     setPrevPending(isPending);
     if (prevPending && !isPending) {
       setIsModalOpen(false);
+      setPassword('');
     }
   }
 
   const handleDeleteClick = () => setIsModalOpen(true);
+
+  const handleConfirm = () => {
+    onConfirm(password);
+  };
 
   return (
     <>
@@ -80,9 +86,31 @@ export function DeleteDatasetButton({
         confirmLabel={isPending ? 'Deleting...' : 'Delete'}
         cancelLabel="Cancel"
         isLoading={isPending}
-        onConfirm={onConfirm}
-        onCancel={() => setIsModalOpen(false)}
-      />
+        isConfirmDisabled={!password}
+        onConfirm={handleConfirm}
+        onCancel={() => {
+          setIsModalOpen(false);
+          setPassword('');
+        }}
+      >
+        <div className="mt-4">
+          <label
+            htmlFor="delete-password"
+            className="block text-sm font-medium text-foreground mb-1"
+          >
+            Confirm your password
+          </label>
+          <input
+            id="delete-password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            placeholder="Enter your password"
+            disabled={isPending}
+          />
+        </div>
+      </ConfirmationModal>
     </>
   );
 }
