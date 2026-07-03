@@ -32,7 +32,7 @@ export default function LoginPage() {
   }, [state, refresh, router, toast, searchParams])
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+    <main className="h-full flex items-center justify-center p-4">
       <div className="animate-fade-up [animation-delay:200ms] max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold animate-fade-up [animation-delay:100ms] text-slate-900 tracking-tight">
