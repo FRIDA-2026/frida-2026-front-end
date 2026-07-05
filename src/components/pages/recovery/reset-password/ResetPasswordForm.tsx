@@ -28,7 +28,6 @@ export default function ResetPasswordForm() {
 
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  console.log(token)
 
   const [passwordField, setPasswordField] = useState<string>("");
 
@@ -99,14 +98,9 @@ export default function ResetPasswordForm() {
           </div>
 
           <input
-            hidden
-            readOnly
+            type="hidden"
             name="token"
-            value={
-              token
-                ? token
-                : ""
-            }
+            value={token ?? ""}
           />
       
           <Button
