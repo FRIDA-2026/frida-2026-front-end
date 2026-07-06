@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { AuthState } from "@/models/states/AuthState";
 import { sendRecoveryEmailSchema } from "@/schemas/recovery/sendRecoveryEmailSchema";
+import { sendRecoveryEmailRequest } from "@/services/password-recovery/sendRecoveryEmailRequest";
 
 export default async function handleSendSendRecoveryEmail(
   prevState: AuthState | null,
@@ -20,11 +21,10 @@ export default async function handleSendSendRecoveryEmail(
     };
   }
 
-  /*
   const { email } = validatedFields.data;
   
   try {
-    await passwordResetRequest({ email });
+    await sendRecoveryEmailRequest(email);
   } catch (e) {
     const error = e instanceof Error
       ? e.message
@@ -34,8 +34,6 @@ export default async function handleSendSendRecoveryEmail(
       error: error,
     };
   }
-  
-  */
 
   return {
     type: "success",
