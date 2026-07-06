@@ -14,12 +14,16 @@ export async function deleteDatasetService(datasetId: number, password: string) 
         return response;
     } catch (error: unknown) {
         if (error instanceof ApiServerError) {
-            if (error?.kind === 'auth') {
-                throw new Error('Session expired. Please log in again.');
-            }
-
             if (error?.status === 422) {
                 throw new Error('Verify your password and try again.');
+            }
+
+            if (error?.status === 401) {
+                throw new Error('You do not have permission to delete this dataset.');
+            }
+
+            if (error?.kind === 'auth') {
+                throw new Error('Session expired. Please log in again.');
             }
 
             if (error?.kind === 'network') {
