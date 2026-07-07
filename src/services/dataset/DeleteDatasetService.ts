@@ -19,7 +19,7 @@ export async function deleteDatasetService(datasetId: number, password: string) 
             }
 
             if (error?.status === 401) {
-                throw new Error('You do not have permission to delete this dataset.');
+                throw new Error('Incorrect password.');
             }
 
             if (error?.kind === 'auth') {
