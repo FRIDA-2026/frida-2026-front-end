@@ -41,8 +41,8 @@ export default function RootLayout({
               <div className="flex flex-col flex-1 w-full h-full">
                 <TopBar />
 
-                <main className="flex flex-1 overflow-y-auto justify-center">
-                  <div className="w-full h-full max-w-7xl px-5">
+                <main className="flex flex-col items-center flex-1 overflow-y-auto ">
+                  <div className="w-full min-h-full max-w-7xl px-5 pb-5 shrink-0">
                     {children}
                   </div>
                 </main>

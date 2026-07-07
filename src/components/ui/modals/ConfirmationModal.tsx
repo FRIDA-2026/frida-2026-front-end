@@ -1,16 +1,18 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from 'react';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
   title: string;
   message: string;
-  confirmLabel: string;
-  cancelLabel: string;
-  isLoading?: boolean; 
+  confirmLabel?: string;
+  cancelLabel?: string;
+  isLoading?: boolean;
+  isConfirmDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: ReactNode;
 }
 
 export default function ConfirmationModal({
@@ -20,8 +22,10 @@ export default function ConfirmationModal({
   confirmLabel,
   cancelLabel,
   isLoading = false,
+  isConfirmDisabled = false,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmationModalProps) {
   const [shouldAnimate, setShouldAnimate] = useState(false);
 
@@ -41,11 +45,13 @@ export default function ConfirmationModal({
     <div className="fixed inset-0 flex items-center justify-center z-40">
       <div
         className={`absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity duration-300 ${
-          shouldAnimate ? "opacity-100" : "opacity-0"}`}
+          shouldAnimate ? 'opacity-100' : 'opacity-0'
+        }`}
       />
-      
-      <div className={`relative z-10 flex flex-col gap-3 px-6 bg-white border border-slate-400 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${
-          shouldAnimate ? "animate-fade-up" : "opacity-0"
+
+      <div
+        className={`relative z-10 flex flex-col gap-3 px-6 bg-white border border-slate-400 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${
+          shouldAnimate ? 'animate-fade-up' : 'opacity-0'
         }`}
       >
         {/* Header */}
@@ -56,6 +62,7 @@ export default function ConfirmationModal({
         {/* Body */}
         <div className="py-5">
           <p>{message}</p>
+          {children && <div className="mt-4">{children}</div>}
         </div>
 
         {/* Footer */}
@@ -65,7 +72,9 @@ export default function ConfirmationModal({
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className={`py-3 px-4 border border-slate-400 rounded-sm transition-opacity ${isLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+              className={`py-3 px-4 border border-slate-400 rounded-sm transition-opacity ${
+                isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+              }`}
             >
               {cancelLabel}
             </button>
@@ -73,9 +82,12 @@ export default function ConfirmationModal({
             <button
               type="button"
               onClick={onConfirm}
-              disabled={isLoading}
+              disabled={isLoading || isConfirmDisabled}
               className={`py-3 px-4 rounded-sm bg-[#005FC9] text-white transition-opacity ${
-                isLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                isLoading || isConfirmDisabled
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'cursor-pointer'
+              }`}
             >
               {confirmLabel}
             </button>

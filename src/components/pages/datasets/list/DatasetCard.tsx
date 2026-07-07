@@ -33,7 +33,8 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
   const toast = useToast();
 
   const [deleteState, deleteAction, isDeleting] = useActionState(
-    deleteDatasetAction.bind(null, dataset.id),
+    (state: DeleteState, payload: string) =>
+      deleteDatasetAction(dataset.id, state, payload),
     initialDeleteState,
   );
 
@@ -47,7 +48,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
   }, [deleteState, toast, router]);
 
   return (
-    <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm  transition-shadow h-full overflow-hidden relative">
+    <div className="flex flex-col bg-card text-card-foreground rounded-xl border border-border shadow-sm transition-shadow h-full overflow-hidden relative">
       <div className="w-full h-40 bg-muted border-b border-border relative shrink-0 flex items-center justify-center overflow-hidden">
         <div className="absolute top-3 right-3 z-7">
           <DatasetStatusBadge status={dataset.status} />
@@ -95,7 +96,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
           </div>
         )}
 
-        <div className="flex  justify-between pt-4 border-t border-border mt-auto gap-2">
+        <div className="flex justify-between pt-4 border-t border-border mt-auto gap-2">
           <div className="flex flex-col">
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
               Registered by
@@ -144,7 +145,9 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
                 datasetTitle={dataset.title}
                 variant="icon"
                 isPending={isDeleting}
-                onConfirm={() => startTransition(() => deleteAction())}
+                onConfirm={(password) =>
+                  startTransition(() => deleteAction(password))
+                }
               />
             )}
           </div>

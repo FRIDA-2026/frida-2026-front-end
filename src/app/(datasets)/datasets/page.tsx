@@ -14,7 +14,7 @@ export default async function DatasetsPage({
 
   const parsedPage = Number(sp.page);
   const currentPage = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
-  const limit = 8;
+  const limit = 9;
   const offset = (currentPage - 1) * limit;
 
   const currentSearch = typeof sp.search === 'string' ? sp.search : '';
@@ -84,43 +84,41 @@ export default async function DatasetsPage({
             ))}
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 pt-10 border-t border-border mt-10">
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className={
-                  currentPage === 1
-                    ? 'pointer-events-none opacity-50'
-                    : 'cursor-pointer'
-                }
-              >
-                <Link href={getPageUrl(Math.max(1, currentPage - 1))}>
-                  <ChevronLeft className="h-4 w-4 mr-2" /> Previous
-                </Link>
-              </Button>
+          <div className="flex items-center justify-center gap-4 pt-10 border-t border-border mt-10">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className={
+                currentPage === 1
+                  ? 'pointer-events-none opacity-50'
+                  : 'cursor-pointer'
+              }
+            >
+              <Link href={getPageUrl(Math.max(1, currentPage - 1))}>
+                <ChevronLeft className="h-4 w-4 mr-2" /> Previous
+              </Link>
+            </Button>
 
-              <span className="text-sm font-medium text-muted-foreground">
-                Page {currentPage} of {totalPages}
-              </span>
+            <span className="text-sm font-medium text-muted-foreground">
+              Page {currentPage} of {totalPages}
+            </span>
 
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className={
-                  currentPage === totalPages
-                    ? 'pointer-events-none opacity-50'
-                    : 'cursor-pointer'
-                }
-              >
-                <Link href={getPageUrl(Math.min(totalPages, currentPage + 1))}>
-                  Next <ChevronRight className="h-4 w-4 ml-2" />
-                </Link>
-              </Button>
-            </div>
-          )}
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className={
+                currentPage === totalPages
+                  ? 'pointer-events-none opacity-50'
+                  : 'cursor-pointer'
+              }
+            >
+              <Link href={getPageUrl(Math.min(totalPages, currentPage + 1))}>
+                Next <ChevronRight className="h-4 w-4 ml-2" />
+              </Link>
+            </Button>
+          </div>
         </>
       )}
     </div>

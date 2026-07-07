@@ -37,7 +37,8 @@ export default function DatasetView({ dataset }: Props) {
   );
 
   const [deleteState, deleteAction, isDeleting] = useActionState(
-    deleteDatasetAction.bind(null, dataset.id),
+    (state: DeleteState, payload: string) =>
+      deleteDatasetAction(dataset.id, state, payload),
     initialDeleteState,
   );
 
@@ -156,7 +157,9 @@ export default function DatasetView({ dataset }: Props) {
               <DeleteDatasetButton
                 datasetTitle={dataset.title}
                 isPending={isDeleting}
-                onConfirm={() => startTransition(() => deleteAction())}
+                onConfirm={(password) =>
+                  startTransition(() => deleteAction(password))
+                }
                 className="h-12 w-12 rounded-lg shadow-md"
                 size={20}
               />
