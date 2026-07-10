@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DatasetStatusBadge } from './DatasetStatusBadge';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 
 interface DatasetCardProps {
   dataset: GetDatasetResponse;
@@ -110,7 +111,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {dataset.status === 'metadata_only' && (
+            {dataset.status === DatasetStatus.metadata_only && (
               <Button
                 asChild
                 variant="default"

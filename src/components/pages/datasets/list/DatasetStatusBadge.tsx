@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/shadcn/badge';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 
 interface DatasetStatusBadgeProps {
   status: string;
@@ -6,7 +7,7 @@ interface DatasetStatusBadgeProps {
 
 export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
   switch (status) {
-    case 'metadata_only':
+    case DatasetStatus.metadata_only:
       return (
         <Badge
           title="Metadata is registered. Upload the dataset file to begin anonymization."
@@ -15,7 +16,7 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
           Metadata Only
         </Badge>
       );
-    case 'processing':
+    case DatasetStatus.processing:
       return (
         <Badge
           title="The dataset is currently being anonymized. It will be available for download soon."
@@ -24,7 +25,7 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
           Processing
         </Badge>
       );
-    case 'processed':
+    case DatasetStatus.processed:
       return (
         <Badge
           title="The dataset has been successfully anonymized and is ready for download."
