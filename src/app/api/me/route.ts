@@ -7,8 +7,11 @@ import { z } from "zod";
 const meResponseSchema = z.object({
   id: z.number(),
   first_name: z.string(),
+  middle_name: z.string().nullable().optional(),
   last_name: z.string(),
   email: z.email(),
+  role: z.enum(['ADMIN', 'CLIENT']),
+  status: z.enum(['PENDING', 'ACTIVE', 'DISABLED', 'DELETED']),
 });
 
 export async function GET() {
@@ -31,8 +34,11 @@ export async function GET() {
     const safeUser = {
       id: parsed.data.id,
       first_name: parsed.data.first_name,
+      middle_name: parsed.data.middle_name ?? null,
       last_name: parsed.data.last_name,
       email: parsed.data.email,
+      role: parsed.data.role,
+      status: parsed.data.status,
     };
 
     return NextResponse.json(safeUser);
