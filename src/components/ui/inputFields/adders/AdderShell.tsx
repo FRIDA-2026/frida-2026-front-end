@@ -55,7 +55,7 @@ export default function AdderShell({ title, children, onSave, onOpen }: AdderShe
           >
             <div className="flex border-b py-5">
               <h1 className="font-semibold text-lg">Add {title}</h1>
-              <button type="button" className="ml-auto cursor-pointer" onClick={() => setIsOpen(false)}>x</button>
+              <button type="button" className="ml-auto cursor-pointer" onClick={() => setIsOpen(false)} aria-label="Close">x</button>
             </div>
 
             <div className="py-5">{children}</div>

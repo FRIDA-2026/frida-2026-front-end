@@ -37,11 +37,13 @@ export async function getDatasetsService(
     return data;
   } catch (error) {
     if (error instanceof ApiServerError) {
-      console.error(`[GET Datasets Error] HTTP Status: ${error.status}`);
-      console.error(`[GET Datasets Error] FastAPI Details:`, error.data);
+      if (process.env.NODE_ENV === 'development') {
+        console.error(`[GET Datasets Error] HTTP Status: ${error.status}`);
+        console.error(`[GET Datasets Error] FastAPI Details:`, error.data);
+      }
       throw error;
     }
-    console.error("[GET Datasets Error] Unexpected error:", error);
+    if (process.env.NODE_ENV === 'development') console.error("[GET Datasets Error] Unexpected error:", error);
     throw new Error("Internal error while trying to fetch the dataset list.");
   }
 }

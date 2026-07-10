@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import type { UserListPageProps } from "@/models/UserListPageProps"
 import { asString, asNumber } from "@/services/data-table/params"
 import { ApiServerError } from "@/lib/apiServerFetch";
+import { Suspense } from 'react';
 
 export default async function UserListPage({ searchParams }: UserListPageProps) {
   const sp = searchParams instanceof Promise ? await searchParams : searchParams ?? {};
@@ -43,15 +44,17 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
         User Management (userlist)
       </h1>
 
-      <TableWrapper
-        data={data.items}
-        total={data.total}
-        page={page}
-        perPage={perPage}
-        search={search}
-        sort={sort === "asc" || sort === "desc" ? sort : "asc"}
-        sortBy={sortBy} 
-      />
+      <Suspense fallback={<div className="h-64 animate-pulse bg-muted rounded-lg" />}>
+        <TableWrapper
+          data={data.items}
+          total={data.total}
+          page={page}
+          perPage={perPage}
+          search={search}
+          sort={sort === "asc" || sort === "desc" ? sort : "asc"}
+          sortBy={sortBy} 
+        />
+      </Suspense>
     </div>
   )
 }

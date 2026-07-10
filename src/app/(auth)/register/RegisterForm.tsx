@@ -36,7 +36,7 @@ export default function RegisterForm({
     setCharacterReq(value.length >= 8);
     setUpperCaseReq(/[A-Z]/.test(value));
     setLowerCaseReq(/[a-z]/.test(value));
-    setSpecialCharReq(/[!@#$%^&*]/.test(value));
+    setSpecialCharReq(/[!@#$%^&*(),.?"{}|<>]/.test(value));
     setNumberReq(/[0-9]/.test(value));
 
     setPasswordField(value);

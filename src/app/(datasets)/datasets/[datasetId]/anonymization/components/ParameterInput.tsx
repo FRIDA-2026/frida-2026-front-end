@@ -62,8 +62,8 @@ export default function ParameterInput({
         onBlur={onBlur}
         disabled={disabled}
         title={param.description || (disabled ? "Select columns and an algorithm to edit" : "")}
-        min={min as any}
-        max={max as any}
+        min={min !== undefined ? String(min) : undefined}
+        max={max !== undefined ? String(max) : undefined}
         step={isNumeric ? (isIntegerType ? "1" : "0.01") : undefined}
       />
 
