@@ -1,19 +1,23 @@
 export async function downloadDatasetService(datasetId: number) {
-    const response = await fetch(`/api/datasets/${datasetId}/download`);
+  let response: Response;
 
-    if (!response.ok) {
-        throw new Error('Error while downloading the dataset file.');
-    }
+  try {
+    response = await fetch(`/api/datasets/${datasetId}/download`);
+  } catch {
+    throw new Error('Failed to connect to server. Try again later.');
+  }
 
-    const blob = await response.blob();
-    const contentDisposition = response.headers.get('Content-Disposition');
-    let filename = `dataset-${datasetId}.csv`;
+  if (!response.ok) {
+    throw new Error('Error while downloading the dataset file.');
+  }
 
-    if (contentDisposition && contentDisposition.includes('filename=')) {
-        filename = contentDisposition
-            .split('filename=')[1]
-            .replace(/["']/g, '');
-    }
+  const blob = await response.blob();
+  const contentDisposition = response.headers.get('Content-Disposition');
+  let filename = `dataset-${datasetId}.csv`;
 
-    return { blob, filename };
+  if (contentDisposition && contentDisposition.includes('filename=')) {
+    filename = contentDisposition.split('filename=')[1].replace(/["']/g, '');
+  }
+
+  return { blob, filename };
 }

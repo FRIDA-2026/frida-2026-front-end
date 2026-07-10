@@ -53,7 +53,7 @@ export async function apiClientFetch<T>(
 
     const detail =
       typeof body === "object" && body !== null && "detail" in body
-        ? (body as any).detail
+        ? (body as Record<string, unknown>).detail
         : null;
 
     let errorMessage = `Request failed (${res.status}).`;

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/shadcn/button';
 import { getDatasetsService } from '@/services/dataset/getDatasetsService';
 import { ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 export default async function DatasetsPage({
   searchParams,
@@ -53,10 +54,12 @@ export default async function DatasetsPage({
           </p>
         </div>
 
-        <DatasetControls
-          currentView={currentView}
-          currentSearch={currentSearch}
-        />
+        <Suspense fallback={<div className="h-11" />}>
+          <DatasetControls
+            currentView={currentView}
+            currentSearch={currentSearch}
+          />
+        </Suspense>
       </div>
 
       {datasets.length === 0 ? (

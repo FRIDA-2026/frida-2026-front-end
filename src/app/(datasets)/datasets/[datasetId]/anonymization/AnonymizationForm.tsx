@@ -3,6 +3,7 @@ import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import AlgorithmSelector from './components/AlgorithmSelector';
 import ColumnsSelector from './components/ColumnsSelector';
@@ -24,6 +25,7 @@ export default function AnonymizationForm({
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
+  const router = useRouter();
   const [isPending, setIsPending] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -185,7 +187,7 @@ export default function AnonymizationForm({
 
       toast.success('Dataset started anonymization successfully!');
       await new Promise((r) => setTimeout(r, 1000));
-      window.location.href = '/datasets?view=all';
+      router.push('/datasets?view=all');
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',

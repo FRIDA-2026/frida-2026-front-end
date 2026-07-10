@@ -6,7 +6,6 @@ export async function logoutRequest(refreshToken: string): Promise<void> {
     try {
         await apiServerFetch("/api/v1/auth/logout", {
             method: "POST",
-            body: JSON.stringify({ refresh_token: refreshToken }),
             cache: "no-store",
             signal: AbortSignal.timeout(8000),
         });
