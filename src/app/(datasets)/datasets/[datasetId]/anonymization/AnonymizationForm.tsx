@@ -25,7 +25,6 @@ export default function AnonymizationForm({
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
-  const router = useRouter();
   const [isPending, setIsPending] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -187,7 +186,9 @@ export default function AnonymizationForm({
 
       toast.success('Dataset started anonymization successfully!');
       await new Promise((r) => setTimeout(r, 1000));
-      router.push('/datasets?view=all');
+      // ponytail: hard navigation needed — server state changed async by Celery,
+      // router.push SPA navigation may show stale RSC payload.
+      window.location.href = '/datasets?view=all';
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',
