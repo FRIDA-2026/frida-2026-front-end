@@ -3,15 +3,23 @@
 import { LoginResponse } from "@/models/LoginResponse";
 import { StoredCookies } from "@/models/auth/StoredCookies";
 import { cookies, headers } from "next/headers";
+// ponytail: secure cookies in production only when behind HTTPS
+async function isHttps(): Promise<boolean> {
+  try {
+    const h = await headers();
+    return h.get("x-forwarded-proto") === "https";
+  } catch {
+    return false;
+  }
+}
 
 export async function setAuthCookies(data: LoginResponse) {
   const cookieStore = await cookies();
-  const headersList = await headers();
-  const proto = headersList.get("x-forwarded-proto") ?? "http";
+  const secure = await isHttps();
 
   const baseOptions = {
     httpOnly: true,
-    secure: proto === "https",
+    secure,
     sameSite: "lax" as const,
     path: "/"
   };
