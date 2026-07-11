@@ -2,14 +2,16 @@
 
 import { LoginResponse } from "@/models/LoginResponse";
 import { StoredCookies } from "@/models/auth/StoredCookies";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export async function setAuthCookies(data: LoginResponse) {
   const cookieStore = await cookies();
+  const headersList = await headers();
+  const proto = headersList.get("x-forwarded-proto") ?? "http";
 
   const baseOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: proto === "https",
     sameSite: "lax" as const,
     path: "/"
   };

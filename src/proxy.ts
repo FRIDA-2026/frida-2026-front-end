@@ -68,9 +68,11 @@ export async function proxy(request: NextRequest) {
     request: { headers: requestHeaders },
   });
 
+  const proto = request.headers.get("x-forwarded-proto") ?? "http";
+
   const baseOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: proto === "https",
     sameSite: "lax" as const,
     path: "/"
   };
