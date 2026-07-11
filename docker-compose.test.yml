@@ -34,6 +34,12 @@ services:
   backend:
     build: ../frida-2026-back-end
     env_file: ./tests/.env.test
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-s", "http://localhost:8000/api/v1/health/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
     depends_on:
       db:    { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -44,8 +50,9 @@ services:
     build: .
     environment:
       BACKEND_URL: http://backend:8000
+      HOSTNAME: 0.0.0.0
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+      test: ["CMD", "curl", "-f", "-s", "http://localhost:3000"]
       interval: 5s
       timeout: 5s
       retries: 15
