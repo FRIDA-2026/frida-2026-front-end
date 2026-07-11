@@ -1,4 +1,5 @@
 import { UserDataset } from "../user";
+import { DatasetStatus } from "./DatasetStatus";
 import { Owner } from "./Owner";
 
 export interface GetDatasetResponse {
@@ -13,6 +14,6 @@ export interface GetDatasetResponse {
   image_url?: string,
   uploaded_by: UserDataset,
   is_deleted: boolean,
-  status: string,
+  status: DatasetStatus,
   anonymization_algorithm?: string,
 }

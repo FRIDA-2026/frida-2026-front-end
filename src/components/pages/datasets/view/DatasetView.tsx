@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DownloadButton } from './DownloadButton';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -124,7 +125,7 @@ export default function DatasetView({ dataset }: Props) {
           />
 
           <div className="flex flex-col sm:flex-row items-start gap-4 w-full">
-            {dataset.status === 'metadata_only' && (
+            {dataset.status === DatasetStatus.metadata_only && (
               <div className="flex-1 w-full">
                 <Link
                   href={`/datasets/${dataset.id}/anonymization`}
@@ -135,7 +136,7 @@ export default function DatasetView({ dataset }: Props) {
               </div>
             )}
 
-            {dataset.status === 'processing' && (
+            {dataset.status === DatasetStatus.processing && (
               <div className="flex-1 w-full">
                 <button
                   disabled
@@ -147,7 +148,7 @@ export default function DatasetView({ dataset }: Props) {
               </div>
             )}
 
-            {dataset.status === 'processed' && (
+            {dataset.status === DatasetStatus.processed && (
               <div className="flex-1 w-full">
                 <DownloadButton isDownloading={isDownloading} />
               </div>
