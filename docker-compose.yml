@@ -1,5 +1,9 @@
-# Frontend only. Infrastructure, backend, and workers are defined in the
-# root compose via `include`. This file is included from ../docker-compose.yml.
+# Front-end compose — includes backend services from ../frida-2026-back-end.
+# Dev:  docker compose up --build
+# Prod: docker compose -f docker-compose.yml up --build
+
+include:
+  - path: ../frida-2026-back-end/docker-compose.yaml
 
 services:
   frontend:
