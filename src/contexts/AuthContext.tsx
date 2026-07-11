@@ -72,8 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     fetchUser();
     const handleAuthExpire = () => {
-      // ponytail: only refresh if there was a session to expire,
-      // otherwise a 401 from /api/me on a logged-out 404 page loops forever
+      // Only refresh if a user session existed — without this guard,
+      // a 401 from /api/me on a logged-out 404 page triggers an infinite refresh loop
       if (!userRef.current) return;
       setUser(null);
       router.refresh();
