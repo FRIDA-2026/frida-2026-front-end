@@ -16,7 +16,12 @@ export async function downloadDatasetService(datasetId: number) {
   let filename = `dataset-${datasetId}.csv`;
 
   if (contentDisposition && contentDisposition.includes('filename=')) {
-    filename = contentDisposition.split('filename=')[1].replace(/["']/g, '');
+    const match = contentDisposition.match(/filename\*?=(?:UTF-8\'\')?"?([^"';]+)"?/);
+    if (match) {
+      filename = match[1];
+    } else {
+      filename = contentDisposition.split('filename=')[1].split(';')[0].replace(/["']/g, '').trim();
+    }
   }
 
   return { blob, filename };

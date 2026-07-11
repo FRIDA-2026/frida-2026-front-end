@@ -1,6 +1,6 @@
 "use server";
 
-import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
+import { apiServerFetch } from "@/lib/apiServerFetch";
 import type { GetUserResponse } from "@/models/GetUserResponse";
 
 export async function getMe(): Promise<GetUserResponse> {

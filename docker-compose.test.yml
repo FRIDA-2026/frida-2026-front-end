@@ -44,7 +44,14 @@ services:
     build: .
     environment:
       BACKEND_URL: http://backend:8000
-    depends_on: [backend]
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    depends_on:
+      backend: { condition: service_healthy }
     networks: [test-net]
 
   playwright:
@@ -54,7 +61,8 @@ services:
     environment:
       BASE_URL: http://frontend:3000
       BACKEND_URL: http://backend:8000
-    depends_on: [frontend]
+    depends_on:
+      frontend: { condition: service_healthy }
     networks: [test-net]
 
 networks:

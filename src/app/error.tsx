@@ -11,7 +11,9 @@ export default function RootError({
     <div className="flex flex-col items-center justify-center min-h-screen gap-4">
       <h2 className="text-xl font-semibold">Something went wrong</h2>
       <p className="text-muted-foreground text-sm">
-        {error.message || 'An unexpected error occurred.'}
+        {process.env.NODE_ENV === 'development'
+          ? error.message
+          : 'An unexpected error occurred. Please try again.'}
       </p>
       <button
         onClick={() => reset()}

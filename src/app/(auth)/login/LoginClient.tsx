@@ -75,12 +75,13 @@ export default function LoginClient() {
               }
             />
             <span className="w-fit">
-              <a
+              <button
+                type="button"
                 onClick={() => router.push("/recovery")}
-                className="text-blue-600 hover:cursor-pointer hover:underline"
+                className="text-blue-600 hover:cursor-pointer hover:underline bg-transparent border-none p-0 font-inherit"
               >
                 Forgot your password?
-              </a>
+              </button>
             </span>
           </div>
           <SignInButton isPending={isPending} />

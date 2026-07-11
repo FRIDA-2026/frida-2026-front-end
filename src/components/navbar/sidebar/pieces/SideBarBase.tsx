@@ -38,6 +38,7 @@ export default function SideBarBase({ children }: SideBarProps) {
           hover:cursor-pointer"
           onClick={() => setExpanded(!expanded)}
           aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          type="button"
         >
           {expanded ? <ChevronFirst /> : <ChevronLast />}
         </button>
