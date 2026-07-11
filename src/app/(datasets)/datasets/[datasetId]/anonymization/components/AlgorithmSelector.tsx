@@ -32,6 +32,7 @@ export default function AlgorithmSelector({
         value={algorithm}
         onChange={(e) => onAlgorithmChange(e.target.value)}
         title="Select the desired algorithm"
+        aria-label="Anonymization algorithm"
       >
         <option value="" disabled>Select</option>
         {algorithms.map((item) => (

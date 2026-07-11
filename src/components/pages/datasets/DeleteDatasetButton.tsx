@@ -4,7 +4,7 @@ import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface DeleteDatasetButtonProps {
   datasetTitle: string;
@@ -27,13 +27,13 @@ export function DeleteDatasetButton({
   const [prevPending, setPrevPending] = useState(isPending);
   const [password, setPassword] = useState('');
 
-  if (isPending !== prevPending) {
-    setPrevPending(isPending);
+  useEffect(() => {
     if (prevPending && !isPending) {
       setIsModalOpen(false);
       setPassword('');
     }
-  }
+    setPrevPending(isPending);
+  }, [isPending, prevPending]);
 
   const handleDeleteClick = () => setIsModalOpen(true);
 

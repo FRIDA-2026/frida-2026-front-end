@@ -1,0 +1,22 @@
+# Dev overrides — hot-reload backend, dev-server frontend, seed data.
+# Auto-applied by `docker compose up`.
+
+services:
+  web_app:
+    environment:
+      RELOAD: "true"
+      RUN_SEED_DATA: "true"
+      DEBUG: "true"
+    volumes:
+      - ../frida-2026-back-end/app:/app/app
+
+  frontend:
+    build:
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./next.config.ts:/app/next.config.ts
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./postcss.config.mjs:/app/postcss.config.mjs
+      - ./eslint.config.mjs:/app/eslint.config.mjs

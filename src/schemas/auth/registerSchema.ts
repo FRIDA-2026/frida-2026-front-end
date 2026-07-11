@@ -8,7 +8,7 @@ export const registerSchema = z.object({
     password: z.string().min(8, {message: "Password must be at least 8 characters long"}).max(128, "Password must not exceed 128 characters")
     .refine((password) => /[A-Z]/.test(password), {message: "Password must contain at least one uppercase letter"})
     .refine((password) => /[0-9]/.test(password), {message: "Password must contain at least one number"})
-    .refine((password) => /[!@#$%^&*]/.test(password), {message: "Password must contain at least one special character"}),
+    .refine((password) => /[!@#$%^&*(),.?"{}|<>]/.test(password), {message: "Password must contain at least one special character"}),
     password_confirmation: z.string(),
     security_question: z.string().min(5, "Security question must have at least 5 characters").max(255, "Security question must not exceed 255 characters"),
     security_answer: z.string().min(5, "Security answer must have at least 5 characters").max(128, "Security answer must not exceed 128 characters"),

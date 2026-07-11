@@ -37,6 +37,8 @@ export default function SideBarBase({ children }: SideBarProps) {
           className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 
           hover:cursor-pointer"
           onClick={() => setExpanded(!expanded)}
+          aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          type="button"
         >
           {expanded ? <ChevronFirst /> : <ChevronLast />}
         </button>

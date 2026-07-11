@@ -185,6 +185,8 @@ export default function AnonymizationForm({
 
       toast.success('Dataset started anonymization successfully!');
       await new Promise((r) => setTimeout(r, 1000));
+      // ponytail: hard navigation needed — server state changed async by Celery,
+      // router.push SPA navigation may show stale RSC payload.
       window.location.href = '/datasets?view=all';
     } catch (error) {
       toast.error(
