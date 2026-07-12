@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./number-input-fix.css";
 import { ToastProvider } from "@/components/ui/alerts/toastNotification/Toast";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { StoredCookies } from "@/models/auth/StoredCookies";
 import SideBar from "@/components/navbar/sidebar/SideBar";
 import TopBar from "@/components/navbar/topbar/TopBar";
 
@@ -22,18 +24,21 @@ export const metadata: Metadata = {
   description: "Dataset anonymization system",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const store = await cookies();
+  const initialAuthenticated = !!store.get(StoredCookies.access_token)?.value;
+
   return (
     <html lang="en">
       <body
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
       >
-        <AuthProvider>
+        <AuthProvider initialAuthenticated={initialAuthenticated}>
           <ToastProvider>
             <div className="h-screen flex overflow-hidden">
               

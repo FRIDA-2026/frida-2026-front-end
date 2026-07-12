@@ -1,5 +1,7 @@
 'use client';
 
+import { flushSync } from "react-dom";
+
 import { handleLogout } from '@/actions/auth/handleLogout';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import type { User } from '@/models/user';
@@ -25,9 +27,9 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, initialAuthenticated = false }: { children: ReactNode; initialAuthenticated?: boolean }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialAuthenticated);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -51,11 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    setUser(null);
+    flushSync(() => setUser(null));
     await handleLogout();
-    router.push('/login');
-    router.refresh();
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     const publicRoutes = ['/login', '/register', '/activate'];
@@ -86,12 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const contextValue = useMemo(
     () => ({
       user,
-      isAuthenticated: !!user,
+      isAuthenticated: initialAuthenticated || !!user,
       isLoading,
       refresh: fetchUser,
       logout,
     }),
-    [user, isLoading, fetchUser, logout],
+    [user, isLoading, fetchUser, logout, initialAuthenticated],
   );
 
   return (
