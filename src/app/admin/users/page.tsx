@@ -40,8 +40,8 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-center">
-        User Management (userlist)
+      <h1 className="text-xl font-semibold">
+        User Management
       </h1>
 
       <Suspense fallback={<div className="h-64 animate-pulse bg-muted rounded-lg" />}>
