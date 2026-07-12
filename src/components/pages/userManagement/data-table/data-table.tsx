@@ -1,13 +1,14 @@
 'use client';
 
-import * as React from 'react';
 import type { DataTableProps } from '@/models/dataTableProps';
 import {
   flexRender,
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
+import * as React from 'react';
 import { Button } from '../../../ui/shadcn/button';
+import { Input } from '../../../ui/shadcn/input';
 import {
   Table,
   TableBody,
@@ -16,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from '../../../ui/shadcn/table';
-import { Input } from '../../../ui/shadcn/input';
 
 export function DataTable<TData>({
   columns,
@@ -35,6 +35,7 @@ export function DataTable<TData>({
   onPrevPage,
   onNextPage,
 }: DataTableProps<TData>) {
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,

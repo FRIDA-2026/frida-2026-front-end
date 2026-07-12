@@ -1,12 +1,12 @@
-import { NextResponse } from "next/server";
-import type { ZodType } from "zod";
+import { NextResponse } from 'next/server';
+import type { ZodType } from 'zod';
 
-import { proportionalSchema } from "@/schemas/anonymization/proportionalSchema";
-import { structureAwareSchema } from "@/schemas/anonymization/structureAwareSchema";
-import { kAnonymitySchema } from "@/schemas/anonymization/kAnonymitySchema";
-import { differentialPrivacySchema } from "@/schemas/anonymization/differentialPrivacySchema";
+import { differentialPrivacySchema } from '@/schemas/anonymization/differentialPrivacySchema';
+import { kAnonymitySchema } from '@/schemas/anonymization/kAnonymitySchema';
+import { proportionalSchema } from '@/schemas/anonymization/proportionalSchema';
+import { structureAwareSchema } from '@/schemas/anonymization/structureAwareSchema';
 
-import { runAnonymizationRequest } from "@/services/dataset/AnonymizationService";
+import { runAnonymizationRequest } from '@/services/dataset/AnonymizationService';
 
 type ValidationResult = {
   isValid: boolean;
@@ -20,13 +20,13 @@ type Handler = {
     datasetId: number,
     file: File,
     selectedColumns: string[],
-    params: Record<string, number>
-  ) => Promise<any>;
+    params: Record<string, number>,
+  ) => Promise<unknown>;
 };
 
 function validate(
   schema: ZodType,
-  params: Record<string, number>
+  params: Record<string, number>,
 ): ValidationResult {
   const result = schema.safeParse(params);
 
@@ -35,9 +35,9 @@ function validate(
       isValid: false,
       response: NextResponse.json(
         {
-          message: result.error.issues[0]?.message ?? "Invalid parameters.",
+          message: result.error.issues[0]?.message ?? 'Invalid parameters.',
         },
-        { status: 400 }
+        { status: 400 },
       ),
     };
   }
@@ -47,13 +47,13 @@ function validate(
 
 const handlers: Record<string, Handler> = {
   proportional: {
-    name: "proportional",
+    name: 'proportional',
     validateLocal: (params) => validate(proportionalSchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
       runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        algorithm: "proportional",
+        algorithm: 'proportional',
         params: {
           alpha: params.alpha,
         },
@@ -61,13 +61,13 @@ const handlers: Record<string, Handler> = {
   },
 
   structure_aware: {
-    name: "structure_aware",
+    name: 'structure_aware',
     validateLocal: (params) => validate(structureAwareSchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
       runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        algorithm: "structure-aware",
+        algorithm: 'structure-aware',
         params: {
           p: params.p,
           q: params.q,
@@ -76,13 +76,13 @@ const handlers: Record<string, Handler> = {
   },
 
   k_anonymity: {
-    name: "k_anonymity",
+    name: 'k_anonymity',
     validateLocal: (params) => validate(kAnonymitySchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
       runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        algorithm: "k-anonymity",
+        algorithm: 'k-anonymity',
         params: {
           k: params.k,
         },
@@ -90,13 +90,13 @@ const handlers: Record<string, Handler> = {
   },
 
   differential_privacy: {
-    name: "differential_privacy",
+    name: 'differential_privacy',
     validateLocal: (params) => validate(differentialPrivacySchema, params),
     run: async (datasetId, file, selectedColumns, params) =>
       runAnonymizationRequest(datasetId, {
         file,
         columns: selectedColumns,
-        algorithm: "differential-privacy",
+        algorithm: 'differential-privacy',
         params: {
           epsilon: params.epsilon,
         },
