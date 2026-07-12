@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     // from /api/v1/anonymization/algorithms.
     const result = await handler.run(datasetId, fileRaw, selectedColumns, params);
 
-    return NextResponse.json({ ok: true, result });
+    return NextResponse.json({ ok: true, task_id: result?.task_id, result });
   } catch (error) {
     if (error instanceof ApiServerError) {
       if (error.kind === "auth") {

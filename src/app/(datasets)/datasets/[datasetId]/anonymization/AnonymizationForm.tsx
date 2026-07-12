@@ -3,6 +3,7 @@ import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import TaskProgress from '@/components/ui/TaskProgress';
 import { useEffect, useMemo, useState } from 'react';
 import AlgorithmSelector from './components/AlgorithmSelector';
 import ColumnsSelector from './components/ColumnsSelector';
@@ -25,6 +26,7 @@ export default function AnonymizationForm({
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [isPending, setIsPending] = useState(false);
+  const [submittedTaskId, setSubmittedTaskId] = useState<string | null>(null);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
@@ -174,7 +176,7 @@ export default function AnonymizationForm({
 
     try {
       setIsPending(true);
-      await apiClientFetch<{ ok: boolean; message?: string }>(
+      const res = await apiClientFetch<{ ok: boolean; task_id?: string; message?: string }>(
         '/api/anonymization/submit',
         {
           method: 'POST',
@@ -183,11 +185,14 @@ export default function AnonymizationForm({
         },
       );
 
-      toast.success('Dataset started anonymization successfully!');
-      await new Promise((r) => setTimeout(r, 1000));
-      // ponytail: hard navigation needed — server state changed async by Celery,
-      // router.push SPA navigation may show stale RSC payload.
-      window.location.href = '/datasets?view=all';
+      toast.success('Dataset sent for anonymization!');
+
+      if (res.task_id) {
+        setSubmittedTaskId(res.task_id);
+      } else {
+        await new Promise((r) => setTimeout(r, 1000));
+        window.location.href = '/datasets?view=all';
+      }
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',
@@ -198,7 +203,8 @@ export default function AnonymizationForm({
   }
 
   return (
-    <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
+    <>
+      <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
       <section className="flex flex-col gap-3">
         <p className="font-semibold">Select CSV File*</p>
         <DatasetUploader
@@ -256,7 +262,7 @@ export default function AnonymizationForm({
       <div className="flex items-center justify-end pt-2">
         <button
           type="submit"
-          disabled={!canSave}
+          disabled={!canSave || !!submittedTaskId}
           className={
             canSave
               ? 'w-full rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg hover:cursor-pointer'
@@ -274,5 +280,10 @@ export default function AnonymizationForm({
         </button>
       </div>
     </form>
+
+    {submittedTaskId && (
+      <TaskProgress taskId={submittedTaskId} />
+    )}
+    </>
   );
 }
