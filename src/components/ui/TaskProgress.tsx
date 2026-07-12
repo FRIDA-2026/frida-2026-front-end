@@ -16,6 +16,7 @@ type TaskData = {
 };
 
 const STAGE_LABELS: Record<string, string> = {
+  queued: 'Queued for processing...',
   validating: 'Validating file...',
   processing: 'Processing dataset...',
   anonymizing: 'Anonymizing data...',
@@ -67,6 +68,8 @@ export default function TaskProgress({ taskId }: { taskId: string }) {
   const stageLabel = STAGE_LABELS[stage] || 'Processing...';
   const isDone = data?.status === 'SUCCESS';
   const isFailed = data?.status === 'FAILURE';
+  // ponytail: never show 0 bar width — looks stuck even when queued
+  const barWidth = Math.max(progress || (data?.status === 'PENDING' ? 2 : 0), 2);
 
   return (
     <div className="rounded-xl border border-border bg-card p-6 space-y-4">
@@ -82,7 +85,7 @@ export default function TaskProgress({ taskId }: { taskId: string }) {
           className={`h-full rounded-full transition-all duration-500 ${
             isFailed ? 'bg-destructive' : 'bg-[#005FC9]'
           }`}
-          style={{ width: `${Math.max(progress, 5)}%` }}
+          style={{ width: `${barWidth}%` }}
         />
       </div>
 
