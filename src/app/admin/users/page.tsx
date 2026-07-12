@@ -40,7 +40,7 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">
+      <h1 className="text-3xl font-bold tracking-tight">
         User Management
       </h1>
 

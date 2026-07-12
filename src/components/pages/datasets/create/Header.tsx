@@ -6,7 +6,7 @@ type Props = {
 export default function Header({ title = "Dataset Creation", description }: Props) {
   return (
     <div className="border-b border-slate-200 pb-4">
-      <h1 className="font-bold text-xl">{title}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       {description ? <p className="mt-2 text-sm text-slate-600">{description}</p> : null}
     </div>
   )
