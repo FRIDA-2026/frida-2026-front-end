@@ -4,7 +4,7 @@ import { StoredCookies } from "@/models/auth/StoredCookies";
 
 export default async function Home() {
   const store = await cookies();
-  const role = store.get(StoredCookies.role)?.value;
+  const token = store.get(StoredCookies.access_token)?.value;
 
-  redirect(role ? "/datasets" : "/login");
+  redirect(token ? "/datasets" : "/login");
 }
