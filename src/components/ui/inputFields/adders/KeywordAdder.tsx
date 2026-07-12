@@ -4,9 +4,14 @@ import { AdderProps } from "../../../pages/datasets/create/ItemContainer";
 export default function KeywordAdder({ items, setItems }: AdderProps<string>) {
   const [input, setInput] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const prevLengthRef = useRef(items.length);
 
   useEffect(() => {
-    if (inputRef.current) inputRef.current.focus();
+    // Only focus when items grow (add), not shrink (delete)
+    if (items.length > prevLengthRef.current && inputRef.current) {
+      inputRef.current.focus();
+    }
+    prevLengthRef.current = items.length;
   }, [items.length]);
 
   function add(value: string) {
@@ -44,7 +49,7 @@ export default function KeywordAdder({ items, setItems }: AdderProps<string>) {
         value={input}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        placeholder="Type and press Enter or comma to add"
+        aria-label="Add keyword"
         className="flex-1 border border-slate-400 rounded-lg px-4 py-3 text-slate-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
       />
       <button
