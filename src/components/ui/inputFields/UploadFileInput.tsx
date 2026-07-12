@@ -51,15 +51,31 @@ export default function UploadFileInput({ label, file, setFile, error, errorDeta
         accept="image/jpg, image/jpeg, image/png"
         onChange={handleCoverImage}
       />
-      <button
-        className={error ? baseClasses + errorBorders : baseClasses + normalBorders}
-        type="button"
-        onClick={() => inputRef.current?.click()}
-      >
-        <p className="text-slate-400 font-semibold">
-          {file ? file.name : "Click to upload a cover image (jpg, jpeg or png)."}
-        </p>
-      </button>
+      <div className="relative">
+        <button
+          className={error ? baseClasses + errorBorders : baseClasses + normalBorders}
+          type="button"
+          onClick={() => inputRef.current?.click()}
+        >
+          <p className="text-slate-400 font-semibold">
+            {file ? file.name : "Click to upload a cover image (jpg, jpeg or png)."}
+          </p>
+        </button>
+        {file && (
+          <button
+            type="button"
+            onClick={() => {
+              setFile(null);
+              lastFileRef.current = null;
+              if (inputRef.current) inputRef.current.value = "";
+            }}
+            className="absolute top-2 right-2 bg-red-100 text-red-600 rounded-full w-7 h-7 flex items-center justify-center text-sm hover:bg-red-200 cursor-pointer"
+            aria-label="Remove cover image"
+          >
+            ✕
+          </button>
+        )}
+      </div>
       {error && errorDetails ? (
         <p className="text-red-500 text-sm">{errorDetails}</p>
       ) : null}
