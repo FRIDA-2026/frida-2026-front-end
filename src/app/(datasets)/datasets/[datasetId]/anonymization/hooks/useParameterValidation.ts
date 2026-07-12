@@ -1,4 +1,5 @@
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import { useMemo } from 'react';
 
 interface UseParameterValidationProps {
   selectedAlgorithm: AnonymizationAlgorithm | undefined;
@@ -237,12 +238,16 @@ export function useParameterValidation({
     return touchedFields.has(paramName) || submitAttempted;
   };
 
-  return {
-    isNumericParam,
-    isParamWithinConstraints,
-    getParamErrorMessage,
-    formatConstraintRange,
-    formatParamPlaceholder,
-    shouldShowParamError,
-  };
+  return useMemo(
+    () => ({
+      isNumericParam,
+      isParamWithinConstraints,
+      getParamErrorMessage,
+      formatConstraintRange,
+      formatParamPlaceholder,
+      shouldShowParamError,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedAlgorithm, params],
+  );
 }

@@ -12,7 +12,6 @@ interface AlgorithmSelectorProps {
 export default function AlgorithmSelector({
   algorithms,
   algorithm,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   canChooseAlgorithm,
   selectedAlgorithm,
   onAlgorithmChange,
@@ -32,6 +31,7 @@ export default function AlgorithmSelector({
         onChange={(e) => onAlgorithmChange(e.target.value)}
         title="Select the desired algorithm"
         aria-label="Anonymization algorithm"
+        disabled={!canChooseAlgorithm}
       >
         <option value="" disabled>
           Select

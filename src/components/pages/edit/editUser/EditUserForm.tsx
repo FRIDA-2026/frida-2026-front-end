@@ -15,8 +15,10 @@ interface EditUserFormProps {
   isSelf: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
+export default function EditUserForm({
+  user,
+  isSelf: _isSelf,
+}: EditUserFormProps) {
   const handleUpdateWithId = handleUpdate.bind(null, user.id);
   const [state, formAction, isPending] = useActionState(
     handleUpdateWithId,

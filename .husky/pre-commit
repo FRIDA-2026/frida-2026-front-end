@@ -13,7 +13,7 @@ elif command -v docker >/dev/null 2>&1; then
   echo "Note: Since the container does not have Git installed to read 'lint-staged', the entire project will be validated."
   
   # Uses 'run --rm' to spin up a temporary container, run validations, and remove it.
-  docker compose run --rm --no-deps frontend sh -c "npm run type-check && npx eslint ." || exit 1
+  docker compose run --rm --no-deps -v "$(pwd)/next-env.d.ts:/app/next-env.d.ts:ro" frontend sh -c "npm run type-check && npx eslint ." || exit 1
 
 # 3. If neither is available
 else
