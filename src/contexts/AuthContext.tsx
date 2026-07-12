@@ -30,6 +30,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children, initialAuthenticated = false }: { children: ReactNode; initialAuthenticated?: boolean }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialAuthenticated);
+  const [authResolved, setAuthResolved] = useState<boolean>(false);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -49,6 +50,7 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
       setUser(null);
     } finally {
       setIsLoading(false);
+      setAuthResolved(true);
     }
   }, []);
 
@@ -86,12 +88,12 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
   const contextValue = useMemo(
     () => ({
       user,
-      isAuthenticated: initialAuthenticated || !!user,
+      isAuthenticated: authResolved ? !!user : initialAuthenticated,
       isLoading,
       refresh: fetchUser,
       logout,
     }),
-    [user, isLoading, fetchUser, logout, initialAuthenticated],
+    [user, isLoading, authResolved, fetchUser, logout, initialAuthenticated],
   );
 
   return (
