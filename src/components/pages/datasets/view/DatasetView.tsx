@@ -17,6 +17,7 @@ import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DownloadButton } from './DownloadButton';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
+import DatasetPreview from './DatasetPreview';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -168,6 +169,12 @@ export default function DatasetView({ dataset }: Props) {
           </div>
         </div>
       </form>
+
+      {dataset.status === DatasetStatus.processed && (
+        <section className="pt-4 border-t border-border">
+          <DatasetPreview datasetId={dataset.id} />
+        </section>
+      )}
     </div>
   );
 }
