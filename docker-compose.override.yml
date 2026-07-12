@@ -10,6 +10,14 @@ services:
     volumes:
       - ../frida-2026-back-end/app:/app/app
 
+  worker_large:
+    volumes:
+      - ../frida-2026-back-end/app:/app/app
+
+  worker_small:
+    volumes:
+      - ../frida-2026-back-end/app:/app/app
+
   frontend:
     build:
       dockerfile: Dockerfile.dev

@@ -12,7 +12,7 @@ export default async function EditMePage() {
     if (e instanceof ApiServerError && e.kind === "auth") {
       return (
         <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-slate-500">
+          <p className="text-muted-foreground">
             Please log in to view your profile.
           </p>
         </div>
@@ -21,7 +21,7 @@ export default async function EditMePage() {
 
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="text-slate-500">
+        <p className="text-muted-foreground">
           Unable to load profile. Please try again later.
         </p>
       </div>
