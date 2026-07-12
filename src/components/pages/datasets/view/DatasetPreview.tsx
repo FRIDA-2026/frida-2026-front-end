@@ -25,6 +25,8 @@ export default function DatasetPreview({ datasetId }: { datasetId: number }) {
   const [data, setData] = useState<PreviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [colPage, setColPage] = useState(0);
+  const COLUMNS_PER_PAGE = 6;
 
   useEffect(() => {
     let cancelled = false;
@@ -127,9 +129,17 @@ export default function DatasetPreview({ datasetId }: { datasetId: number }) {
 
       {/* Column Statistics */}
       <section>
-        <h3 className="text-lg font-semibold mb-3">Column Statistics</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-semibold">Column Statistics</h3>
+          <ColumnPagination
+            current={colPage}
+            total={Math.ceil(columns.length / COLUMNS_PER_PAGE)}
+            onPrev={() => setColPage((p) => Math.max(0, p - 1))}
+            onNext={() => setColPage((p) => Math.min(Math.ceil(columns.length / COLUMNS_PER_PAGE) - 1, p + 1))}
+          />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {columns.map((col) => (
+          {columns.slice(colPage * COLUMNS_PER_PAGE, (colPage + 1) * COLUMNS_PER_PAGE).map((col) => (
             <div key={col.name} className="rounded-lg border border-border bg-card p-4 space-y-2">
               <div className="flex items-center gap-2">
                 <span className="font-medium truncate" title={col.name}>{col.name}</span>
@@ -200,4 +210,40 @@ function formatNum(n: number | null): string {
   if (n === null || n === undefined) return '—';
   if (Number.isInteger(n)) return n.toLocaleString();
   return n.toFixed(2);
+}
+
+function ColumnPagination({
+  current,
+  total,
+  onPrev,
+  onNext,
+}: {
+  current: number;
+  total: number;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  if (total <= 1) return null;
+
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <button
+        onClick={onPrev}
+        disabled={current === 0}
+        className="px-2 py-1 rounded border border-border hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+      >
+        ←
+      </button>
+      <span className="text-muted-foreground">
+        {current + 1} / {total}
+      </span>
+      <button
+        onClick={onNext}
+        disabled={current >= total - 1}
+        className="px-2 py-1 rounded border border-border hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+      >
+        →
+      </button>
+    </div>
+  );
 }

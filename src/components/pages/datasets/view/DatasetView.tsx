@@ -1,10 +1,8 @@
 'use client';
 
 import Header from '@/components/pages/datasets/create/Header';
-import ItemContainer from '@/components/pages/datasets/create/ItemContainer';
-import FormInputField from '@/components/ui/inputFields/FormInputField';
 import { useAuth } from '@/contexts/AuthContext';
-import { formatDatasetOwners, resolveDisplayMethod } from '@/lib/utils';
+import { resolveDisplayMethod } from '@/lib/utils';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import DatasetPreview from './DatasetPreview';
@@ -15,7 +13,6 @@ type Props = {
 };
 
 export default function DatasetView({ dataset }: Props) {
-  const owners = formatDatasetOwners(dataset.owners);
   const displayMethod = resolveDisplayMethod(dataset);
   const auth = useAuth();
 
@@ -29,60 +26,71 @@ export default function DatasetView({ dataset }: Props) {
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Main content */}
         <div className="flex-1 min-w-0 space-y-8">
-          <div className="flex flex-col gap-8">
-            <FormInputField
-              name="title"
-              label="Title"
-              error={false}
-              value={dataset.title}
-              disabled
-            />
+          {/* Metadata card */}
+          <div className="rounded-xl border border-border bg-card p-6 space-y-6">
+            {/* Title */}
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">{dataset.title}</h2>
+            </div>
 
-            <FormInputField
-              name="abstract"
-              label="Abstract"
-              error={false}
-              isTextArea={true}
-              value={dataset.abstract}
-              disabled
-            />
+            {/* Abstract */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Abstract</h3>
+              <p className="text-sm text-foreground leading-relaxed">{dataset.abstract}</p>
+            </div>
 
-            <FormInputField
-              name="description"
-              label="Description"
-              error={false}
-              isTextArea={true}
-              value={dataset.description}
-              disabled
-            />
+            {/* Description */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Description</h3>
+              <p className="text-sm text-foreground leading-relaxed">{dataset.description}</p>
+            </div>
 
-            <ItemContainer<string>
-              title="Keywords"
-              items={dataset.keywords}
-              renderItems={(keyword) => <p>{keyword}</p>}
-              error={false}
-              readOnly={true}
-              itemLabel="Name"
-              deleteLabel="Delete"
-            />
+            {/* Keywords */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Keywords · {dataset.keywords.length}
+              </h3>
+              <div className="flex flex-wrap gap-1.5">
+                {dataset.keywords.map((kw) => (
+                  <span
+                    key={kw}
+                    className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border"
+                  >
+                    {kw}
+                  </span>
+                ))}
+              </div>
+            </div>
 
-            <ItemContainer<string>
-              title="Owners"
-              items={owners}
-              renderItems={(owner) => <p>{owner}</p>}
-              error={false}
-              readOnly={true}
-              itemLabel="Name"
-              deleteLabel="Delete"
-            />
+            {/* Owners */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Owners · {dataset.owners.length}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {dataset.owners.map((owner, i) => (
+                  <div
+                    key={i}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-sm"
+                  >
+                    <span className="font-medium">{owner.first_name} {owner.last_name}</span>
+                    {owner.orcid_id && (
+                      <span className="text-xs text-muted-foreground font-mono">{owner.orcid_id}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
 
-            <FormInputField
-              name="anonymization-method"
-              label="Anonymization method"
-              error={false}
-              value={displayMethod}
-              disabled
-            />
+            {/* Method */}
+            {displayMethod !== '—' && (
+              <div className="pt-2 border-t border-border">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Method</h3>
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                  {displayMethod}
+                </span>
+              </div>
+            )}
           </div>
 
           {dataset.status === DatasetStatus.processed && (
