@@ -1,46 +1,40 @@
-# FRIDA 2026 — Front-End
+# Frida 2026 — Front-end
 
-Next.js 16 front-end for the FRIDA anonymized data repository.
+Next.js 16 frontend with Tailwind CSS.
 
-## Quick Start (Dev)
+## Stack
+
+**Node 22** | Next.js 16 (Turbopack) | Tailwind CSS 4 | shadcn/ui
+
+## Setup
 
 ```bash
-docker compose up --build
+npm install
 ```
 
-Opens at `http://localhost:3000`. Backend API at `http://localhost:8000`.
-Hot-reload on both. Backend seeds `client@client.com`/`client` and `admin@admin.com`/`admin`.
-
-## Production
+## Run
 
 ```bash
-docker compose -f docker-compose.yml up --build
+# Docker (recommended)
+docker compose up -d
+
+# or local
+npm run dev
 ```
 
-Multi-stage build, no source mounts, no reload.
-
-## E2E Tests
+## Tests
 
 ```bash
+# Full e2e suite (Docker Compose — backend, DB, Playwright)
 npm run test:e2e
+
+# Clean up containers after tests
+npm run test:e2e:down
 ```
 
-Spins up all services, runs Playwright, tears down. See `TESTS.md`.
+Open `http://localhost:3000` — seeded users:
 
-## Services
-
-| Service | Port | Container |
+| Email | Password | Role |
 |---|---|---|
-| Frontend (Next.js) | 3000 | `frida-frontend` |
-| Backend (FastAPI) | 8000 | `frida-backend` |
-| PostgreSQL | 5432 | `frida-db` |
-| Redis | 6379 | `frida-redis` |
-| RabbitMQ | 5672, 15672 | `frida-rabbitmq` |
-
-## Architecture
-
-- `docker-compose.yml` — production compose (backend + frontend + infra)
-- `docker-compose.override.yml` — dev overrides (auto-applied): hot-reload, seed data
-- `docker-compose.test.yml` — E2E test orchestration with Playwright
-- `Dockerfile` — multi-stage frontend production build
-- `Dockerfile.dev` — lightweight frontend dev image
+| admin@admin.com | admin | Admin |
+| client@client.com | client | Client |

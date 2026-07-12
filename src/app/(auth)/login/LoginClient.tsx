@@ -4,32 +4,24 @@ import SignInButton from "../../../components/pages/login/SignInButton";
 import handleLogin from "@/actions/auth/handleLogin";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
 import { useSearchParams } from "next/navigation";
 import FormInputField from "@/components/ui/inputFields/FormInputField";
-import { getSafeRedirect } from "@/lib/nav/getSafeRedirect";
 
 export default function LoginClient() {
   const router = useRouter();
-  const { refresh } = useAuth();
   const toast = useToast();
   const searchParams = useSearchParams()
 
   const [state, formAction, isPending] = useActionState(handleLogin, null);
 
   useEffect(() => {
-    if(state?.type === "fail" && state?.error) {
+    if (state?.type === "fail" && state?.error) {
       toast.error(state.error);
     }
-    if (state?.type === "success") {
-      toast.success("Login successful");
-      refresh();
-      router.refresh();
-      const redirect = getSafeRedirect(searchParams.get('redirect') || '/');
-      router.push(redirect);
-    }
-  }, [state, refresh, router, toast, searchParams])
+    // ponytail: redirect handled server-side via redirect() in handleLogin,
+    // avoiding cookie race with client-side router.push
+  }, [state, toast])
 
   return (
     <main className="h-full flex items-center justify-center p-4">
@@ -84,6 +76,7 @@ export default function LoginClient() {
               </button>
             </span>
           </div>
+          <input type="hidden" name="redirect" value={searchParams.get('redirect') || '/'} />
           <SignInButton isPending={isPending} />
         </form>
       </div>
