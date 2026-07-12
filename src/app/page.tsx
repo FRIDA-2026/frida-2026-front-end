@@ -1,7 +1,10 @@
-export default function Home() {
-  return (
-    <div className="flex w-full h-full max-w-7xl items-center justify-center">
-      <h1>Homepage</h1>
-    </div>
-  );
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { StoredCookies } from "@/models/auth/StoredCookies";
+
+export default async function Home() {
+  const store = await cookies();
+  const token = store.get(StoredCookies.access_token)?.value;
+
+  redirect(token ? "/datasets" : "/login");
 }
