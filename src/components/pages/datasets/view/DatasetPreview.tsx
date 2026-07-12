@@ -56,15 +56,15 @@ export default function DatasetPreview({ datasetId }: { datasetId: number }) {
   if (loading) {
     return (
       <div className="space-y-4 animate-pulse">
-        <div className="h-6 w-48 bg-neutral-200 rounded" />
-        <div className="h-40 bg-neutral-100 rounded-lg" />
+        <div className="h-6 w-48 bg-muted rounded" />
+        <div className="h-40 bg-muted rounded-lg" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">
+      <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
         {error}
       </div>
     );
@@ -145,8 +145,8 @@ export default function DatasetPreview({ datasetId }: { datasetId: number }) {
                 <span className="font-medium truncate" title={col.name}>{col.name}</span>
                 <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
                   col.dtype === 'numeric'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'bg-amber-100 text-amber-700'
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-accent text-accent-foreground'
                 }`}>
                   {col.dtype === 'numeric' ? 'numeric' : 'categorical'}
                 </span>
