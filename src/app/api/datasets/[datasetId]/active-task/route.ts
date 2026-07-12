@@ -2,6 +2,8 @@ import { getCookie } from "@/lib/auth/getCookie";
 import { StoredCookies } from "@/models/auth/StoredCookies";
 import { NextResponse } from "next/server";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ datasetId: string }> }
