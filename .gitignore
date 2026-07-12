@@ -46,3 +46,6 @@ next-env.d.ts
 
 gerar_arvore.py
 arvore_de_diretorios.txt
+
+.devcontainer
+.vscode
