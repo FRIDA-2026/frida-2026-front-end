@@ -6,6 +6,7 @@ import { resolveDisplayMethod } from '@/lib/utils';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import DatasetPreview from './DatasetPreview';
+import DatasetProgress from './DatasetProgress';
 import DatasetSidebar from './DatasetSidebar';
 
 type Props = {
@@ -96,6 +97,12 @@ export default function DatasetView({ dataset }: Props) {
           {dataset.status === DatasetStatus.processed && (
             <section>
               <DatasetPreview datasetId={dataset.id} />
+            </section>
+          )}
+
+          {dataset.status === DatasetStatus.processing && (
+            <section>
+              <DatasetProgress datasetId={dataset.id} />
             </section>
           )}
         </div>
