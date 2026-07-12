@@ -26,10 +26,10 @@ export async function createDatasetRequest(body: z.infer<typeof createDatasetSch
         throw new Error("Not logged in");
       }
   
-      if (e instanceof ApiServerError && e.kind === "network") {
-        throw new Error("Failed to connect to server. Try again later.");
+      if (e instanceof ApiServerError && e.kind === "http") {
+        throw new Error(e.message);
       }
   
-      throw new Error("Failed to create dataset. Try again later.");
+      throw new Error(e instanceof Error ? e.message : "Failed to create dataset. Try again later.");
     }
   }
