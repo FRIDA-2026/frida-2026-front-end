@@ -18,7 +18,10 @@ export default function AuthArea() {
     return (
       <>
         <p className="font-semibold text-neutral-900">
-          Welcome back, {user?.first_name}
+          Welcome back{user ? `, ${user.first_name}` : ''}
+          {!user && (
+            <span className="inline-block w-16 h-4 bg-neutral-200 rounded-sm animate-pulse align-middle ml-1" />
+          )}
         </p>
         <LogoutButton />
       </>
