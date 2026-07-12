@@ -1,5 +1,5 @@
-'use client'
-import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
+'use client';
+import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 
 interface AlgorithmSelectorProps {
   algorithms: AnonymizationAlgorithm[];
@@ -17,9 +17,7 @@ export default function AlgorithmSelector({
   onAlgorithmChange,
 }: AlgorithmSelectorProps) {
   return (
-    <section
-      className="flex flex-col gap-3 rounded-2xl border border-slate-400 bg-white p-6 shadow-sm"
-    >
+    <section className="flex flex-col gap-3 rounded-2xl border border-slate-400 bg-white p-6 shadow-sm">
       <div>
         <p className="text-base font-semibold text-slate-900">
           Anonymization algorithm
@@ -33,8 +31,11 @@ export default function AlgorithmSelector({
         onChange={(e) => onAlgorithmChange(e.target.value)}
         title="Select the desired algorithm"
         aria-label="Anonymization algorithm"
+        disabled={!canChooseAlgorithm}
       >
-        <option value="" disabled>Select</option>
+        <option value="" disabled>
+          Select
+        </option>
         {algorithms.map((item) => (
           <option key={item.name} value={item.name}>
             {item.display_name}
@@ -43,7 +44,9 @@ export default function AlgorithmSelector({
       </select>
 
       {selectedAlgorithm?.description ? (
-        <p className="text-sm text-slate-600">{selectedAlgorithm.description}</p>
+        <p className="text-sm text-slate-600">
+          {selectedAlgorithm.description}
+        </p>
       ) : null}
     </section>
   );

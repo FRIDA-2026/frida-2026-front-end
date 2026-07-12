@@ -1,80 +1,86 @@
-"use client"
+'use client';
 
-import handleUpdate from "@/actions/auth/handleUpdate";
-import Button from "@/components/ui/buttons/button";
-import FormBox from "@/components/ui/form/FormBox";
-import FormInputField from "@/components/ui/inputFields/FormInputField"
-import { useToast } from "@/components/ui/alerts/toastNotification/Toast";
-import { GetUserResponse } from "@/models/GetUserResponse";
-import { useRouter } from "next/navigation";
-import { ChangeEvent, useActionState, useEffect, useState } from "react";
-import SaveChangesButton from "./SaveChangesButton";
-import UserCard from "./UserCard";
-
+import handleUpdate from '@/actions/auth/handleUpdate';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import FormBox from '@/components/ui/form/FormBox';
+import FormInputField from '@/components/ui/inputFields/FormInputField';
+import { GetUserResponse } from '@/models/GetUserResponse';
+import { useRouter } from 'next/navigation';
+import { ChangeEvent, useActionState, useEffect, useState } from 'react';
+import SaveChangesButton from './SaveChangesButton';
+import UserCard from './UserCard';
 
 interface EditUserFormProps {
-  user: GetUserResponse,
-  isSelf: boolean
+  user: GetUserResponse;
+  isSelf: boolean;
 }
 
-export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
+export default function EditUserForm({
+  user,
+  isSelf: _isSelf,
+}: EditUserFormProps) {
   const handleUpdateWithId = handleUpdate.bind(null, user.id);
-  const [state, formAction, isPending] = useActionState(handleUpdateWithId, null);
+  const [state, formAction, isPending] = useActionState(
+    handleUpdateWithId,
+    null,
+  );
   const router = useRouter();
   const toast = useToast();
-  
+
   const currentFirstName = user.first_name;
-  
+
   const response = user.middle_name;
-  let currentMiddleName: string; 
+  let currentMiddleName: string;
   if (response === null || response === undefined) {
-    currentMiddleName = "";
+    currentMiddleName = '';
   } else {
     currentMiddleName = response;
   }
-  
+
   const currentLastName = user.last_name;
-  
+
   const [newFirstName, setNewFirstName] = useState<string>(currentFirstName);
   const [newMiddleName, setNewMiddleName] = useState<string>(currentMiddleName);
   const [newLastName, setNewLastName] = useState<string>(currentLastName);
-  
-  function handleFirstNameChange(event: ChangeEvent<HTMLInputElement>){
-    setNewFirstName(event.target.value)
+
+  function handleFirstNameChange(event: ChangeEvent<HTMLInputElement>) {
+    setNewFirstName(event.target.value);
   }
 
-  function handleMiddleNameChange(event: ChangeEvent<HTMLInputElement>){
-    setNewMiddleName(event.target.value)
+  function handleMiddleNameChange(event: ChangeEvent<HTMLInputElement>) {
+    setNewMiddleName(event.target.value);
   }
-  
-  function handleLastNameChange(event: ChangeEvent<HTMLInputElement>){
-    setNewLastName(event.target.value)
+
+  function handleLastNameChange(event: ChangeEvent<HTMLInputElement>) {
+    setNewLastName(event.target.value);
   }
-  
+
   function isNotModified() {
     return !(
-      (currentFirstName.trim() !== newFirstName.trim()) ||
-      (currentMiddleName.trim() !== newMiddleName.trim()) || 
-      (currentLastName.trim() !== newLastName.trim()));
+      currentFirstName.trim() !== newFirstName.trim() ||
+      currentMiddleName.trim() !== newMiddleName.trim() ||
+      currentLastName.trim() !== newLastName.trim()
+    );
   }
-  
+
   useEffect(() => {
-    if (state?.type === "fail" && state?.error) {
+    if (state?.type === 'fail' && state?.error) {
       toast.error(state.error);
     }
-    if (state?.type === "success") {
-      toast.success("Updated user information.");
-      router.refresh()
+    if (state?.type === 'success') {
+      toast.success('Updated user information.');
+      router.refresh();
     }
-  }, [state, toast, router])
-  
+  }, [state, toast, router]);
+
   return (
     <div className="flex flex-col gap-8 items-center justify-center">
-      
       <div className="text-left mr-auto flex flex-col gap-3">
-        <p className="text-slate-900 font-bold text-2xl sm:text-3xl">Edit Profile</p>
+        <p className="text-slate-900 font-bold text-2xl sm:text-3xl">
+          Edit Profile
+        </p>
       </div>
-      
+
       <UserCard
         firstName={newFirstName}
         middleName={newMiddleName}
@@ -90,40 +96,40 @@ export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
               label="First Name"
               value={newFirstName}
               onChange={handleFirstNameChange}
-              error={state?.type === "fail" && !!state?.details?.first_name}
+              error={state?.type === 'fail' && !!state?.details?.first_name}
               errorDetails={
-                state?.type === "fail" && state?.details?.first_name
-                ? state.details.first_name.errors[0]
-                : undefined
+                state?.type === 'fail' && state?.details?.first_name
+                  ? state.details.first_name.errors[0]
+                  : undefined
               }
             />
-            
+
             <FormInputField
               name="middle_name"
               label="Middle Name (optional)"
               value={newMiddleName}
               onChange={handleMiddleNameChange}
-              error={state?.type === "fail" && !!state?.details?.middle_name}
+              error={state?.type === 'fail' && !!state?.details?.middle_name}
               errorDetails={
-                state?.type === "fail" && state?.details?.middle_name
-                ? state.details.middle_name.errors[0]
-                : undefined
+                state?.type === 'fail' && state?.details?.middle_name
+                  ? state.details.middle_name.errors[0]
+                  : undefined
               }
             />
-            
+
             <FormInputField
               name="last_name"
               label="Last Name"
               value={newLastName}
               onChange={handleLastNameChange}
-              error={state?.type === "fail" && !!state?.details?.last_name}
+              error={state?.type === 'fail' && !!state?.details?.last_name}
               errorDetails={
-                state?.type === "fail" && state?.details?.last_name
-                ? state.details.last_name.errors[0]
-                : undefined
+                state?.type === 'fail' && state?.details?.last_name
+                  ? state.details.last_name.errors[0]
+                  : undefined
               }
             />
-            
+
             <SaveChangesButton
               isPending={isPending}
               disabled={isNotModified()}
@@ -132,5 +138,5 @@ export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
         </form>
       </FormBox>
     </div>
-  )
+  );
 }

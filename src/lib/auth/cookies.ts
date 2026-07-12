@@ -3,7 +3,6 @@
 import { LoginResponse } from "@/models/LoginResponse";
 import { StoredCookies } from "@/models/auth/StoredCookies";
 import { cookies, headers } from "next/headers";
-
 // ponytail: secure cookies in production only when behind HTTPS
 async function isHttps(): Promise<boolean> {
   try {
