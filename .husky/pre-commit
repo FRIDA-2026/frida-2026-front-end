@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# 1. Check if Node.js is installed on the host machine
+if command -v npm >/dev/null 2>&1; then
+  echo "Node.js detected locally. Running fast validation on staged files..."
+  
+  npm run type-check || exit 1
+  npx lint-staged || exit 1
+
+# 2. If Node.js is not found, check if Docker is available
+elif command -v docker >/dev/null 2>&1; then
+  echo "Node.js not found locally. Starting validation via Docker..."
+  echo "Note: Since the container does not have Git installed to read 'lint-staged', the entire project will be validated."
+  
+  # Uses 'run --rm' to spin up a temporary container, run validations, and remove it.
+  docker compose run --rm --no-deps frontend sh -c "npm run type-check && npx eslint ." || exit 1
+
+# 3. If neither is available
+else
+  echo "ERROR: You must have Node.js or Docker installed to commit."
+  exit 1
+fi
