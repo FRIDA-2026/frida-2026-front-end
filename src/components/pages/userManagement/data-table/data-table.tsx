@@ -70,7 +70,7 @@ export function DataTable<TData>({
                   return (
                     <TableHead
                       key={header.id}
-                      className="bg-blue-600 text-white font-bold"
+                      className="bg-[#005FC9] text-white font-bold"
                     >
                       {canSort ? (
                         <button
@@ -180,7 +180,7 @@ export function DataTable<TData>({
                     variant={p === page ? 'default' : 'outline'}
                     className={`h-9 w-9 rounded-full ${
                       p === page
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-[#005FC9] text-white hover:bg-[#004EB5]'
                         : ''
                     }`}
                     onClick={() => onPageChange(p)}
