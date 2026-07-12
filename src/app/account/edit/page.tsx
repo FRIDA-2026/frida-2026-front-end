@@ -1,4 +1,5 @@
 import { getMe } from "@/services/user/getMe";
+import { ApiServerError } from "@/lib/apiServerFetch";
 import EditUserForm from "../../../components/pages/edit/editUser/EditUserForm";
 
 export default async function EditMePage() {
@@ -7,11 +8,21 @@ export default async function EditMePage() {
     return (
       <EditUserForm user={me} isSelf={true} />
     );
-  } catch {
+  } catch (e) {
+    if (e instanceof ApiServerError && e.kind === "auth") {
+      return (
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-slate-500">
+            Please log in to view your profile.
+          </p>
+        </div>
+      );
+    }
+
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <p className="text-slate-500">
-          Unable to load profile. Please try logging in again.
+          Unable to load profile. Please try again later.
         </p>
       </div>
     );

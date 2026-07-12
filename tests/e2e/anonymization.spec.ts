@@ -132,11 +132,10 @@ test.describe('Sprint 9 — Differential Privacy', () => {
     }
 
     const dpOption = page.getByText('Differential').last();
-    if (await dpOption.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await dpOption.click();
-      await page.waitForTimeout(1000);
-      expect((await page.textContent('body')).toLowerCase()).toContain('epsilon');
-    }
+    await expect(dpOption).toBeVisible({ timeout: 5000 });
+    await dpOption.click();
+    await page.waitForTimeout(1000);
+    expect((await page.textContent('body')).toLowerCase()).toContain('epsilon');
   });
 });
 
