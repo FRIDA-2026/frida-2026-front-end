@@ -10,6 +10,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -65,9 +66,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [pathname, user, router]);
 
+  const userRef = useRef(user);
+  userRef.current = user;
+
   useEffect(() => {
     fetchUser();
     const handleAuthExpire = () => {
+      // Only refresh if a user session existed — without this guard,
+      // a 401 from /api/me on a logged-out 404 page triggers an infinite refresh loop
+      if (!userRef.current) return;
       setUser(null);
       router.refresh();
     };

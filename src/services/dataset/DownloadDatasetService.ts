@@ -16,6 +16,8 @@ export async function downloadDatasetService(datasetId: number) {
   let filename = `dataset-${datasetId}.csv`;
 
   if (contentDisposition && contentDisposition.includes('filename=')) {
+    // Extract just the filename token, ignore extra params like size=...
+    // Also handles RFC 5987 filename* by falling back to the plain filename
     const match = contentDisposition.match(/filename\*?=(?:UTF-8\'\')?"?([^"';]+)"?/);
     if (match) {
       filename = match[1];

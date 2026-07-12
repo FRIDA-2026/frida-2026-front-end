@@ -1,4 +1,5 @@
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -35,8 +36,8 @@ export function formatAnonymizationMethod(value?: string): string {
 }
 
 export function resolveDisplayMethod(dataset: GetDatasetResponse): string {
-  if (dataset.status === 'metadata_only') return 'Awaiting dataset upload';
-  if (dataset.status === 'processing') return 'Processing algorithm details...';
+  if (dataset.status === DatasetStatus.metadata_only) return 'Awaiting dataset upload';
+  if (dataset.status === DatasetStatus.processing) return 'Processing algorithm details...';
 
   return formatAnonymizationMethod(dataset.anonymization_algorithm);
 }
