@@ -101,17 +101,23 @@ export async function apiServerFetch<T>(
   const body = await parseBody(res, ApiServerError);
 
   if (!res.ok) {
-    const detail =
-      typeof body === "object" && body !== null && "detail" in body
-        ? (body).detail
-        : null;
+    const bodyObj = typeof body === "object" && body !== null ? body : null;
 
     let errorMessage = `Request failed (${res.status}).`;
 
-    if (typeof detail === "string") {
-      errorMessage = detail;
-    } else if (Array.isArray(detail) && detail.length > 0 && detail[0]?.msg) {
-      errorMessage = detail[0].msg;
+    if (bodyObj) {
+      // Backend error format: { "detail": "..." }
+      if ("detail" in bodyObj) {
+        const d = bodyObj.detail;
+        if (typeof d === "string") {
+          errorMessage = d;
+        } else if (Array.isArray(d) && d.length > 0 && d[0]?.msg) {
+          errorMessage = d[0].msg;
+        }
+      } else if ("error" in bodyObj && typeof bodyObj.error === "object" && bodyObj.error && "message" in bodyObj.error) {
+        // Backend error format: { "error": { "message": "...", "code": "..." } }
+        errorMessage = String(bodyObj.error.message);
+      }
     }
 
     throw new ApiServerError({
