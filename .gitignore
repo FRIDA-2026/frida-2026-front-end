@@ -46,3 +46,11 @@ next-env.d.ts
 
 gerar_arvore.py
 arvore_de_diretorios.txt
+
+# Playwright
+node_modules/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+specs
