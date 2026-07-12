@@ -76,7 +76,7 @@ export default function EditUserForm({
   return (
     <div className="flex flex-col gap-8 items-center justify-center">
       <div className="text-left mr-auto flex flex-col gap-3">
-        <h1 className="m-0 text-slate-900 text-3xl font-bold tracking-tight">
+        <h1 className="m-0 text-foreground text-3xl font-bold tracking-tight">
           Edit Profile
         </h1>
       </div>
