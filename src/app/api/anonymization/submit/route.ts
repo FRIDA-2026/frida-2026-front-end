@@ -56,13 +56,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Unknown algorithm." }, { status: 400 });
     }
 
-    // Validate algorithm-specific params (local quick checks)
-    const localValidation = handler.validateLocal(params);
-    if (!localValidation.isValid) {
-      return localValidation.response!;
-    }
-
     // Run algorithm via handler (delegates to service)
+    // Backend Pydantic validates algorithm params — no need for
+    // duplicate Zod schemas. Client-side validation uses metadata
+    // from /api/v1/anonymization/algorithms.
     const result = await handler.run(datasetId, fileRaw, selectedColumns, params);
 
     return NextResponse.json({ ok: true, result });
