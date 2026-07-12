@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import TaskProgress from '@/components/ui/TaskProgress';
 
 export default function DatasetProgress({ datasetId }: { datasetId: number }) {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -37,5 +39,5 @@ export default function DatasetProgress({ datasetId }: { datasetId: number }) {
 
   if (!taskId) return null;
 
-  return <TaskProgress taskId={taskId} />;
+  return <TaskProgress taskId={taskId} onComplete={() => router.refresh()} />;
 }

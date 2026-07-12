@@ -24,7 +24,7 @@ const STAGE_LABELS: Record<string, string> = {
   complete: 'Complete!',
 };
 
-export default function TaskProgress({ taskId }: { taskId: string }) {
+export default function TaskProgress({ taskId, onComplete }: { taskId: string; onComplete?: () => void }) {
   const [data, setData] = useState<TaskData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -40,6 +40,7 @@ export default function TaskProgress({ taskId }: { taskId: string }) {
         // Stop polling when done
         if (json.status === 'SUCCESS' || json.status === 'FAILURE') {
           if (intervalRef.current) clearInterval(intervalRef.current);
+          if (json.status === 'SUCCESS') onComplete?.();
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Error');

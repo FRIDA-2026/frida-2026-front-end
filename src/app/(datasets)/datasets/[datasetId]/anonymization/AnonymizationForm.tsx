@@ -282,7 +282,7 @@ export default function AnonymizationForm({
     </form>
 
     {submittedTaskId && (
-      <TaskProgress taskId={submittedTaskId} />
+      <TaskProgress taskId={submittedTaskId} onComplete={() => window.location.href = '/datasets?view=mine'} />
     )}
     </>
   );
