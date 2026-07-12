@@ -37,7 +37,15 @@ export default function DatasetProgress({ datasetId }: { datasetId: number }) {
     );
   }
 
-  if (!taskId) return null;
+  if (!taskId) {
+    // Dataset is PROCESSING but no active Celery task — likely stale.
+    return (
+      <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        No active processing task found. The anonymization may have completed or
+        failed. Try refreshing the page.
+      </div>
+    );
+  }
 
   return <TaskProgress taskId={taskId} onComplete={() => router.refresh()} />;
 }
