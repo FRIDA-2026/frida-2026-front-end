@@ -1,27 +1,63 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { AdderProps } from "../../../pages/datasets/create/ItemContainer";
-import AdderShell from "./AdderShell";
-import FormInputField from "../FormInputField";
 
 export default function KeywordAdder({ items, setItems }: AdderProps<string>) {
   const [input, setInput] = useState<string>("");
-  
-  function save() {
-    if (!input.trim()) return false;
-    if (!items.includes(input)) setItems((prev) => [...prev, input]);
-    setInput("");
-    return true;
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.focus();
+  }, [items.length]);
+
+  function add(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    setItems((prev) =>
+      prev.includes(trimmed) ? prev : [...prev, trimmed]
+    );
   }
-  
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      add(input);
+      setInput("");
+    }
+  }
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const value = e.target.value;
+    // If the user pastes with commas, split and add all
+    if (value.includes(",")) {
+      value.split(",").forEach((part) => add(part));
+      setInput("");
+    } else {
+      setInput(value);
+    }
+  }
+
   return (
-    <AdderShell title="Keyword" onSave={save} onOpen={() => setInput("")}>
-      <FormInputField
-        name="keyword"
-        label="Keyword"
+    <div className="flex gap-2 items-center">
+      <input
+        ref={inputRef}
+        type="text"
         value={input}
-        onChange={(e) => setInput(e.target.value)}
-        error={false}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        placeholder="Type and press Enter or comma to add"
+        className="flex-1 border border-slate-400 rounded-lg px-4 py-3 text-slate-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
       />
-    </AdderShell>
-  )
+      <button
+        type="button"
+        onClick={() => {
+          add(input);
+          setInput("");
+        }}
+        disabled={!input.trim()}
+        className="rounded-lg bg-[#005FC9] px-4 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer shrink-0"
+      >
+        Add
+      </button>
+    </div>
+  );
 }

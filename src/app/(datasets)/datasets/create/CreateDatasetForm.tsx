@@ -123,6 +123,7 @@ export default function CreateDatasetForm() {
               : undefined
           }
         />
+        <p className="text-xs text-slate-400 -mt-4">Minimum 3 keywords required.</p>
 
         <input
           className="hidden"
