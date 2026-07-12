@@ -86,7 +86,7 @@ export default function DatasetView({ dataset }: Props) {
             {displayMethod !== '—' && (
               <div className="pt-2 border-t border-border">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Method</h3>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
                   {displayMethod}
                 </span>
               </div>

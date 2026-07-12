@@ -11,7 +11,7 @@ export function DownloadButton({ isDownloading }: DownloadButtonProps) {
       disabled={isDownloading}
       className={`flex w-full items-center justify-center rounded-lg px-4 py-3 font-bold text-white shadow-md transition-colors duration-300 ease-in-out ${
         isDownloading
-          ? 'bg-muted cursor-not-allowed'
+          ? 'bg-gray-400 cursor-not-allowed opacity-80'
           : 'bg-[#005FC9] hover:cursor-pointer hover:bg-[#004EB5]'
       }`}
     >

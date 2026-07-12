@@ -56,12 +56,12 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
   }, [deleteState, toast, router]);
 
   const statusConfig: Record<string, { label: string; color: string }> = {
-    [DatasetStatus.metadata_only]: { label: 'Metadata Only', color: 'bg-secondary text-secondary-foreground' },
-    [DatasetStatus.processing]: { label: 'Processing', color: 'bg-accent text-accent-foreground' },
-    [DatasetStatus.processed]: { label: 'Available', color: 'bg-primary/10 text-primary' },
+    [DatasetStatus.metadata_only]: { label: 'Metadata Only', color: 'bg-yellow-100 text-yellow-700' },
+    [DatasetStatus.processing]: { label: 'Processing', color: 'bg-blue-100 text-blue-700' },
+    [DatasetStatus.processed]: { label: 'Available', color: 'bg-green-100 text-green-700' },
   };
 
-  const sc = statusConfig[dataset.status] ?? { label: dataset.status, color: 'bg-muted text-muted-foreground' };
+  const sc = statusConfig[dataset.status] ?? { label: dataset.status, color: 'bg-gray-100 text-gray-700' };
 
   return (
     <aside className="space-y-6 sticky top-6">
@@ -85,7 +85,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
               disabled={isDownloading}
               className={`flex w-full items-center justify-center rounded-lg px-4 py-3 font-bold text-white shadow-md transition-colors ${
                 isDownloading
-                  ? 'bg-muted cursor-not-allowed'
+                  ? 'bg-gray-400 cursor-not-allowed opacity-80'
                   : 'bg-[#005FC9] hover:cursor-pointer hover:bg-[#004EB5]'
               }`}
             >
