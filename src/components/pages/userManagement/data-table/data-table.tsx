@@ -53,7 +53,7 @@ export function DataTable<TData>({
           placeholder="Search by email..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full max-w-sm text-center border-slate-200"
+          className="w-full max-w-sm text-center border-input"
         />
       </div>
 
@@ -70,7 +70,7 @@ export function DataTable<TData>({
                   return (
                     <TableHead
                       key={header.id}
-                      className="bg-blue-600 text-white font-bold"
+                      className="bg-primary text-primary-foreground font-bold"
                     >
                       {canSort ? (
                         <button
@@ -180,7 +180,7 @@ export function DataTable<TData>({
                     variant={p === page ? 'default' : 'outline'}
                     className={`h-9 w-9 rounded-full ${
                       p === page
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-primary text-primary-foreground'
                         : ''
                     }`}
                     onClick={() => onPageChange(p)}

@@ -16,23 +16,23 @@ import {
    const STATUS_CONFIG: Record<string, { label: string; dot: string; text: string }> = {
    ACTIVE: {
      label: "Active",
-     dot: "bg-emerald-500",
-     text: "text-emerald-700",
+     dot: "bg-primary",
+     text: "text-primary",
    },
    DISABLED: {
      label: "Disabled",
-     dot: "bg-amber-500",
-     text: "text-amber-700",
+     dot: "bg-destructive/60",
+     text: "text-destructive",
    },
    DELETED: {
      label: "Deleted",
-     dot: "bg-rose-500",
-     text: "text-rose-700",
+     dot: "bg-destructive",
+     text: "text-destructive",
    },
    PENDING: {
      label: "Pending",
-     dot: "bg-sky-500",
-     text: "text-sky-700",
+     dot: "bg-accent-foreground/40",
+     text: "text-accent-foreground",
    },
  }
 
@@ -76,8 +76,8 @@ export function buildUserColumns(opts: {
         const status = row.original.status
         const cfg = STATUS_CONFIG[status] ?? {
           label: status,
-          dot: "bg-gray-400",
-          text: "text-gray-600",
+          dot: "bg-muted-foreground/40",
+          text: "text-muted-foreground",
         }
 
         return (
