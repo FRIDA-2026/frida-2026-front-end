@@ -10,6 +10,13 @@ import type { LucideIcon } from 'lucide-react';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 
+declare module '@tanstack/react-table' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData, TValue> {
+    className?: string;
+  }
+}
+
 import { DataTableFilters } from '@/components/ui/data-display/DataTableFilters';
 import { DataTablePagination } from '@/components/ui/data-display/DataTablePagination';
 import { DataTableSearchBar } from '@/components/ui/data-display/DataTableSearchBar';
@@ -118,7 +125,7 @@ export function ListPage<TData>({
             value={paginated.search}
             onChange={paginated.setSearch}
             placeholder={searchPlaceholder ?? 'Search...'}
-            className="flex-1 min-w-[200px]"
+            className="flex-1 min-w-50"
           />
         )}
 
@@ -182,11 +189,14 @@ export function ListPage<TData>({
                       const isSorted = paginated.sortBy === colId;
 
                       return (
-                        <TableHead key={header.id}>
+                        <TableHead
+                          key={header.id}
+                          className={header.column.columnDef.meta?.className}
+                        >
                           {header.column.getCanSort?.() ? (
                             <button
                               type="button"
-                              className="flex items-center gap-2 w-full text-left bg-transparent border-0 p-0 select-none font-medium cursor-pointer"
+                              className="flex items-center gap-2 w-full text-left bg-transparent border-0 p-0 select-none font-medium cursor-pointer group"
                               aria-label={`Sort by ${String(colId)}`}
                               onClick={() => paginated.setSort(colId)}
                             >
@@ -194,11 +204,15 @@ export function ListPage<TData>({
                                 header.column.columnDef.header,
                                 header.getContext(),
                               )}
-                              {isSorted && (
-                                <span className="text-muted-foreground">
-                                  {paginated.sort === 'asc' ? '↑' : '↓'}
-                                </span>
-                              )}
+                              <span
+                                className={`text-muted-foreground ${!isSorted ? 'opacity-0 group-hover:opacity-100' : ''}`}
+                              >
+                                {isSorted
+                                  ? paginated.sort === 'asc'
+                                    ? '↑'
+                                    : '↓'
+                                  : '⇅'}
+                              </span>
                             </button>
                           ) : (
                             flexRender(
@@ -218,7 +232,10 @@ export function ListPage<TData>({
                   rows.map((row) => (
                     <TableRow key={row.id} className="hover:bg-muted/50">
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
+                        <TableCell
+                          key={cell.id}
+                          className={cell.column.columnDef.meta?.className}
+                        >
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext(),

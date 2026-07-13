@@ -6,7 +6,7 @@ import { useCallback, useRef, useState, useTransition } from 'react';
 interface UsePaginatedStateOptions {
   defaultPage?: number;
   defaultPerPage?: number;
-  defaultSort?: 'asc' | 'desc';
+  defaultSort?: 'asc' | 'desc' | '';
   defaultSortBy?: string;
   debounceMs?: number;
 }
@@ -15,7 +15,7 @@ interface PaginatedState {
   page: number;
   perPage: number;
   search: string;
-  sort: 'asc' | 'desc';
+  sort: 'asc' | 'desc' | '';
   sortBy: string;
   filters: Record<string, string | string[]>;
   isPending: boolean;
@@ -34,7 +34,7 @@ export function usePaginatedState(
   const {
     defaultPage = 1,
     defaultPerPage = 10,
-    defaultSort = 'asc',
+    defaultSort = '',
     defaultSortBy = '',
     debounceMs = 300,
   } = options;
@@ -51,7 +51,10 @@ export function usePaginatedState(
   const perPage = rawPerPage > 0 ? rawPerPage : defaultPerPage;
 
   const search = searchParams?.get('search') ?? '';
-  const sort = (searchParams?.get('sort') ?? defaultSort) as 'asc' | 'desc';
+  const sort = (searchParams?.get('sort') ?? defaultSort) as
+    | 'asc'
+    | 'desc'
+    | '';
   const sortBy = searchParams?.get('sort_by') ?? defaultSortBy;
 
   const [searchDraft, setSearchDraft] = useState(search);
@@ -105,15 +108,33 @@ export function usePaginatedState(
 
   const setSort = useCallback(
     (columnId: string) => {
-      let newDirection = 'asc';
-      if (!sortBy) newDirection = 'desc';
-      else if (sortBy === columnId)
-        newDirection = sort === 'asc' ? 'desc' : 'asc';
-      pushParams({
-        sort: newDirection,
-        sort_by: columnId,
-        page: String(defaultPage),
-      });
+      if (sortBy === columnId) {
+        if (sort === 'asc') {
+          pushParams({
+            sort: 'desc',
+            sort_by: columnId,
+            page: String(defaultPage),
+          });
+        } else if (sort === 'desc') {
+          pushParams({
+            sort: undefined,
+            sort_by: undefined,
+            page: String(defaultPage),
+          });
+        } else {
+          pushParams({
+            sort: 'asc',
+            sort_by: columnId,
+            page: String(defaultPage),
+          });
+        }
+      } else {
+        pushParams({
+          sort: 'asc',
+          sort_by: columnId,
+          page: String(defaultPage),
+        });
+      }
     },
     [pushParams, sortBy, sort, defaultPage],
   );
