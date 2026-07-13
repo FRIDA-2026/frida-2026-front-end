@@ -1,8 +1,7 @@
 'use client';
 
-import * as React from 'react';
-import Link from 'next/link';
 import { AlertTriangle, ArrowLeft, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/lib/utils';
@@ -17,8 +16,8 @@ interface ErrorPageProps {
 }
 
 export function ErrorPage({
-  title = 'Something went wrong',
-  message = 'An unexpected error occurred. Please try again.',
+  title = 'An unexpected error occurred',
+  message = 'Please try again or go back to the previous page.',
   onRetry,
   backHref,
   backLabel = 'Back',
@@ -42,19 +41,19 @@ export function ErrorPage({
       </p>
 
       <div className="flex items-center gap-3">
-        {onRetry && (
-          <Button onClick={onRetry}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Try again
-          </Button>
-        )}
-
         {backHref && (
           <Button variant="outline" asChild>
             <Link href={backHref}>
               <ArrowLeft className="h-4 w-4 mr-2" />
               {backLabel}
             </Link>
+          </Button>
+        )}
+
+        {onRetry && (
+          <Button onClick={onRetry}>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Try again
           </Button>
         )}
       </div>

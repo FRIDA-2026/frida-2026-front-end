@@ -19,7 +19,7 @@ export async function GET(
     const backendBaseUrl = process.env.BACKEND_URL;
     if (!backendBaseUrl) {
       return NextResponse.json(
-        { error: 'Backend not configured' },
+        { error: 'Server configuration error.' },
         { status: 500 },
       );
     }
@@ -40,7 +40,9 @@ export async function GET(
     return NextResponse.json(
       {
         error:
-          error instanceof Error ? error.message : 'Internal server error.',
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred. Please try again.',
       },
       { status: 500 },
     );

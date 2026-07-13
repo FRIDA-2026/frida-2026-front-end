@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
       if (error.kind === 'http') {
         return NextResponse.json(
-          { error: 'Request failed' },
+          { error: 'Request failed. Please try again.' },
           { status: error.status ?? 500 },
         );
       }
@@ -106,7 +106,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          error instanceof Error ? error.message : 'Internal server error.',
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred. Please try again.',
       },
       { status: 500 },
     );

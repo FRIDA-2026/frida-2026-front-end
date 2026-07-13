@@ -1,7 +1,5 @@
 'use client';
 
-import * as React from 'react';
-import { useId } from 'react';
 import {
   Select,
   SelectContent,
@@ -9,8 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/shadcn/select';
-import { FormField, type FormFieldProps } from './FormField';
 import { formFieldId } from '@/lib/a11y';
+import * as React from 'react';
+import { useId } from 'react';
+import { FormField, type FormFieldProps } from './FormField';
 
 interface SelectOption {
   label: string;
@@ -97,7 +97,7 @@ export function FormSelect({
             ))}
           </SelectContent>
         </Select>
-        <input type="hidden" name={name} value={currentValue} />
+        <input type="hidden" name={name} value={currentValue ?? ''} />
       </div>
     </FormField>
   );

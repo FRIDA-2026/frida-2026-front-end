@@ -14,7 +14,9 @@ export async function activateRequest(token: string): Promise<void> {
   } catch (error) {
     if (error instanceof ApiServerError) {
       if (error.kind === 'network') {
-        throw new Error('Failed to connect to server. Try again later.');
+        throw new Error(
+          'Unable to connect to the server. Please try again later.',
+        );
       }
       if (
         error.kind === 'http' &&
@@ -25,6 +27,6 @@ export async function activateRequest(token: string): Promise<void> {
         );
       }
     }
-    throw new Error('Failed to activate account. Try again later.');
+    throw new Error('Account activation failed. Please try again later.');
   }
 }

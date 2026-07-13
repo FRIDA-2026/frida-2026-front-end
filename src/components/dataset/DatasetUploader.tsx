@@ -63,7 +63,7 @@ export default function DatasetUploader({
     );
 
     if (results.some((result) => result.error)) {
-      setError('Error reading one or more CSV files.');
+      setError('Error reading one or more CSV files');
       onColumnsExtracted([]);
       return;
     }
@@ -74,7 +74,7 @@ export default function DatasetUploader({
     );
 
     if (!allHeadersEqual) {
-      setError('The selected files have different headers.');
+      setError('The selected files have different headers');
       onColumnsExtracted([]);
       return;
     }

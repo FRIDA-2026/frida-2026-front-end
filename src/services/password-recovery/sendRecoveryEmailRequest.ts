@@ -14,9 +14,11 @@ export async function sendRecoveryEmailRequest(email: string): Promise<void> {
   } catch (error) {
     if (error instanceof ApiServerError) {
       if (error.kind === 'network') {
-        throw new Error('Failed to connect to server. Try again later.');
+        throw new Error(
+          'Unable to connect to the server. Please try again later.',
+        );
       }
     }
-    throw new Error("Failed to send E-mail. Try again later.");
+    throw new Error('Unable to send the email. Please try again later.');
   }
 }

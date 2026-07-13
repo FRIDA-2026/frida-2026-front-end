@@ -1,20 +1,22 @@
-"use server"
+'use server';
 
-import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
+import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
 
 export async function resendVerificationEmail(email: string) {
   try {
-    await apiServerFetch("/api/v1/users/resend-activation", {
-      method: "POST",
+    await apiServerFetch('/api/v1/users/resend-activation', {
+      method: 'POST',
       skipAuth: true,
       body: JSON.stringify({ email }),
-      cache: "no-store",
+      cache: 'no-store',
     });
     return true;
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === "network") {
-      throw new Error("Failed to connect to server. Try again later.");
+    if (e instanceof ApiServerError && e.kind === 'network') {
+      throw new Error(
+        'Unable to connect to the server. Please try again later.',
+      );
     }
-    throw new Error("Failed to resend email. Try again later.")
+    throw new Error('Unable to resend the email. Please try again later.');
   }
 }

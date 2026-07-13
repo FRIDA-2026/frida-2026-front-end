@@ -88,14 +88,14 @@ export function useParameterValidation({
     const value = params[paramName];
 
     if (paramDef.required && !value?.trim()) {
-      return `${paramName} is mandatory.`;
+      return `${paramName} is mandatory`;
     }
 
     if (value && isNumericParam(paramName)) {
       const num = Number(value);
 
       if (!Number.isFinite(num)) {
-        return `${paramName} must be a valid number.`;
+        return `${paramName} must be a valid number`;
       }
 
       // Validate integer type
@@ -104,39 +104,39 @@ export function useParameterValidation({
         normalizedType.includes(keyword),
       );
       if (isIntegerType && !Number.isInteger(num)) {
-        return `${paramName} must be an integer.`;
+        return `${paramName} must be an integer`;
       }
 
       const c = paramDef.constraints ?? ({} as Record<string, number>);
 
       if (typeof c.gt === 'number' && typeof c.lt === 'number') {
         if (!(num > c.gt && num < c.lt))
-          return `A valid value is > ${c.gt} and < ${c.lt}.`;
+          return `A valid value is > ${c.gt} and < ${c.lt}`;
       }
 
       if (typeof c.ge === 'number' && typeof c.le === 'number') {
         if (!(num >= c.ge && num <= c.le))
-          return `A valid value is between ${c.ge} and ${c.le}.`;
+          return `A valid value is between ${c.ge} and ${c.le}`;
       }
 
       if (typeof c.ge === 'number' && !(num >= c.ge))
-        return `A valid value is at least ${c.ge}.`;
+        return `A valid value is at least ${c.ge}`;
       if (typeof c.gt === 'number' && !(num > c.gt))
-        return `A valid value is greater than ${c.gt}.`;
+        return `A valid value is greater than ${c.gt}`;
       if (typeof c.le === 'number' && !(num <= c.le))
-        return `A valid value is at most ${c.le}.`;
+        return `A valid value is at most ${c.le}`;
       if (typeof c.lt === 'number' && !(num < c.lt))
-        return `A valid value is less than ${c.lt}.`;
+        return `A valid value is less than ${c.lt}`;
 
       if (typeof c.min === 'number' && typeof c.max === 'number') {
         if (num < c.min || num > c.max)
-          return `A valid value is between ${c.min} and ${c.max}.`;
+          return `A valid value is between ${c.min} and ${c.max}`;
       }
 
       if (typeof c.min === 'number' && num < c.min)
-        return `A valid value is at least ${c.min}.`;
+        return `A valid value is at least ${c.min}`;
       if (typeof c.max === 'number' && num > c.max)
-        return `A valid value is at most ${c.max}.`;
+        return `A valid value is at most ${c.max}`;
     }
 
     if (value && isNumericParam(paramName)) {
@@ -145,7 +145,7 @@ export function useParameterValidation({
         normalizedType.includes(keyword),
       );
       if (!isIntegerType && !hasAtMostTwoDecimals(value)) {
-        return `${paramName} must have at most 2 decimal places.`;
+        return `${paramName} must have at most 2 decimal places`;
       }
     }
 

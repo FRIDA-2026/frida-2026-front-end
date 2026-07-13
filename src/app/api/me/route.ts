@@ -1,8 +1,8 @@
-import "server-only";
+import 'server-only';
 
-import { NextResponse } from "next/server";
-import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
-import { z } from "zod";
+import { NextResponse } from 'next/server';
+import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { z } from 'zod';
 
 const meResponseSchema = z.object({
   id: z.number(),
@@ -16,18 +16,18 @@ const meResponseSchema = z.object({
 
 export async function GET() {
   try {
-    const data = await apiServerFetch<unknown>("/api/v1/users/me", {
-      method: "GET",
+    const data = await apiServerFetch<unknown>('/api/v1/users/me', {
+      method: 'GET',
       signal: AbortSignal.timeout(8000),
-      cache: "no-store",
+      cache: 'no-store',
     });
-    
+
     const parsed = meResponseSchema.safeParse(data);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid backend response" },
-        { status: 502 }
+        { error: 'Invalid server response.' },
+        { status: 502 },
       );
     }
 
@@ -42,34 +42,30 @@ export async function GET() {
     };
 
     return NextResponse.json(safeUser);
-
   } catch (e) {
     if (e instanceof ApiServerError) {
-      if (e.kind === "auth") {
+      if (e.kind === 'auth') {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+
+      if (e.kind === 'http') {
         return NextResponse.json(
-          { error: "Unauthorized" },
-          { status: 401 }
+          { error: 'Request failed. Please try again.' },
+          { status: e.status ?? 500 },
         );
       }
 
-      if (e.kind === "http") {
+      if (e.kind === 'network') {
         return NextResponse.json(
-          { error: "Request failed" },
-          { status: e.status ?? 500 }
-        );
-      }
-
-      if (e.kind === "network") {
-        return NextResponse.json(
-          { error: "Service unavailable" },
-          { status: 503 }
+          { error: 'Service unavailable' },
+          { status: 503 },
         );
       }
     }
 
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
+      { error: 'An unexpected error occurred. Please try again.' },
+      { status: 500 },
     );
   }
 }

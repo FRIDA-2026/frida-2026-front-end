@@ -1,19 +1,21 @@
-"use server";
+'use server';
 
-import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
-import type { GetUserResponse } from "@/models/GetUserResponse";
+import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import type { GetUserResponse } from '@/models/GetUserResponse';
 
 export async function getUserById(id: string): Promise<GetUserResponse | null> {
   try {
     return await apiServerFetch<GetUserResponse>(`/api/v1/users/${id}`, {
-      method: "GET",
+      method: 'GET',
       signal: AbortSignal.timeout(8000),
-      cache: "no-store",
+      cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === "http" && e.status === 404) {
+    if (e instanceof ApiServerError && e.kind === 'http' && e.status === 404) {
       return null;
     }
-    throw e instanceof Error ? e : new Error("Something went wrong.");
+    throw e instanceof Error
+      ? e
+      : new Error('An unexpected error occurred. Please try again.');
   }
 }
