@@ -46,7 +46,7 @@ export const FormPassword = React.forwardRef<
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute right-0 top-0 h-full px-3"
+            className="absolute right-0 top-0 h-full px-3 bg-transparent hover:bg-transparent focus-visible:ring-0 focus-visible:outline-none"
             onClick={() => setVisible(!visible)}
             aria-label={visible ? 'Hide password' : 'Show password'}
             tabIndex={-1}
