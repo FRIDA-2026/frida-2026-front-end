@@ -25,8 +25,8 @@ export default function SideBarBase({ children }: SideBarProps) {
 
   return (
     <nav
-      className="h-full min-w-16 z-10 flex flex-col bg-card border-r
-      shadow-sm transition-all duration-300"
+      className="h-full min-w-16 shrink-0 z-10 flex flex-col bg-card border-r
+      shadow-sm transition-all duration-300 overflow-hidden"
     >
       <div
         className={`p-4 my-2 flex justify-between items-center 
@@ -35,7 +35,7 @@ export default function SideBarBase({ children }: SideBarProps) {
         <SideLogo expanded={expanded} />
         <button
           className="p-1.5 rounded-lg bg-muted hover:bg-accent 
-          hover:cursor-pointer"
+          hover:cursor-pointer shrink-0"
           onClick={() => setExpanded(!expanded)}
           aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
           type="button"
