@@ -77,7 +77,9 @@ export default function ParameterInput({
       />
 
       {displayError ? (
-        <p className="text-xs text-destructive mt-1 font-medium">{errorMsg}</p>
+        <p className="text-xs text-destructive mt-0.5 font-medium">
+          {errorMsg}
+        </p>
       ) : null}
 
       {!displayError && param.description ? (

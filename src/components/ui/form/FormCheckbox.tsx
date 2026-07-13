@@ -1,11 +1,10 @@
 'use client';
 
-import * as React from 'react';
-import { useId } from 'react';
 import { Checkbox } from '@/components/ui/shadcn/checkbox';
 import { Label } from '@/components/ui/shadcn/label';
+import { descriptionId, errorId, formFieldId } from '@/lib/a11y';
 import { cn } from '@/lib/utils';
-import { formFieldId, errorId, descriptionId } from '@/lib/a11y';
+import { useId } from 'react';
 
 interface FormCheckboxProps {
   name: string;
@@ -47,7 +46,7 @@ export function FormCheckbox({
       <Checkbox
         id={fieldId}
         name={name}
-        className="mt-0.5"
+        className="mt-1"
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
@@ -84,7 +83,11 @@ export function FormCheckbox({
         )}
 
         {hasError && errorMessage && (
-          <p id={errId} role="alert" className="text-sm text-destructive">
+          <p
+            id={errId}
+            role="alert"
+            className="text-xs text-destructive mt-0.5"
+          >
             {errorMessage}
           </p>
         )}

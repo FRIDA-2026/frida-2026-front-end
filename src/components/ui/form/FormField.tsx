@@ -1,15 +1,15 @@
 'use client';
 
-import * as React from 'react';
-import { useId } from 'react';
-import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/shadcn/label';
 import {
-  formFieldId,
-  errorId,
   descriptionId,
+  errorId,
+  formFieldId,
   type FieldError,
 } from '@/lib/a11y';
+import { cn } from '@/lib/utils';
+import * as React from 'react';
+import { useId } from 'react';
 
 export interface FormFieldProps {
   name: string;
@@ -52,7 +52,7 @@ export function FormField({
   return (
     <div
       className={cn(
-        'space-y-2',
+        'flex flex-col gap-2 ',
         orientation === 'horizontal' &&
           'sm:grid sm:grid-cols-4 sm:items-start sm:gap-4 sm:space-y-0',
         className,
@@ -103,13 +103,21 @@ export function FormField({
           : children}
 
         {hasError && errorMessage && (
-          <p id={errId} role="alert" className="text-sm text-destructive mt-1">
+          <p
+            id={errId}
+            role="alert"
+            className="text-xs text-destructive mt-0.5"
+          >
             {errorMessage}
           </p>
         )}
 
         {hasError && !errorMessage && (
-          <p id={errId} role="alert" className="text-sm text-destructive mt-1">
+          <p
+            id={errId}
+            role="alert"
+            className="text-xs text-destructive mt-0.5"
+          >
             Invalid field
           </p>
         )}

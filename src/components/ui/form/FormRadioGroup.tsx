@@ -103,7 +103,7 @@ export function FormRadioGroup({
       </RadioGroup>
 
       {hasError && errorMessage && (
-        <p id={errId} role="alert" className="text-sm text-destructive">
+        <p id={errId} role="alert" className="text-xs text-destructive mt-0.5">
           {errorMessage}
         </p>
       )}
