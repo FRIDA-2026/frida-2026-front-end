@@ -1,7 +1,7 @@
-'use client'
+'use client';
 
-import Papa from "papaparse";
-import { useState } from "react";
+import Papa from 'papaparse';
+import { useState } from 'react';
 
 type Props = {
   onColumnsExtracted: (columns: string[]) => void;
@@ -20,13 +20,16 @@ function headersAreEqual(a: string[], b: string[]) {
   return a.every((col, i) => col === b[i]);
 }
 
-export default function DatasetUploader({ onColumnsExtracted, onFileSelected, inputName }: Props) {
-  const [error, setError] = useState("");
+export default function DatasetUploader({
+  onColumnsExtracted,
+  onFileSelected,
+  inputName,
+}: Props) {
+  const [error, setError] = useState('');
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
-  
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setError("");
+    setError('');
     onColumnsExtracted([]);
     onFileSelected?.(null);
 
@@ -35,7 +38,7 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
     const files = Array.from(e.target.files);
     const first = files[0];
     onFileSelected?.(first ?? null);
-    setSelectedFileName(files.map((file) => file.name).join(", "));
+    setSelectedFileName(files.map((file) => file.name).join(', '));
 
     if (!first) return;
 
@@ -55,21 +58,23 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
                 resolve({ name: file.name, headers: [], error: err.message });
               },
             });
-          })
-      )
+          }),
+      ),
     );
 
     if (results.some((result) => result.error)) {
-      setError("Error reading one or more CSV files.");
+      setError('Error reading one or more CSV files.');
       onColumnsExtracted([]);
       return;
     }
 
     const baseHeaders = results[0]?.headers ?? [];
-    const allHeadersEqual = results.every((result) => headersAreEqual(result.headers, baseHeaders));
+    const allHeadersEqual = results.every((result) =>
+      headersAreEqual(result.headers, baseHeaders),
+    );
 
     if (!allHeadersEqual) {
-      setError("The selected files have different headers.");
+      setError('The selected files have different headers.');
       onColumnsExtracted([]);
       return;
     }
@@ -77,17 +82,26 @@ export default function DatasetUploader({ onColumnsExtracted, onFileSelected, in
     onColumnsExtracted(baseHeaders);
   }
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-slate-400 bg-white p-3">
+    <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-3">
       <div className="flex items-center gap-3">
-        <label className="inline-flex items-center gap-2 bg-white border rounded-md px-3 py-1 cursor-pointer">
-          <span className="text-sm text-slate-700">Upload dataset</span>
-          <input type="file" name={inputName} accept=".csv" multiple onChange={handleFileChange} className="hidden" />
+        <label className="inline-flex items-center gap-2 bg-card border border-input rounded-md px-3 py-1 cursor-pointer">
+          <span className="text-sm text-foreground">Upload dataset</span>
+          <input
+            type="file"
+            name={inputName}
+            accept=".csv"
+            multiple
+            onChange={handleFileChange}
+            className="hidden"
+          />
         </label>
 
-        <span className="text-sm text-slate-600 truncate">{selectedFileName ?? "No file selected"}</span>
+        <span className="text-sm text-muted-foreground truncate">
+          {selectedFileName ?? 'No file selected'}
+        </span>
       </div>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-destructive">{error}</p>}
     </div>
   );
 }

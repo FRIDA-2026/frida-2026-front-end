@@ -259,8 +259,8 @@ export default function AnonymizationForm({
           disabled={!canSave}
           className={
             canSave
-              ? 'w-full rounded-xl bg-[#005FC9] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#004EB5] hover:shadow-lg hover:cursor-pointer'
-              : 'w-full cursor-not-allowed rounded-xl bg-slate-400 px-6 py-3 font-semibold text-white'
+              ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
+              : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
           }
         >
           {isPending ? (

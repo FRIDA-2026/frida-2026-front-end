@@ -17,16 +17,16 @@ export default function AlgorithmSelector({
   onAlgorithmChange,
 }: AlgorithmSelectorProps) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-slate-400 bg-white p-6 shadow-sm">
+    <section className="flex flex-col gap-3 rounded-2xl border border-input bg-card p-6 shadow-sm">
       <div>
-        <p className="text-base font-semibold text-slate-900">
+        <p className="text-base font-semibold text-foreground">
           Anonymization algorithm
         </p>
       </div>
 
       <select
         name="algorithm"
-        className="w-full rounded-xl border border-slate-400 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-foreground outline-none transition focus:border-input disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         value={algorithm}
         onChange={(e) => onAlgorithmChange(e.target.value)}
         title="Select the desired algorithm"
@@ -44,7 +44,7 @@ export default function AlgorithmSelector({
       </select>
 
       {selectedAlgorithm?.description ? (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           {selectedAlgorithm.description}
         </p>
       ) : null}

@@ -50,7 +50,7 @@ export function DeleteDatasetButton({
           type="button"
           onClick={handleDeleteClick}
           className={cn(
-            'h-8 bg-[#005FC9]/20 hover:bg-[#005FC9]/40 hover:cursor-pointer transition-colors',
+            'h-8 bg-brand/20 hover:bg-brand/40 hover:cursor-pointer transition-colors',
             className,
           )}
         >
@@ -68,7 +68,7 @@ export function DeleteDatasetButton({
             type="button"
             onClick={handleDeleteClick}
             className={cn(
-              'flex w-full items-center justify-center rounded-lg ring-2 ring-red-500 bg-transparent px-4 py-3 font-bold text-red-500 transition-colors duration-300 ease-in-out hover:bg-red-100 shadow-md hover:cursor-pointer',
+              'flex w-full items-center justify-center rounded-lg ring-2 ring-destructive bg-transparent px-4 py-3 font-bold text-destructive transition-colors duration-300 ease-in-out hover:bg-destructive-bg shadow-md hover:cursor-pointer',
               className,
             )}
           >

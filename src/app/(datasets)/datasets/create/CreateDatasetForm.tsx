@@ -123,7 +123,9 @@ export default function CreateDatasetForm() {
               : undefined
           }
         />
-        <p className="text-xs text-slate-400 -mt-4">Minimum 3 keywords required.</p>
+        <p className="text-xs text-muted-foreground -mt-4">
+          Minimum 3 keywords required.
+        </p>
 
         <input
           className="hidden"
@@ -160,7 +162,7 @@ export default function CreateDatasetForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full hover:bg-[#004EB5] bg-[#005FC9] text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer ease-in-out duration-300"
+          className="w-full hover:bg-brand-dark bg-brand text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer ease-in-out duration-300"
         >
           {isPending ? 'Saving...' : 'Save Dataset'}
         </button>

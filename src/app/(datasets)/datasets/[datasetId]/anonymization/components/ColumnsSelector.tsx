@@ -23,15 +23,17 @@ export default function ColumnsSelector({
   return (
     <section
       className={`flex flex-col rounded-2xl border p-6 gap-5 shadow-sm ${
-        errorMessage ? 'border-red-500 bg-red-50' : 'border-slate-400 bg-white'
+        errorMessage
+          ? 'border-destructive bg-destructive-bg'
+          : 'border-input bg-card'
       }`}
     >
-      <p className="font-semibold bg-slate-100 rounded-t-2xl -mx-6 -mt-6 px-6 py-5 text-slate-900">
+      <p className="font-semibold bg-muted rounded-t-2xl -mx-6 -mt-6 px-6 py-5 text-foreground">
         Columns for Anonymization{' '}
       </p>
 
       <div className="flex w-full justify-between items-center">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           Select the columns that should be included in the anonymization.
         </p>
       </div>
@@ -39,27 +41,27 @@ export default function ColumnsSelector({
         {!isLoading && hasColumns && (
           <label
             title="Select all"
-            className={`flex items-center gap-3 cursor-pointer text-sm text-slate-700 p-3 rounded-md transition  ${
+            className={`flex items-center gap-3 cursor-pointer text-sm text-foreground p-3 rounded-md transition  ${
               isAllSelected
-                ? 'bg-slate-200 text-slate-900'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-accent text-foreground'
+                : 'bg-muted text-foreground hover:bg-accent'
             }`}
           >
             <input
               type="checkbox"
               checked={isAllSelected}
               onChange={(e) => onToggleAllColumns(e.target.checked)}
-              className="accent-[#1e6eb4]"
+              className="accent-brand-accent"
             />{' '}
             Select all
           </label>
         )}
 
         {isLoading ? (
-          <div className="flex items-center gap-3 py-4 text-sm text-slate-600">
+          <div className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
             {/* SVG do Spinner usando classes do Tailwind */}
             <svg
-              className="animate-spin h-5 w-5 text-[#1e6eb4]"
+              className="animate-spin h-5 w-5 text-brand-accent"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -97,8 +99,8 @@ export default function ColumnsSelector({
                   title={column}
                   className={`flex items-center gap-3 rounded-md px-3 py-3 text-sm transition cursor-pointer ${
                     checked
-                      ? 'bg-slate-200 text-slate-900'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-accent text-foreground'
+                      : 'bg-muted text-foreground hover:bg-accent'
                   }`}
                 >
                   <input
@@ -106,7 +108,7 @@ export default function ColumnsSelector({
                     title={column}
                     checked={checked}
                     onChange={() => onToggleColumn(column)}
-                    className="accent-[#1e6eb4]"
+                    className="accent-brand-accent"
                   />
                   <span className="truncate" title={column}>
                     {column}
@@ -116,14 +118,14 @@ export default function ColumnsSelector({
             })}
           </div>
         ) : (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Upload a CSV file for the columns to appear here.
           </p>
         )}
       </div>
 
       {errorMessage ? (
-        <p className="text-sm text-red-600">{errorMessage}</p>
+        <p className="text-sm text-destructive">{errorMessage}</p>
       ) : null}
     </section>
   );

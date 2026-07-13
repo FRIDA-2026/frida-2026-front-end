@@ -1,6 +1,6 @@
-'use client'
-import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
-import ParameterInput from "./ParameterInput";
+'use client';
+import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import ParameterInput from './ParameterInput';
 
 interface ParametersSectionProps {
   algorithm: string;
@@ -31,11 +31,11 @@ export default function ParametersSection({
 }: ParametersSectionProps) {
   return (
     <section
-      className="flex flex-col gap-3 rounded-2xl border border-slate-400 bg-white p-6 shadow-sm"
-      title={!canEditParams ? "Select columns and an algorithm to edit" : ""}
+      className="flex flex-col gap-3 rounded-2xl border border-input bg-card p-6 shadow-sm"
+      title={!canEditParams ? 'Select columns and an algorithm to edit' : ''}
     >
       <div>
-        <p className="text-base font-semibold text-slate-900">Parameters</p>
+        <p className="text-base font-semibold text-foreground">Parameters</p>
       </div>
 
       {algorithm ? (
@@ -44,7 +44,7 @@ export default function ParametersSection({
             <ParameterInput
               key={param.name}
               param={param}
-              value={params[param.name] ?? ""}
+              value={params[param.name] ?? ''}
               isNumericParam={isNumericParam}
               getParamErrorMessage={getParamErrorMessage}
               formatConstraintRange={formatConstraintRange}
@@ -57,13 +57,13 @@ export default function ParametersSection({
           ))}
 
           {!Object.keys(params).length ? (
-            <p className="text-sm text-slate-500 sm:col-span-2">
+            <p className="text-sm text-muted-foreground sm:col-span-2">
               No parameters available for this algorithm.
             </p>
           ) : null}
         </div>
       ) : (
-        <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-500">
+        <div className="rounded-xl bg-muted border border-border px-4 py-3 text-sm text-muted-foreground">
           Select an algorithm to view its parameters.
         </div>
       )}

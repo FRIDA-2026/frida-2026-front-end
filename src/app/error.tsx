@@ -17,7 +17,7 @@ export default function RootError({
       </p>
       <button
         onClick={() => reset()}
-        className="px-4 py-2 bg-[#005FC9] text-white rounded-lg hover:bg-[#004EB5] transition-colors cursor-pointer"
+        className="px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors cursor-pointer"
       >
         Try again
       </button>

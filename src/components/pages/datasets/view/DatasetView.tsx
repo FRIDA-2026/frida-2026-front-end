@@ -129,7 +129,7 @@ export default function DatasetView({ dataset }: Props) {
               <div className="flex-1 w-full">
                 <Link
                   href={`/datasets/${dataset.id}/anonymization`}
-                  className="flex w-full items-center justify-center rounded-lg bg-[#005FC9] px-4 py-3 font-bold text-white shadow-md transition-colors duration-300 ease-in-out hover:cursor-pointer hover:bg-[#004EB5]"
+                  className="flex w-full items-center justify-center rounded-lg bg-brand px-4 py-3 font-bold text-white shadow-md transition-colors duration-300 ease-in-out hover:cursor-pointer hover:bg-brand-dark"
                 >
                   Upload and anonymize dataset
                 </Link>
@@ -141,7 +141,7 @@ export default function DatasetView({ dataset }: Props) {
                 <button
                   disabled
                   type="button"
-                  className="flex w-full items-center justify-center rounded-lg bg-gray-400 px-4 py-3 font-bold text-white shadow-md cursor-not-allowed opacity-80"
+                  className="flex w-full items-center justify-center rounded-lg bg-muted px-4 py-3 font-bold text-muted-foreground shadow-md cursor-not-allowed opacity-80"
                 >
                   Processing dataset... Please wait
                 </button>

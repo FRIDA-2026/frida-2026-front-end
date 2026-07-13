@@ -99,7 +99,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
 
         <div className="flex justify-between pt-4 border-t border-border mt-auto gap-2">
           <div className="flex flex-col">
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <span className="text-xs sm:text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
               Registered by
             </span>
             <span
@@ -116,7 +116,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
                 asChild
                 variant="default"
                 size="sm"
-                className="transition-colors hover:border-[#004EB5] hover:bg-white bg-white border border-[#005FC9] text-[#005FC9] hover:text-[#004EB5] flex items-center gap-1"
+                className="transition-colors hover:border-brand-dark hover:bg-card bg-card border border-brand text-brand hover:text-brand-dark flex items-center gap-1"
               >
                 <Link
                   href={`/datasets/${dataset.id}/anonymization`}
@@ -131,7 +131,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
               asChild
               variant="outline"
               size="sm"
-              className="transition-colors hover:bg-[#004EB5] bg-[#005FC9] text-white hover:text-white"
+              className="transition-colors hover:bg-brand-dark bg-brand text-white hover:text-white"
             >
               <Link
                 href={`/datasets/${dataset.id}`}

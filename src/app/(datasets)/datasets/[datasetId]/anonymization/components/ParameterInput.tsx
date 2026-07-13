@@ -1,5 +1,5 @@
-'use client'
-import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
+'use client';
+import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 
 type ParamDef = AnonymizationAlgorithm['params'][0];
 
@@ -37,52 +37,63 @@ export default function ParameterInput({
   const min = param.constraints?.min;
   const max = param.constraints?.max;
   const normalizedType = param.type.toLowerCase();
-  const isIntegerType = ["int", "integer"].some((k) => normalizedType.includes(k));
+  const isIntegerType = ['int', 'integer'].some((k) =>
+    normalizedType.includes(k),
+  );
 
   return (
     <div className="flex flex-col">
-      <label className="text-sm font-medium text-slate-900 mb-1">
+      <label className="text-sm font-medium text-foreground mb-1">
         {param.name}
-        {rangeLabel ? <span className="text-slate-500"> ({rangeLabel})</span> : null}
-        {param.required && <span className="text-red-600">*</span>}
+        {rangeLabel ? (
+          <span className="text-muted-foreground"> ({rangeLabel})</span>
+        ) : null}
+        {param.required && <span className="text-destructive">*</span>}
       </label>
       <input
-        type={isNumeric ? "number" : "text"}
-        inputMode={isNumeric ? "decimal" : undefined}
-        pattern={isNumeric && !isIntegerType ? "^-?\\d+(\\.\\d{1,2})?$" : undefined}
+        type={isNumeric ? 'number' : 'text'}
+        inputMode={isNumeric ? 'decimal' : undefined}
+        pattern={
+          isNumeric && !isIntegerType ? '^-?\\d+(\\.\\d{1,2})?$' : undefined
+        }
         name={param.name}
         placeholder={placeholderText}
-        className={`w-full rounded-xl border px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${
+        className={`w-full rounded-xl border px-4 py-3 text-foreground outline-none transition focus:border-input disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground ${
           displayError
-            ? "border-red-500 bg-red-50 focus:border-red-500"
-            : "border-slate-300 bg-white focus:border-slate-400"
+            ? 'border-destructive bg-destructive-bg focus:border-destructive'
+            : 'border-input bg-card focus:border-input'
         }`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
         disabled={disabled}
-        title={param.description || (disabled ? "Select columns and an algorithm to edit" : "")}
+        title={
+          param.description ||
+          (disabled ? 'Select columns and an algorithm to edit' : '')
+        }
         min={min !== undefined ? String(min) : undefined}
         max={max !== undefined ? String(max) : undefined}
-        step={isNumeric ? (isIntegerType ? "1" : "0.01") : undefined}
+        step={isNumeric ? (isIntegerType ? '1' : '0.01') : undefined}
       />
 
       {displayError ? (
-        <p className="text-xs text-red-600 mt-1 font-medium">{errorMsg}</p>
+        <p className="text-xs text-destructive mt-1 font-medium">{errorMsg}</p>
       ) : null}
 
       {!displayError && param.description ? (
-        <p className="text-xs text-slate-500 mt-1">{param.description}</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          {param.description}
+        </p>
       ) : null}
 
-      {!displayError && (typeof min === "number" || typeof max === "number") ? (
-        <p className="text-xs text-slate-400 mt-1">
+      {!displayError && (typeof min === 'number' || typeof max === 'number') ? (
+        <p className="text-xs text-muted-foreground/70 mt-1">
           {`Example of filling: ${
-            typeof min === "number" && typeof max === "number"
+            typeof min === 'number' && typeof max === 'number'
               ? `${min} to ${max}`
-              : typeof min === "number"
-              ? `${min} or more`
-              : `${max} or less`
+              : typeof min === 'number'
+                ? `${min} or more`
+                : `${max} or less`
           }`}
         </p>
       ) : null}
