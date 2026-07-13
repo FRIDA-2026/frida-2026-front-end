@@ -1,14 +1,20 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Users } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/shadcn/tooltip';
+import { Pencil, Trash2, UserX, Users } from 'lucide-react';
 import Link from 'next/link';
 import * as React from 'react';
 
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { ListPage } from '@/components/ui/pages/ListPage';
 import { Badge } from '@/components/ui/shadcn/badge';
 import { Button } from '@/components/ui/shadcn/button';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useCallback, useMemo } from 'react';
 
 interface ExampleUser {
   id: number;
@@ -31,6 +37,33 @@ function fetchUsers(): { items: ExampleUser[]; total: number } {
 
 export default function TableExamplePage() {
   const { items, total } = useMemo(() => fetchUsers(), []);
+  const toast = useToast();
+
+  const handleSoftDelete = useCallback(
+    (user: ExampleUser) => {
+      if (window.confirm(`Are you sure you want to disable ${user.name}?`)) {
+        toast.success(`${user.name} has been disabled.`);
+      }
+    },
+    [toast],
+  );
+
+  const handleHardDelete = useCallback(
+    (user: ExampleUser) => {
+      if (user.status !== 'inactive') {
+        toast.error('Only inactive users can be permanently deleted.');
+        return;
+      }
+      if (
+        window.confirm(
+          `Are you sure you want to permanently delete ${user.name}? This action is irreversible!`,
+        )
+      ) {
+        toast.success(`${user.name} has been permanently deleted.`);
+      }
+    },
+    [toast],
+  );
 
   const columns: ColumnDef<ExampleUser>[] = React.useMemo(
     () => [
@@ -67,16 +100,50 @@ export default function TableExamplePage() {
       {
         id: 'actions',
         header: '',
-        cell: () => (
-          <div className="flex justify-end">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="#">Edit</Link>
-            </Button>
+        meta: { className: 'w-[1px]' },
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" asChild>
+                  <Link href="#" aria-label="Edit user">
+                    <Pencil className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Edit user</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleSoftDelete(row.original)}
+                  aria-label="Disable user"
+                >
+                  <UserX className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Disable user</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleHardDelete(row.original)}
+                  aria-label="Permanently delete user"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Permanently delete</TooltipContent>
+            </Tooltip>
           </div>
         ),
       },
     ],
-    [],
+    [handleSoftDelete, handleHardDelete],
   );
 
   return (

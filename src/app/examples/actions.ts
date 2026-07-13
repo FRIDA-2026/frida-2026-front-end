@@ -1,5 +1,6 @@
 'use server';
 
+import { z } from 'zod';
 import { exampleFormSchema } from './schema';
 
 export async function handleExampleForm(
@@ -12,19 +13,10 @@ export async function handleExampleForm(
   const validated = exampleFormSchema.safeParse(raw);
 
   if (!validated.success) {
-    const details =
-      (
-        validated.error as unknown as {
-          treeifyError?: () => {
-            properties: Record<string, { errors: string[] }>;
-          };
-        }
-      ).treeifyError?.().properties ?? {};
-
     return {
       type: 'fail',
-      error: 'Invalid data. Check the highlighted fields.',
-      details,
+      error: 'Please check the highlighted fields.',
+      details: z.treeifyError(validated.error).properties,
     };
   }
 

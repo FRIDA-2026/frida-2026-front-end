@@ -1,6 +1,11 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/shadcn/tooltip';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
@@ -26,12 +31,32 @@ const badgeVariants = cva(
 export interface BadgeProps
   extends
     React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  tooltip?: string;
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+function Badge({ className, variant, tooltip, ...props }: BadgeProps) {
+  const badge = (
+    <div
+      className={cn(
+        badgeVariants({ variant }),
+        tooltip && 'cursor-help',
+        className,
+      )}
+      {...props}
+    />
   );
+
+  if (tooltip) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>{badge}</TooltipTrigger>
+        <TooltipContent>{tooltip}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return badge;
 }
 
 export { Badge, badgeVariants };

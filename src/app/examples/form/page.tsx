@@ -109,14 +109,15 @@ export default function FormExamplePage() {
               />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 w-full">
+              <Button variant="outline" type="reset" className="w-1/2">
+                Clear
+              </Button>
               <FormSubmitButton
                 isPending={isPending}
                 label={isPending ? 'Saving...' : 'Save'}
+                className="w-1/2!"
               />
-              <Button variant="outline" type="reset">
-                Clear
-              </Button>
             </div>
           </form>
         )}
