@@ -3,6 +3,7 @@ import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import TaskProgress from '@/components/ui/TaskProgress';
 import { useEffect, useMemo, useState } from 'react';
 import AlgorithmSelector from './components/AlgorithmSelector';
 import ColumnsSelector from './components/ColumnsSelector';
@@ -25,6 +26,7 @@ export default function AnonymizationForm({
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [isPending, setIsPending] = useState(false);
+  const [submittedTaskId, setSubmittedTaskId] = useState<string | null>(null);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
@@ -174,20 +176,24 @@ export default function AnonymizationForm({
 
     try {
       setIsPending(true);
-      await apiClientFetch<{ ok: boolean; message?: string }>(
-        '/api/anonymization/submit',
-        {
-          method: 'POST',
-          body: payload,
-          skipContentType: true,
-        },
-      );
+      const res = await apiClientFetch<{
+        ok: boolean;
+        task_id?: string;
+        message?: string;
+      }>('/api/anonymization/submit', {
+        method: 'POST',
+        body: payload,
+        skipContentType: true,
+      });
 
-      toast.success('Dataset started anonymization successfully!');
-      await new Promise((r) => setTimeout(r, 1000));
-      // ponytail: hard navigation needed — server state changed async by Celery,
-      // router.push SPA navigation may show stale RSC payload.
-      window.location.href = '/datasets?view=all';
+      toast.success('Dataset sent for anonymization!');
+
+      if (res.task_id) {
+        setSubmittedTaskId(res.task_id);
+      } else {
+        await new Promise((r) => setTimeout(r, 1000));
+        window.location.href = '/datasets?view=all';
+      }
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to anonymize dataset.',
@@ -198,81 +204,90 @@ export default function AnonymizationForm({
   }
 
   return (
-    <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
-      <section className="flex flex-col gap-3">
-        <p className="font-semibold">Select CSV File*</p>
-        <DatasetUploader
-          inputName="csv_file"
-          onColumnsExtracted={handleColumnsExtracted}
-          onFileSelected={handleFileSelected}
+    <>
+      <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
+        <section className="flex flex-col gap-3">
+          <p className="font-semibold">Select CSV File*</p>
+          <DatasetUploader
+            inputName="csv_file"
+            onColumnsExtracted={handleColumnsExtracted}
+            onFileSelected={handleFileSelected}
+          />
+        </section>
+
+        <ColumnsSelector
+          columns={columns}
+          selectedColumns={selectedColumns}
+          onToggleColumn={toggleSelectedColumn}
+          onToggleAllColumns={(selectAll) => {
+            setSelectedColumns(selectAll ? columns : []);
+          }}
+          isLoading={isLoadingColumns}
+          errorMessage={algorithmWarning}
         />
-      </section>
 
-      <ColumnsSelector
-        columns={columns}
-        selectedColumns={selectedColumns}
-        onToggleColumn={toggleSelectedColumn}
-        onToggleAllColumns={(selectAll) => {
-          setSelectedColumns(selectAll ? columns : []);
-        }}
-        isLoading={isLoadingColumns}
-        errorMessage={algorithmWarning}
-      />
+        <AlgorithmSelector
+          algorithms={initialAlgorithms}
+          algorithm={algorithm}
+          canChooseAlgorithm={canChooseAlgorithm}
+          selectedAlgorithm={selectedAlgorithm}
+          onAlgorithmChange={handleAlgorithmChange}
+        />
 
-      <AlgorithmSelector
-        algorithms={initialAlgorithms}
-        algorithm={algorithm}
-        canChooseAlgorithm={canChooseAlgorithm}
-        selectedAlgorithm={selectedAlgorithm}
-        onAlgorithmChange={handleAlgorithmChange}
-      />
-
-      <ParametersSection
-        algorithm={algorithm}
-        selectedAlgorithm={selectedAlgorithm}
-        params={params}
-        canEditParams={canEditParams}
-        onParamChange={(paramName, value) =>
-          setParams({ ...params, [paramName]: value })
-        }
-        onParamBlur={(paramName) => {
-          const newTouched = new Set(touchedFields);
-          newTouched.add(paramName);
-          setTouchedFields(newTouched);
-        }}
-        isNumericParam={validation.isNumericParam}
-        getParamErrorMessage={validation.getParamErrorMessage}
-        formatConstraintRange={validation.formatConstraintRange}
-        formatParamPlaceholder={validation.formatParamPlaceholder}
-        shouldShowParamError={(paramName) =>
-          validation.shouldShowParamError(
-            paramName,
-            touchedFields,
-            submitAttempted,
-          )
-        }
-      />
-
-      <div className="flex items-center justify-end pt-2">
-        <button
-          type="submit"
-          disabled={!canSave}
-          className={
-            canSave
-              ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
-              : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
+        <ParametersSection
+          algorithm={algorithm}
+          selectedAlgorithm={selectedAlgorithm}
+          params={params}
+          canEditParams={canEditParams}
+          onParamChange={(paramName, value) =>
+            setParams({ ...params, [paramName]: value })
           }
-        >
-          {isPending ? (
-            <span className="flex items-center justify-center w-full gap-2">
-              <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Processing...
-            </span>
-          ) : (
-            'Save'
-          )}
-        </button>
-      </div>
-    </form>
+          onParamBlur={(paramName) => {
+            const newTouched = new Set(touchedFields);
+            newTouched.add(paramName);
+            setTouchedFields(newTouched);
+          }}
+          isNumericParam={validation.isNumericParam}
+          getParamErrorMessage={validation.getParamErrorMessage}
+          formatConstraintRange={validation.formatConstraintRange}
+          formatParamPlaceholder={validation.formatParamPlaceholder}
+          shouldShowParamError={(paramName) =>
+            validation.shouldShowParamError(
+              paramName,
+              touchedFields,
+              submitAttempted,
+            )
+          }
+        />
+
+        <div className="flex items-center justify-end pt-2">
+          <button
+            type="submit"
+            disabled={!canSave || !!submittedTaskId}
+            className={
+              canSave
+                ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
+                : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
+            }
+          >
+            {isPending ? (
+              <span className="flex items-center justify-center w-full gap-2">
+                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Processing...
+              </span>
+            ) : (
+              'Save'
+            )}
+          </button>
+        </div>
+      </form>
+
+      {submittedTaskId && (
+        <TaskProgress
+          taskId={submittedTaskId}
+          onComplete={() => (window.location.href = '/datasets?view=mine')}
+        />
+      )}
+    </>
   );
 }
