@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { useActionState } from 'react';
 
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { PageHeader } from '@/components/ui/layout/PageHeader';
 import { Button } from '@/components/ui/shadcn/button';
 import { getFieldError } from '@/lib/a11y';
@@ -59,6 +60,7 @@ export function FormPage<TEntity = any>({
 }: FormPageProps<TEntity>) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const toast = useToast();
   const mode: 'create' | 'edit' = entity ? 'edit' : 'create';
 
   const fieldError = React.useCallback(
@@ -83,7 +85,11 @@ export function FormPage<TEntity = any>({
       }
       onSuccess?.(state);
     }
-  }, [state, successRedirect, onSuccess, router]);
+    if (state && (state as Record<string, unknown>).type === 'fail') {
+      const error = (state as Record<string, unknown>).error as string | null;
+      if (error) toast.error(error);
+    }
+  }, [state, successRedirect, onSuccess, router, toast]);
 
   const currentTitle = mode === 'create' ? title.create : title.edit;
   const currentSubtitle = mode === 'create' ? subtitle?.create : subtitle?.edit;
@@ -95,16 +101,6 @@ export function FormPage<TEntity = any>({
         subtitle={currentSubtitle}
         backHref={backHref}
       />
-
-      {state && (state as Record<string, unknown>).type === 'fail' && (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive"
-        >
-          {((state as Record<string, unknown>).error as string) ??
-            'Error processing form.'}
-        </div>
-      )}
 
       <div className={cn('w-full', maxWidthClasses[maxWidth])}>
         {children({
@@ -133,7 +129,7 @@ export function FormSubmitButton({
     <Button
       type="submit"
       disabled={isPending}
-      className={cn('w-full sm:w-auto', className)}
+      className={cn('w-full sm:w-auto hover:cursor-pointer', className)}
     >
       {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
       {label ?? 'Save'}
