@@ -1,27 +1,27 @@
-import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import "./number-input-fix.css";
-import { ToastProvider } from "@/components/ui/alerts/toastNotification/Toast";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { StoredCookies } from "@/models/auth/StoredCookies";
-import SideBar from "@/components/navbar/sidebar/SideBar";
-import TopBar from "@/components/navbar/topbar/TopBar";
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { Geist, Geist_Mono } from 'next/font/google';
+import './globals.css';
+import './number-input-fix.css';
+import { ToastProvider } from '@/components/ui/alerts/toastNotification/Toast';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { StoredCookies } from '@/models/auth/StoredCookies';
+import SideBar from '@/components/navbar/sidebar/SideBar';
+import TopBar from '@/components/navbar/topbar/TopBar';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "Frida 2026",
-  description: "Dataset anonymization system",
+  title: 'Frida 2026',
+  description: 'Dataset anonymization system',
 };
 
 export default async function RootLayout({
@@ -36,14 +36,13 @@ export default async function RootLayout({
     <html lang="en">
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans h-screen overflow-hidden`}
       >
         <AuthProvider initialAuthenticated={initialAuthenticated}>
           <ToastProvider>
             <div className="h-screen flex overflow-hidden">
-              
               <SideBar />
-              
+
               <div className="flex flex-col flex-1 w-full h-full">
                 <TopBar />
 
