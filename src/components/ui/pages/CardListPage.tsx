@@ -6,11 +6,11 @@ import * as React from 'react';
 
 import { DataTablePagination } from '@/components/ui/data-display/DataTablePagination';
 import { DataTableSearchBar } from '@/components/ui/data-display/DataTableSearchBar';
+import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
 import { usePaginatedState } from '@/components/ui/data-display/usePaginatedState';
 import { EmptyState } from '@/components/ui/layout/EmptyState';
 import { PageHeader } from '@/components/ui/layout/PageHeader';
 import { Button } from '@/components/ui/shadcn/button';
-import { cn } from '@/lib/utils';
 import type { LucideIcon } from 'lucide-react';
 
 interface ViewToggleOption {
@@ -101,39 +101,16 @@ export function CardListPage<TItem>({
             value={paginated.search}
             onChange={paginated.setSearch}
             placeholder={searchPlaceholder ?? 'Search...'}
-            className="flex-1 min-w-[200px]"
+            className="flex-1 min-w-50"
           />
         )}
 
         {viewToggle && (
-          <div
-            className="flex bg-muted p-1 rounded-lg"
-            role="tablist"
-            aria-label="View"
-          >
-            {viewToggle.options.map((opt) => {
-              const isActive = viewToggle.active === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={cn(
-                    'px-4 py-1.5 text-sm rounded-md transition-all',
-                    isActive
-                      ? 'bg-brand text-white shadow-sm font-semibold'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                  onClick={() => {
-                    if (!isActive) viewToggle.onChange(opt.value);
-                  }}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+          <SliderToggle
+            options={viewToggle.options}
+            active={viewToggle.active}
+            onChange={viewToggle.onChange}
+          />
         )}
       </div>
 
