@@ -43,7 +43,7 @@ export default function RegisterForm({
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-muted p-4">
+    <main className="min-h-screen flex items-center justify-center p-4">
       <div className="flex animate-fade-up [animation-delay:200ms] gap-10 bg-card rounded-2xl shadow-xl border border-border p-8 px-10">
         <div className="hidden lg:flex">
           <RegisterPageBanner />
