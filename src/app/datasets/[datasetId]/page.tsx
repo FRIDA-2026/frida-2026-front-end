@@ -19,7 +19,5 @@ export default async function DatasetPage(props: { params: Params }) {
     notFound();
   }
 
-  return (
-    <DatasetView dataset={dataset as GetDatasetResponse} />
-  );
+  return <DatasetView dataset={dataset as GetDatasetResponse} />;
 }

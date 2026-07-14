@@ -17,7 +17,7 @@ import {
   useState,
   useTransition,
 } from 'react';
-import UploadFileInput from '../../../../components/ui/inputFields/UploadFileInput';
+import UploadFileInput from '@/components/ui/inputFields/UploadFileInput';
 
 export default function CreateDatasetForm() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
