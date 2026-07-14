@@ -1,9 +1,11 @@
+import type { AnonymizationConstraints } from '@/models/dataset/AnonymizationConstraints';
+
 export interface AnonymizationAlgorithmParam {
   name: string;
   type: string;
   required: boolean;
   description: string;
-  constraints?: Record<string, number>;
+  constraints?: AnonymizationConstraints;
 }
 
 export interface AnonymizationAlgorithm {

@@ -2,7 +2,7 @@
 
 import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
 
-export async function resendVerificationEmail(email: string) {
+export async function resendVerificationEmail(email: string): Promise<true> {
   try {
     await apiServerFetch('/api/v1/users/resend-activation', {
       method: 'POST',

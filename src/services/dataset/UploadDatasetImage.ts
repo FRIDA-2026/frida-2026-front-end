@@ -5,7 +5,7 @@ import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 export default async function UploadDatasetImage(
   datasetId: number,
   file: File,
-) {
+): Promise<unknown> {
   const formData = new FormData();
   formData.append('image_file', file);
 

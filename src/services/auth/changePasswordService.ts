@@ -6,7 +6,7 @@ import z from 'zod';
 
 export async function changePasswordRequest(
   credentials: z.infer<typeof changePasswordSchema>,
-) {
+): Promise<unknown> {
   try {
     return await apiServerFetch('/api/v1/users/change-password', {
       method: 'POST',

@@ -3,20 +3,14 @@
 import handleCreateDataset from '@/actions/datasets/handleCreateDataset';
 import Header from '@/components/pages/datasets/create/Header';
 import ItemContainer from '@/components/pages/datasets/create/ItemContainer';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import { useActionToast } from '@/hooks/useActionToast';
 import KeywordAdder from '@/components/ui/inputFields/adders/KeywordAdder';
 import OwnerAdder from '@/components/ui/inputFields/adders/OwnerAdder';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
 import { Owner } from '@/models/dataset/Owner';
 import { useRouter } from 'next/navigation';
-import {
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { useActionState, useState, useTransition } from 'react';
 import UploadFileInput from '../../../../components/ui/inputFields/UploadFileInput';
 
 export default function CreateDatasetForm() {
@@ -25,30 +19,21 @@ export default function CreateDatasetForm() {
   const [owners, setOwners] = useState<Owner[]>([]);
   const [state, formAction] = useActionState(handleCreateDataset, null);
   const [isPending, startTransition] = useTransition();
-  const successToastShownRef = useRef(false);
 
   const [isNavigating, setIsNavigating] = useState(false);
 
-  const toast = useToast();
   const router = useRouter();
+
+  useActionToast(
+    state,
+    undefined,
+    "Successfully submitted dataset's metadata!",
+  );
 
   const isModalOpen =
     state?.type === 'success' && 'datasetId' in state && !!state.datasetId;
 
   const isModalLoading = isPending || isNavigating;
-
-  useEffect(() => {
-    if (state?.type === 'fail' && state?.error) {
-      toast.error(state.error);
-    }
-
-    if (state?.type === 'success' && state?.datasetId) {
-      if (!successToastShownRef.current) {
-        toast.success("Successfully submitted dataset's metadata!");
-        successToastShownRef.current = true;
-      }
-    }
-  }, [state, toast]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

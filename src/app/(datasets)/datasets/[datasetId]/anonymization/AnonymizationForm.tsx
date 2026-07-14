@@ -1,7 +1,7 @@
 'use client';
 import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import { apiClientFetch } from '@/lib/apiClientFetch';
+import { submitAnonymization } from '@/services/anonymization/submitAnonymizationClientService';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import TaskProgress from '@/components/ui/TaskProgress';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,6 +9,7 @@ import AlgorithmSelector from './components/AlgorithmSelector';
 import ColumnsSelector from './components/ColumnsSelector';
 import ParametersSection from './components/ParametersSection';
 import { useParameterValidation } from './hooks/useParameterValidation';
+import { InlineSpinner } from '@/components/ui/InlineSpinner';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -176,15 +177,7 @@ export default function AnonymizationForm({
 
     try {
       setIsPending(true);
-      const res = await apiClientFetch<{
-        ok: boolean;
-        task_id?: string;
-        message?: string;
-      }>('/api/anonymization/submit', {
-        method: 'POST',
-        body: payload,
-        skipContentType: true,
-      });
+      const res = await submitAnonymization(payload);
 
       toast.success('Dataset sent for anonymization!');
 
@@ -272,7 +265,7 @@ export default function AnonymizationForm({
           >
             {isPending ? (
               <span className="flex items-center justify-center w-full gap-2">
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <InlineSpinner />
                 Processing...
               </span>
             ) : (

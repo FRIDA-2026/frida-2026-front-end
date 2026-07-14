@@ -1,11 +1,12 @@
-import AnonymizationForm from "./AnonymizationForm";
-import { apiServerFetch, ApiServerError } from "@/lib/apiServerFetch";
-import { AnonymizationAlgorithm } from "@/models/dataset/Anonymization";
-import { getMe } from "@/services/user/getMe";
-import { getDatasetById } from "@/services/dataset/getDatasetById";
-import { notFound, redirect } from "next/navigation";
-import type { User } from "@/models/user";
-import type { GetDatasetResponse } from "@/models/dataset/GetDatasetResponse";
+import AnonymizationForm from './AnonymizationForm';
+import { ApiServerError } from '@/lib/apiServerFetch';
+import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import { getMe } from '@/services/user/getMe';
+import { getDatasetById } from '@/services/dataset/getDatasetById';
+import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import { notFound, redirect } from 'next/navigation';
+import type { User } from '@/models/user';
+import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
@@ -17,14 +18,17 @@ export default async function AnonymizationPage(props: { params: Params }) {
     notFound();
   }
 
-  let currentUser: Pick<User, "id">;
+  let currentUser: Pick<User, 'id'>;
   let dataset: GetDatasetResponse | null;
 
   try {
-    [currentUser, dataset] = await Promise.all([getMe(), getDatasetById(datasetId)]);
+    [currentUser, dataset] = await Promise.all([
+      getMe(),
+      getDatasetById(datasetId),
+    ]);
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === "auth") {
-      redirect("/login");
+    if (e instanceof ApiServerError && e.kind === 'auth') {
+      redirect('/login');
     }
 
     throw e;
@@ -37,11 +41,7 @@ export default async function AnonymizationPage(props: { params: Params }) {
   let initialAlgorithms: AnonymizationAlgorithm[] = [];
 
   try {
-    initialAlgorithms = await apiServerFetch<AnonymizationAlgorithm[]>("/api/v1/anonymization/algorithms", {
-      method: "GET",
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
+    initialAlgorithms = await listAnonymizationAlgorithmsRequest();
   } catch {
     initialAlgorithms = [];
   }

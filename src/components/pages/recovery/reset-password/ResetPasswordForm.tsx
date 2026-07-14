@@ -1,55 +1,44 @@
 'use client';
 
-import FormInputField from '@/components/ui/inputFields/FormInputField';
-import { ChangeEvent, useActionState, useEffect, useState } from 'react';
-import Button from '@/components/ui/buttons/button';
-import PassReqCheckers from '@/components/ui/auth/PassReqCheckers';
-import FormBox from '@/components/ui/form/FormBox';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import handleResetPassword from '@/actions/recovery/handleResetPassword';
+import PassReqCheckers from '@/components/ui/auth/PassReqCheckers';
+import Button from '@/components/ui/buttons/button';
+import FormBox from '@/components/ui/form/FormBox';
+import FormInputField from '@/components/ui/inputFields/FormInputField';
+import { useActionToast } from '@/hooks/useActionToast';
+import { usePasswordStrength } from '@/hooks/usePasswordStrength';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ChangeEvent, useActionState } from 'react';
 
 export default function ResetPasswordForm() {
   const router = useRouter();
-  // form and toast management
   const [state, formAction, isPending] = useActionState(
     handleResetPassword,
     null,
   );
-  const toast = useToast();
-  useEffect(() => {
-    if (state?.type === 'fail' && state?.error) {
-      toast.error(state.error);
-    }
-
-    if (state?.type === 'success') {
-      toast.success('Password updated!');
+  useActionToast(
+    state,
+    () => {
       router.push('/login');
-    }
-  }, [state, toast, router]);
-  //
+    },
+    'Password updated!',
+  );
 
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
 
-  const [passwordField, setPasswordField] = useState<string>('');
-
-  const [characterReq, setCharacterReq] = useState<boolean>(false);
-  const [upperCaseReq, setUpperCaseReq] = useState<boolean>(false);
-  const [lowerCaseReq, setLowerCaseReq] = useState<boolean>(false);
-  const [specialCharReq, setSpecialCharReq] = useState<boolean>(false);
-  const [numberReq, setNumberReq] = useState<boolean>(false);
+  const {
+    passwordField,
+    characterReq,
+    upperCaseReq,
+    lowerCaseReq,
+    specialCharReq,
+    numberReq,
+    handlePasswordChange: onPasswordChange,
+  } = usePasswordStrength();
 
   function handlePasswordChange(event: ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value;
-
-    setCharacterReq(value.length >= 8);
-    setUpperCaseReq(/[A-Z]/.test(value));
-    setLowerCaseReq(/[a-z]/.test(value));
-    setSpecialCharReq(/[!@#$%^&*(),.?"{}|<>]/.test(value));
-    setNumberReq(/[0-9]/.test(value));
-
-    setPasswordField(value);
+    onPasswordChange(event.target.value);
   }
 
   return (

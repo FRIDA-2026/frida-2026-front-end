@@ -54,18 +54,15 @@ export default function ConfirmationModal({
           shouldAnimate ? 'animate-fade-up' : 'opacity-0'
         }`}
       >
-        {/* Header */}
         <div className="border-b py-5">
           <h1 className="font-semibold text-lg">{title}</h1>
         </div>
 
-        {/* Body */}
         <div className="py-5">
           <p>{message}</p>
           {children && <div className="mt-4">{children}</div>}
         </div>
 
-        {/* Footer */}
         <div className="flex border-t py-5">
           <div className="flex ml-auto gap-5">
             <button

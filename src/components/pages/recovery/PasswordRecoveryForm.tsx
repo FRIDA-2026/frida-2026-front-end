@@ -4,26 +4,15 @@ import Button from '@/components/ui/buttons/button';
 import FormBox from '@/components/ui/form/FormBox';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import handleSendRecoveryEmail from '@/actions/recovery/handleSendRecoveryEmail';
-import { useActionState, useEffect } from 'react';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import { useActionState } from 'react';
+import { useActionToast } from '@/hooks/useActionToast';
 
 export default function PasswordRecoveryForm() {
-  // actionState and toast management
   const [state, formAction, isPending] = useActionState(
     handleSendRecoveryEmail,
     null,
   );
-  const toast = useToast();
-  useEffect(() => {
-    if (state?.type === 'fail' && state?.error) {
-      toast.error(state.error);
-    }
-
-    if (state?.type === 'success') {
-      toast.success('E-mail sent!');
-    }
-  }, [state, toast]);
-  //
+  useActionToast(state, undefined, 'E-mail sent!');
 
   const description = `
     Enter the email associated with your account and we will

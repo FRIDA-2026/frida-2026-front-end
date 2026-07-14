@@ -2,26 +2,19 @@
 
 import SignInButton from '../../../components/pages/login/SignInButton';
 import handleLogin from '@/actions/auth/handleLogin';
-import { useActionState, useEffect } from 'react';
+import { useActionState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import { useActionToast } from '@/hooks/useActionToast';
 import { useSearchParams } from 'next/navigation';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 
 export default function LoginClient() {
   const router = useRouter();
-  const toast = useToast();
   const searchParams = useSearchParams();
 
   const [state, formAction, isPending] = useActionState(handleLogin, null);
 
-  useEffect(() => {
-    if (state?.type === 'fail' && state?.error) {
-      toast.error(state.error);
-    }
-    // ponytail: redirect handled server-side via redirect() in handleLogin,
-    // avoiding cookie race with client-side router.push
-  }, [state, toast]);
+  useActionToast(state);
 
   return (
     <main className="h-full flex items-center justify-center p-4">
