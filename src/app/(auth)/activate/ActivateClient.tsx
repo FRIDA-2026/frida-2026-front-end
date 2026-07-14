@@ -41,7 +41,7 @@ export default function ActivateClient() {
   }, [token, router]);
 
   return (
-    <main className="min-h-screen -mt-22 flex items-center justify-center bg-slate-50 p-4">
+    <main className="min-h-screen -mt-22 flex items-center justify-center bg-muted p-4">
       {status === 'loading' && <ActivateLoading />}
       {status === 'success' && <ActivateSuccess />}
       {status === 'error' && <ActivateError />}

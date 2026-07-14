@@ -9,7 +9,7 @@ export default function LogoutButton() {
   return (
     <button
       onClick={() => logout()}
-      className="flex items-center hover:bg-white p-1 rounded-sm transition-colors cursor-pointer"
+      className="flex items-center hover:bg-card p-1 rounded-sm transition-colors cursor-pointer"
       type="button"
       title="Logout"
     >

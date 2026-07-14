@@ -10,10 +10,10 @@ export async function passwordResetRequest(
   try {
     await apiServerFetch('/api/v1/users/reset-password', {
       method: 'POST',
-      body: JSON.stringify({ 
+      body: JSON.stringify({
         token,
         new_password,
-        new_password_confirmation
+        new_password_confirmation,
       }),
       cache: 'no-store',
       skipAuth: true,
@@ -22,9 +22,11 @@ export async function passwordResetRequest(
   } catch (error) {
     if (error instanceof ApiServerError) {
       if (error.kind === 'network') {
-        throw new Error('Failed to connect to server. Try again later.');
+        throw new Error(
+          'Unable to connect to the server. Please try again later.',
+        );
       }
     }
-    throw new Error('Failed to update password. Try again later.');
+    throw new Error('Password update failed. Please try again later.');
   }
 }

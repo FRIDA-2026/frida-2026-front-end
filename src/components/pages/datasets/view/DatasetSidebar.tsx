@@ -56,18 +56,32 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
   }, [deleteState, toast, router]);
 
   const statusConfig: Record<string, { label: string; color: string }> = {
-    [DatasetStatus.metadata_only]: { label: 'Metadata Only', color: 'bg-yellow-100 text-yellow-700' },
-    [DatasetStatus.processing]: { label: 'Processing', color: 'bg-blue-100 text-blue-700' },
-    [DatasetStatus.processed]: { label: 'Available', color: 'bg-green-100 text-green-700' },
+    [DatasetStatus.metadata_only]: {
+      label: 'Metadata Only',
+      color: 'bg-yellow-100 text-yellow-700',
+    },
+    [DatasetStatus.processing]: {
+      label: 'Processing',
+      color: 'bg-blue-100 text-blue-700',
+    },
+    [DatasetStatus.processed]: {
+      label: 'Available',
+      color: 'bg-green-100 text-green-700',
+    },
   };
 
-  const sc = statusConfig[dataset.status] ?? { label: dataset.status, color: 'bg-gray-100 text-gray-700' };
+  const sc = statusConfig[dataset.status] ?? {
+    label: dataset.status,
+    color: 'bg-gray-100 text-gray-700',
+  };
 
   return (
     <aside className="space-y-6 sticky top-6">
       {/* Status */}
       <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${sc.color}`}>
+        <span
+          className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${sc.color}`}
+        >
           {sc.label}
         </span>
 
@@ -79,7 +93,10 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
         )}
 
         {dataset.status === DatasetStatus.processed && (
-          <form action={downloadFormAction} className="space-y-3 pt-2 border-t border-border">
+          <form
+            action={downloadFormAction}
+            className="space-y-3 pt-2 border-t border-border"
+          >
             <button
               type="submit"
               disabled={isDownloading}

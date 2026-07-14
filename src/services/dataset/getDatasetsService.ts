@@ -1,4 +1,4 @@
-"use server";
+'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 import { PaginatedDatasetResponse } from '@/models/dataset/Dataset';
@@ -10,11 +10,12 @@ export async function getDatasetsService(
   view: 'all' | 'mine' = 'all',
   status?: string,
   sortBy: 'title' | 'created_at' | null = 'created_at',
-  order: 'asc' | 'desc' | null = 'desc'
+  order: 'asc' | 'desc' | null = 'desc',
 ): Promise<PaginatedDatasetResponse> {
   try {
     // 1. Choose the base route based on the selected tab
-    const baseEndpoint = view === 'mine' ? '/api/v1/datasets/me' : '/api/v1/datasets/';
+    const baseEndpoint =
+      view === 'mine' ? '/api/v1/datasets/me' : '/api/v1/datasets/';
 
     // 2. Build the mandatory pagination parameters
     let endpoint = `${baseEndpoint}?limit=${limit}&offset=${offset}&sort_by=${sortBy}&order=${order}`;
@@ -43,7 +44,10 @@ export async function getDatasetsService(
       }
       throw error;
     }
-    if (process.env.NODE_ENV === 'development') console.error("[GET Datasets Error] Unexpected error:", error);
-    throw new Error("Internal error while trying to fetch the dataset list.");
+    if (process.env.NODE_ENV === 'development')
+      console.error('[GET Datasets Error] Unexpected error:', error);
+    throw new Error(
+      'An unexpected error occurred while fetching the dataset list.',
+    );
   }
 }

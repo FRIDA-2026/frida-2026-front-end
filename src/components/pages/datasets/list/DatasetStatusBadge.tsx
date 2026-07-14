@@ -11,7 +11,7 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
       return (
         <Badge
           title="Metadata is registered. Upload the dataset file to begin anonymization."
-          className="bg-yellow-100 text-yellow-700  hover:bg-yellow-200 shadow-sm cursor-help"
+          className="bg-warning-bg text-warning-text hover:bg-warning/20 shadow-sm cursor-help"
         >
           Metadata Only
         </Badge>
@@ -20,7 +20,7 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
       return (
         <Badge
           title="The dataset is currently being anonymized. It will be available for download soon."
-          className="bg-blue-100 text-blue-700  hover:bg-blue-200 shadow-sm cursor-help"
+          className="bg-info-bg text-info-text hover:bg-info/20 shadow-sm cursor-help"
         >
           Processing
         </Badge>
@@ -29,7 +29,7 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
       return (
         <Badge
           title="The dataset has been successfully anonymized and is ready for download."
-          className="bg-green-100 text-green-700  hover:bg-green-200 shadow-sm cursor-help"
+          className="bg-success-bg text-success-text hover:bg-success/20 shadow-sm cursor-help"
         >
           Available
         </Badge>
@@ -38,7 +38,7 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
       return (
         <Badge
           variant="outline"
-          className="shadow-sm bg-white/90 backdrop-blur-sm"
+          className="shadow-sm bg-card/90 backdrop-blur-sm"
         >
           {status}
         </Badge>

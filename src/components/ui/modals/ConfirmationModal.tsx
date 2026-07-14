@@ -50,7 +50,7 @@ export default function ConfirmationModal({
       />
 
       <div
-        className={`relative z-10 flex flex-col gap-3 px-6 bg-white border border-slate-400 rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${
+        className={`relative z-10 flex flex-col gap-3 px-6 bg-popover border border-input rounded-sm w-[90vw] sm:w-[70vw] md:w-1/2 lg:w-1/3 duration-300 ${
           shouldAnimate ? 'animate-fade-up' : 'opacity-0'
         }`}
       >
@@ -72,7 +72,7 @@ export default function ConfirmationModal({
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className={`py-3 px-4 border border-slate-400 rounded-sm transition-opacity ${
+              className={`py-3 px-4 border border-input rounded-sm transition-opacity ${
                 isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
@@ -83,7 +83,7 @@ export default function ConfirmationModal({
               type="button"
               onClick={onConfirm}
               disabled={isLoading || isConfirmDisabled}
-              className={`py-3 px-4 rounded-sm bg-[#005FC9] text-white transition-opacity ${
+              className={`py-3 px-4 rounded-sm bg-brand text-white transition-opacity ${
                 isLoading || isConfirmDisabled
                   ? 'opacity-50 cursor-not-allowed'
                   : 'cursor-pointer'

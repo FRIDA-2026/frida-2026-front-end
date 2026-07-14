@@ -30,7 +30,7 @@ export const downloadDatasetAction = async (
     if (process.env.NODE_ENV === 'development') console.error(err);
     return {
       type: 'fail',
-      error: 'Error downloading the dataset. Please try again.',
+      error: 'Failed to download the dataset. Please try again.',
       timestamp: Date.now(),
     };
   }

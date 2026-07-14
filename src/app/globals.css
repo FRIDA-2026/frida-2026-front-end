@@ -1,36 +1,77 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --animate-fade-up:  fadeUp 0.55s ease both;
+  --animate-fade-up: fadeUp 0.55s ease both;
   --animate-fade-down: fadeDown 0.55s ease both;
   --animate-slide-in: slideIn 0.55s ease both;
   --animate-scale-in: scaleIn 0.45s ease both;
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-16px); }
-    to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes slideIn {
-  from { opacity: 0; transform: translateX(-20px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.92); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-accent: var(--brand-accent);
+  --color-teal-grid: var(--teal-grid);
+  --color-primary-brand: var(--primary-brand);
+  --color-primary-brand-foreground: var(--primary-brand-foreground);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-text: var(--info-text);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-destructive-text: var(--destructive-text);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -106,6 +147,23 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --brand: oklch(0.505 0.182 257);
+  --brand-dark: oklch(0.452 0.176 259);
+  --brand-accent: oklch(0.528 0.133 250);
+  --teal-grid: oklch(0.855 0.125 181);
+  --primary-brand: oklch(0.505 0.182 257);
+  --primary-brand-foreground: oklch(1 0 0);
+  --success: oklch(0.627 0.17 149);
+  --success-bg: oklch(0.962 0.043 157);
+  --success-text: oklch(0.527 0.137 150);
+  --warning: oklch(0.555 0.146 49);
+  --warning-bg: oklch(0.973 0.069 103);
+  --warning-text: oklch(0.554 0.121 66);
+  --info: oklch(0.588 0.139 242);
+  --info-bg: oklch(0.951 0.025 237);
+  --info-text: oklch(0.5 0.119 243);
+  --destructive-bg: oklch(0.936 0.031 18);
+  --destructive-text: oklch(0.505 0.19 28);
 }
 
 .dark {
@@ -140,6 +198,19 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --primary-brand: oklch(0.623 0.188 260);
+  --primary-brand-foreground: oklch(1 0 0);
+  --success: oklch(0.723 0.192 150);
+  --success-bg: oklch(0.266 0.063 153);
+  --success-text: oklch(0.871 0.136 154);
+  --warning: oklch(0.769 0.165 70);
+  --warning-bg: oklch(0.286 0.064 54);
+  --warning-text: oklch(0.905 0.166 98);
+  --info: oklch(0.754 0.139 233);
+  --info-bg: oklch(0.293 0.063 243);
+  --info-text: oklch(0.828 0.101 230);
+  --destructive-bg: oklch(0.258 0.089 26);
+  --destructive-text: oklch(0.808 0.103 20);
 }
 
 @layer base {
@@ -148,5 +219,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  select,
+  option {
+    font-family: var(--font-sans);
   }
 }

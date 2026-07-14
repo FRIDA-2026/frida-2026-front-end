@@ -25,7 +25,9 @@ export default function DatasetProgress({ datasetId }: { datasetId: number }) {
         if (!cancelled) setLoading(false);
       });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [datasetId]);
 
   if (loading) {

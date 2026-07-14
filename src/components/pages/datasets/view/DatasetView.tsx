@@ -3,8 +3,8 @@
 import Header from '@/components/pages/datasets/create/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveDisplayMethod } from '@/lib/utils';
-import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
+import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import DatasetPreview from './DatasetPreview';
 import DatasetProgress from './DatasetProgress';
 import DatasetSidebar from './DatasetSidebar';
@@ -31,19 +31,29 @@ export default function DatasetView({ dataset }: Props) {
           <div className="rounded-xl border border-border bg-card p-6 space-y-6">
             {/* Title */}
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">{dataset.title}</h2>
+              <h2 className="text-2xl font-bold tracking-tight">
+                {dataset.title}
+              </h2>
             </div>
 
             {/* Abstract */}
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Abstract</h3>
-              <p className="text-sm text-foreground leading-relaxed">{dataset.abstract}</p>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Abstract
+              </h3>
+              <p className="text-sm text-foreground leading-relaxed">
+                {dataset.abstract}
+              </p>
             </div>
 
             {/* Description */}
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Description</h3>
-              <p className="text-sm text-foreground leading-relaxed">{dataset.description}</p>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Description
+              </h3>
+              <p className="text-sm text-foreground leading-relaxed">
+                {dataset.description}
+              </p>
             </div>
 
             {/* Keywords */}
@@ -74,9 +84,13 @@ export default function DatasetView({ dataset }: Props) {
                     key={i}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-sm"
                   >
-                    <span className="font-medium">{owner.first_name} {owner.last_name}</span>
+                    <span className="font-medium">
+                      {owner.first_name} {owner.last_name}
+                    </span>
                     {owner.orcid_id && (
-                      <span className="text-xs text-muted-foreground font-mono">{owner.orcid_id}</span>
+                      <span className="text-xs text-muted-foreground font-mono">
+                        {owner.orcid_id}
+                      </span>
                     )}
                   </div>
                 ))}
@@ -86,7 +100,9 @@ export default function DatasetView({ dataset }: Props) {
             {/* Method */}
             {displayMethod !== '—' && (
               <div className="pt-2 border-t border-border">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Method</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                  Method
+                </h3>
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
                   {displayMethod}
                 </span>
@@ -109,7 +125,10 @@ export default function DatasetView({ dataset }: Props) {
 
         {/* Sidebar */}
         <div className="w-full lg:w-72 shrink-0">
-          <DatasetSidebar dataset={dataset} isOwner={dataset.uploaded_by?.id === auth?.user?.id} />
+          <DatasetSidebar
+            dataset={dataset}
+            isOwner={dataset.uploaded_by?.id === auth?.user?.id}
+          />
         </div>
       </div>
     </div>

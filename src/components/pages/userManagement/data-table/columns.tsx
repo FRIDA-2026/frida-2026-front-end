@@ -1,99 +1,106 @@
-"use client"
+'use client';
 
-import type { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, Pencil, UserX, Trash2 } from "lucide-react"
-import type { User } from "@/models/user"
-import { Button } from "@/components/ui/shadcn/button"
-import { Badge } from "@/components/ui/shadcn/badge"
+import type { ColumnDef } from '@tanstack/react-table';
+import { MoreHorizontal, Pencil, UserX, Trash2 } from 'lucide-react';
+import type { User } from '@/models/user';
+import { Button } from '@/components/ui/shadcn/button';
+import { Badge } from '@/components/ui/shadcn/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/pages/userManagement/data-table/dropdown-menu"
+} from '@/components/pages/userManagement/data-table/dropdown-menu';
 
-   const STATUS_CONFIG: Record<string, { label: string; dot: string; text: string }> = {
-   ACTIVE: {
-     label: "Active",
-     dot: "bg-emerald-500",
-     text: "text-emerald-700",
-   },
-   DISABLED: {
-     label: "Disabled",
-     dot: "bg-amber-500",
-     text: "text-amber-700",
-   },
-   DELETED: {
-     label: "Deleted",
-     dot: "bg-rose-500",
-     text: "text-rose-700",
-   },
-   PENDING: {
-     label: "Pending",
-     dot: "bg-sky-500",
-     text: "text-sky-700",
-   },
- }
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; dot: string; text: string }
+> = {
+  ACTIVE: {
+    label: 'Active',
+    dot: 'bg-success',
+    text: 'text-success-text',
+  },
+  DISABLED: {
+    label: 'Disabled',
+    dot: 'bg-warning',
+    text: 'text-warning-text',
+  },
+  DELETED: {
+    label: 'Deleted',
+    dot: 'bg-destructive',
+    text: 'text-destructive-text',
+  },
+  PENDING: {
+    label: 'Pending',
+    dot: 'bg-info',
+    text: 'text-info-text',
+  },
+};
 
 // Header
 function makeHeader(label: string) {
-  return () => label
+  return () => label;
 }
 
 export function buildUserColumns(opts: {
-  onEdit: (user: User) => void
-  onSoftDelete: (user: User) => Promise<void>
-  onHardDelete: (user: User) => Promise<void>
+  onEdit: (user: User) => void;
+  onSoftDelete: (user: User) => Promise<void>;
+  onHardDelete: (user: User) => Promise<void>;
 }): ColumnDef<User>[] {
   return [
     {
-      accessorKey: "first_name",
-      header: makeHeader("Name"),
+      accessorKey: 'first_name',
+      header: makeHeader('Name'),
       enableSorting: true,
       cell: ({ row }) => {
-        const u = row.original
-        const fullName = [u.first_name, u.middle_name, u.last_name].filter(Boolean).join(" ")
-        return <div className="font-medium">{fullName}</div>
+        const u = row.original;
+        const fullName = [u.first_name, u.middle_name, u.last_name]
+          .filter(Boolean)
+          .join(' ');
+        return <div className="font-medium">{fullName}</div>;
       },
     },
     {
-      accessorKey: "email",
-      header: makeHeader("Email"),
+      accessorKey: 'email',
+      header: makeHeader('Email'),
       enableSorting: true,
     },
     {
-      accessorKey: "role",
-      header: makeHeader("Role"),
+      accessorKey: 'role',
+      header: makeHeader('Role'),
       enableSorting: true,
       cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
     },
     {
-      accessorKey: "status",
-      header: makeHeader("Status"),
+      accessorKey: 'status',
+      header: makeHeader('Status'),
       enableSorting: true,
       cell: ({ row }) => {
-        const status = row.original.status
+        const status = row.original.status;
         const cfg = STATUS_CONFIG[status] ?? {
           label: status,
-          dot: "bg-gray-400",
-          text: "text-gray-600",
-        }
+          dot: 'bg-muted-foreground',
+          text: 'text-muted-foreground',
+        };
 
         return (
           <div className="flex items-center gap-2 px-1">
             <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
-            <span className={`text-sm font-medium ${cfg.text}`}>{cfg.label}</span>
+            <span className={`text-sm font-medium ${cfg.text}`}>
+              {cfg.label}
+            </span>
           </div>
-        )
+        );
       },
     },
 
     {
-      id: "actions",
-      header: "Actions",
+      id: 'actions',
+      header: 'Actions',
       cell: ({ row }) => {
-        const user = row.original
+        const user = row.original;
 
         return (
           <DropdownMenu>
@@ -126,8 +133,8 @@ export function buildUserColumns(opts: {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        )
+        );
       },
     },
-  ]
+  ];
 }

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import FormInputField from "@/components/ui/inputFields/FormInputField";
-import RegisterPageBanner from "@/components/pages/register/RegisterPageBanner";
-import { ChangeEvent, useState } from "react";
-import SignUpButton from "@/components/pages/register/SignUpButton";
-import { AuthState } from "@/models/states/AuthState";
-import PassReqCheckers from "@/components/ui/auth/PassReqCheckers";
+import FormInputField from '@/components/ui/inputFields/FormInputField';
+import RegisterPageBanner from '@/components/pages/register/RegisterPageBanner';
+import { ChangeEvent, useState } from 'react';
+import SignUpButton from '@/components/pages/register/SignUpButton';
+import { AuthState } from '@/models/states/AuthState';
+import PassReqCheckers from '@/components/ui/auth/PassReqCheckers';
 
 interface RegisterFormProps {
   formAction: (payload: FormData) => void;
@@ -22,7 +22,7 @@ export default function RegisterForm({
   email,
   handleEmailChange,
 }: RegisterFormProps) {
-  const [passwordField, setPasswordField] = useState<string>("");
+  const [passwordField, setPasswordField] = useState<string>('');
 
   const [characterReq, setCharacterReq] = useState<boolean>(false);
   const [upperCaseReq, setUpperCaseReq] = useState<boolean>(false);
@@ -43,31 +43,31 @@ export default function RegisterForm({
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="flex animate-fade-up [animation-delay:200ms] gap-10 bg-white rounded-2xl shadow-xl border border-slate-200 p-8 px-10">
+    <main className="min-h-screen flex items-center justify-center p-4">
+      <div className="flex animate-fade-up [animation-delay:200ms] gap-10 bg-card rounded-2xl shadow-xl border border-border p-8 px-10">
         <div className="hidden lg:flex">
           <RegisterPageBanner />
         </div>
 
         <div>
           <div className="text-left mt-6 mb-6">
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-3xl font-bold text-foreground tracking-tight">
               Create an Account
             </h1>
           </div>
 
           <form action={formAction} noValidate>
             <div className="flex flex-col gap-4">
-              <div className="flex gap-7">
+              <div className="flex flex-col sm:flex-row gap-7">
                 <FormInputField
                   name="first_name"
                   label="First Name"
                   autoComplete="given-name"
                   placeholder="First name"
                   required
-                  error={state?.type === "fail" && !!state?.details?.first_name}
+                  error={state?.type === 'fail' && !!state?.details?.first_name}
                   errorDetails={
-                    state?.type === "fail" && state?.details?.first_name
+                    state?.type === 'fail' && state?.details?.first_name
                       ? state.details.first_name.errors[0]
                       : undefined
                   }
@@ -78,9 +78,11 @@ export default function RegisterForm({
                   label="Middle Name (Optional)"
                   autoComplete="additional-name"
                   placeholder="Middle name"
-                  error={state?.type === "fail" && !!state?.details?.middle_name}
+                  error={
+                    state?.type === 'fail' && !!state?.details?.middle_name
+                  }
                   errorDetails={
-                    state?.type === "fail" && state?.details?.middle_name
+                    state?.type === 'fail' && state?.details?.middle_name
                       ? state.details.middle_name.errors[0]
                       : undefined
                   }
@@ -92,9 +94,9 @@ export default function RegisterForm({
                   autoComplete="family-name"
                   placeholder="Last name"
                   required
-                  error={state?.type === "fail" && !!state?.details?.last_name}
+                  error={state?.type === 'fail' && !!state?.details?.last_name}
                   errorDetails={
-                    state?.type === "fail" && state?.details?.last_name
+                    state?.type === 'fail' && state?.details?.last_name
                       ? state.details.last_name.errors[0]
                       : undefined
                   }
@@ -112,9 +114,9 @@ export default function RegisterForm({
                   required
                   onChange={handleEmailChange}
                   value={email}
-                  error={state?.type === "fail" && !!state?.details?.email}
+                  error={state?.type === 'fail' && !!state?.details?.email}
                   errorDetails={
-                    state?.type === "fail" && state?.details?.email
+                    state?.type === 'fail' && state?.details?.email
                       ? state.details.email.errors[0]
                       : undefined
                   }
@@ -130,9 +132,9 @@ export default function RegisterForm({
                   required
                   onChange={handlePasswordChange}
                   value={passwordField}
-                  error={state?.type === "fail" && !!state?.details?.password}
+                  error={state?.type === 'fail' && !!state?.details?.password}
                   errorDetails={
-                    state?.type === "fail" && state?.details?.password
+                    state?.type === 'fail' && state?.details?.password
                       ? state.details.password.errors[0]
                       : undefined
                   }
@@ -145,11 +147,11 @@ export default function RegisterForm({
                   autoComplete="new-password"
                   required
                   error={
-                    state?.type === "fail" &&
+                    state?.type === 'fail' &&
                     !!state?.details?.password_confirmation
                   }
                   errorDetails={
-                    state?.type === "fail" &&
+                    state?.type === 'fail' &&
                     state?.details?.password_confirmation
                       ? state.details.password_confirmation.errors[0]
                       : undefined
@@ -158,11 +160,11 @@ export default function RegisterForm({
               </div>
 
               <PassReqCheckers
-                characterReq = {characterReq}
-                numberReq = {numberReq}
-                upperCaseReq = {upperCaseReq}
-                lowerCaseReq = {lowerCaseReq}
-                specialCharReq = {specialCharReq}
+                characterReq={characterReq}
+                numberReq={numberReq}
+                upperCaseReq={upperCaseReq}
+                lowerCaseReq={lowerCaseReq}
+                specialCharReq={specialCharReq}
               />
 
               <div>
@@ -173,11 +175,11 @@ export default function RegisterForm({
                   placeholder="e.g., What was your first pet’s name?"
                   required
                   error={
-                    state?.type === "fail" &&
+                    state?.type === 'fail' &&
                     !!state?.details?.security_question
                   }
                   errorDetails={
-                    state?.type === "fail" && state?.details?.security_question
+                    state?.type === 'fail' && state?.details?.security_question
                       ? state.details.security_question.errors[0]
                       : undefined
                   }
@@ -192,11 +194,10 @@ export default function RegisterForm({
                   placeholder="Answer"
                   required
                   error={
-                    state?.type === "fail" &&
-                    !!state?.details?.security_answer
+                    state?.type === 'fail' && !!state?.details?.security_answer
                   }
                   errorDetails={
-                    state?.type === "fail" && state?.details?.security_answer
+                    state?.type === 'fail' && state?.details?.security_answer
                       ? state.details.security_answer.errors[0]
                       : undefined
                   }

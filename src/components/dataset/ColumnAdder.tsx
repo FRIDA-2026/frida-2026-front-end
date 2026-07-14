@@ -1,8 +1,8 @@
-'use client'
+'use client';
 
-import { useState } from "react";
-import { AdderProps } from "@/components/pages/datasets/create/ItemContainer";
-import AdderShell from "@/components/ui/inputFields/adders/AdderShell";
+import { useState } from 'react';
+import { AdderProps } from '@/components/pages/datasets/create/ItemContainer';
+import AdderShell from '@/components/ui/inputFields/adders/AdderShell';
 
 type Props = AdderProps<string> & {
   allColumns: string[];
@@ -15,7 +15,7 @@ export default function ColumnAdder({ items, setItems, allColumns }: Props) {
     setSelected((current) =>
       current.includes(column)
         ? current.filter((item) => item !== column)
-        : [...current, column]
+        : [...current, column],
     );
   }
 
@@ -31,7 +31,7 @@ export default function ColumnAdder({ items, setItems, allColumns }: Props) {
       onSave={handleSave}
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           Select the columns that should be included in the anonymization.
         </p>
 
@@ -39,13 +39,13 @@ export default function ColumnAdder({ items, setItems, allColumns }: Props) {
           {allColumns.map((column) => (
             <label
               key={column}
-              className="flex items-center gap-3 rounded-xl border border-sky-100 bg-white px-3 py-3 text-sm text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50"
+              className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 text-sm text-foreground shadow-sm transition hover:border-info/40 hover:bg-info-bg"
             >
               <input
                 type="checkbox"
                 checked={selected.includes(column)}
                 onChange={() => toggleColumn(column)}
-                className="accent-[#1e6eb4]"
+                className="accent-brand-accent"
               />
               <span className="truncate">{column}</span>
             </label>

@@ -43,10 +43,12 @@ export default function FormInputField({
   required,
   isTextArea = false,
 }: FormInputFieldProps) {
-  const inputClassName =
-    'flex w-full px-4 py-3 rounded-lg text-slate-700 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 outline-none transition-all ';
-  const normalInputBorders = 'border border-slate-400';
-  const errorInputBorders = 'border border-red-500';
+  const inputBase =
+    'flex w-full px-4 py-3 rounded-lg text-foreground outline-none transition-all ';
+  const normalInputBorders =
+    'border border-input focus-within:ring-1 focus-within:ring-brand focus-within:border-brand';
+  const errorInputBorders =
+    'border border-destructive focus-within:ring-1 focus-within:ring-destructive';
 
   const hide = isSecret ?? false;
   const [isCensored, setIsCensored] = useState<boolean>(hide);
@@ -71,15 +73,15 @@ export default function FormInputField({
     return (
       <div className="flex-1 min-w-0 w-full">
         <div className="flex flex-col gap-3">
-          <label htmlFor={inputId} className="text-slate-900 font-semibold">
+          <label htmlFor={inputId} className="text-foreground font-semibold">
             {label}
           </label>
 
           <div
             className={
               error
-                ? inputClassName + ' min-h-36 ' + errorInputBorders
-                : inputClassName + ' min-h-36 ' + normalInputBorders
+                ? inputBase + ' min-h-36 ' + errorInputBorders
+                : inputBase + ' min-h-36 ' + normalInputBorders
             }
           >
             <textarea
@@ -101,7 +103,7 @@ export default function FormInputField({
               <button
                 type="button"
                 onClick={toggleCensor}
-                className="text-slate-900 ml-auto pl-2"
+                className="text-foreground ml-auto pl-2 bg-transparent hover:bg-transparent focus:outline-none"
               >
                 <Image
                   src={eyeSvgPath}
@@ -115,7 +117,7 @@ export default function FormInputField({
         </div>
 
         {error && errorDetails ? (
-          <p id={errorId} className="text-red-500 text-sm">
+          <p id={errorId} className="text-xs text-destructive mt-0.5">
             {errorDetails}
           </p>
         ) : null}
@@ -126,15 +128,15 @@ export default function FormInputField({
   return (
     <div className="flex-1 min-w-0 w-full">
       <div className="flex flex-col gap-3">
-        <label htmlFor={inputId} className="text-slate-900 font-semibold">
+        <label htmlFor={inputId} className="text-foreground font-semibold">
           {label}
         </label>
 
         <div
           className={
             error
-              ? inputClassName + errorInputBorders
-              : inputClassName + normalInputBorders
+              ? inputBase + errorInputBorders
+              : inputBase + normalInputBorders
           }
         >
           <input
@@ -156,7 +158,7 @@ export default function FormInputField({
             <button
               type="button"
               onClick={toggleCensor}
-              className="text-slate-900 ml-auto pl-2"
+              className="text-foreground ml-auto pl-2 bg-transparent hover:bg-transparent focus:outline-none"
             >
               <Image
                 src={eyeSvgPath}
@@ -170,7 +172,7 @@ export default function FormInputField({
       </div>
 
       {error && errorDetails ? (
-        <p id={errorId} className="text-red-500 text-sm">
+        <p id={errorId} className="text-xs text-destructive mt-0.5">
           {errorDetails}
         </p>
       ) : null}

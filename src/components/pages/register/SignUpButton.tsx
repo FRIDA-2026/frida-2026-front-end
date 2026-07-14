@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
+import { useRouter } from 'next/navigation';
 
-interface SignUpButtonProps{
+interface SignUpButtonProps {
   isPending: boolean;
 }
 
@@ -11,19 +11,26 @@ export default function SignUpButton({ isPending }: SignUpButtonProps) {
 
   return (
     <div className="flex flex-col text-center">
-        <button 
+      <button
         type="submit"
         disabled={isPending}
-        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer
+        className="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md hover:cursor-pointer
         ease-in-out duration-300"
-        >
-        {isPending ? "Creating account..." : "Create account"}
-        </button>
+      >
+        {isPending ? 'Creating account...' : 'Create account'}
+      </button>
 
-        <div>
-            <p className="mt-5 text-slate-500">Already have an account? <a onClick={() => router.push("/login")} className="text-blue-600 hover:cursor-pointer hover:underline font-semibold">Sign in</a></p>
-        </div>
-    
+      <div>
+        <p className="mt-5 text-muted-foreground">
+          Already have an account?{' '}
+          <a
+            onClick={() => router.push('/login')}
+            className="text-brand hover:cursor-pointer hover:underline font-semibold"
+          >
+            Sign in
+          </a>
+        </p>
+      </div>
     </div>
-  )
+  );
 }

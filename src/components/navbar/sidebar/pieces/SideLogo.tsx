@@ -1,30 +1,26 @@
-import Image from "next/image";
+import Image from 'next/image';
 
 interface SideLogoProps {
-  expanded: boolean
+  expanded: boolean;
 }
 
-export default function SideLogo({expanded}: SideLogoProps) {
+export default function SideLogo({ expanded }: SideLogoProps) {
   return (
     <div
-      className={`flex gap-2 items-center transition-all overflow-hidden pl-1
-        ${
-        expanded
-          ? " "
-          : "hidden"
-        }`
-      }
+      className={`flex gap-3 items-center transition-all overflow-hidden pl-2
+        ${expanded ? ' ' : 'hidden'}`}
     >
       <Image
-        src={"/navbar/logo.svg"}
+        src={'/navbar/logo.svg'}
         alt="Frida 2026"
         height={32}
         width={32}
+        className={'-ml-1'}
       />
-      <div className="font-semibold flex gap-1 text-lg">
+      <div className="font-semibold flex gap-1 text-lg ml-0.5">
         <span>Frida</span>
-        <span className="text-[#005FC9]">2026</span>
+        <span className="text-brand">2026</span>
       </div>
     </div>
-  )
+  );
 }
