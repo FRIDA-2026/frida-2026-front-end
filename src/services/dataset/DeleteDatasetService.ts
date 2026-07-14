@@ -1,11 +1,9 @@
-'use server';
-
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 
 export async function deleteDatasetService(
   datasetId: number,
   password: string,
-): Promise<unknown> {
+) {
   try {
     const response = await apiServerFetch(`/api/v1/datasets/${datasetId}`, {
       method: 'DELETE',

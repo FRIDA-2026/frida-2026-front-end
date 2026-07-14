@@ -32,7 +32,7 @@ export function useParameterValidation({
       'decimal',
     ].some((keyword) => normalizedType.includes(keyword));
 
-    const constraints = paramDef.constraints ?? {};
+    const constraints = paramDef.constraints ?? ({} as Record<string, number>);
     const hasRangeKeywords =
       typeof constraints.gt === 'number' ||
       typeof constraints.ge === 'number' ||
@@ -64,7 +64,7 @@ export function useParameterValidation({
       );
       if (isIntegerType && !Number.isInteger(num)) return false;
 
-      const c = paramDef.constraints ?? {};
+      const c = paramDef.constraints ?? ({} as Record<string, number>);
 
       if (typeof c.ge === 'number' && !(num >= c.ge)) return false;
       if (typeof c.gt === 'number' && !(num > c.gt)) return false;
@@ -107,7 +107,7 @@ export function useParameterValidation({
         return `${paramName} must be an integer`;
       }
 
-      const c = paramDef.constraints ?? {};
+      const c = paramDef.constraints ?? ({} as Record<string, number>);
 
       if (typeof c.gt === 'number' && typeof c.lt === 'number') {
         if (!(num > c.gt && num < c.lt))
@@ -158,7 +158,7 @@ export function useParameterValidation({
     );
     if (!paramDef || !isNumericParam(paramName)) return null;
 
-    const c = paramDef.constraints ?? {};
+    const c = paramDef.constraints ?? ({} as Record<string, number>);
 
     const parts: string[] = [];
     if (typeof c.ge === 'number') parts.push(`>= ${c.ge}`);
@@ -184,7 +184,7 @@ export function useParameterValidation({
     );
     if (!paramDef) return paramName;
 
-    const c = paramDef.constraints ?? {};
+    const c = paramDef.constraints ?? ({} as Record<string, number>);
 
     if (isNumericParam(paramName)) {
       if (typeof c.gt === 'number' && typeof c.lt === 'number') {

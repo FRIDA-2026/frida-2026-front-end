@@ -1,13 +1,14 @@
-export interface AuthSuccess {
-  type: 'success';
+interface Success {
+  type: "success";
+  datasetId?: string;
 }
 
-export interface AuthFail {
-  type: 'fail';
+interface Fail {
+  type: "fail";
   error?: string;
   details?: {
-    [key: string]: { errors: string[] };
-  };
+    [key: string]: { errors: string[] }
+  }
 }
 
-export type AuthState = AuthSuccess | AuthFail;
+export type AuthState = Success | Fail

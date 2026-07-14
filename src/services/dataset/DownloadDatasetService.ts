@@ -1,4 +1,4 @@
-export async function downloadDatasetFile(datasetId: number) {
+export async function downloadDatasetService(datasetId: number) {
   let response: Response;
 
   try {
@@ -16,6 +16,8 @@ export async function downloadDatasetFile(datasetId: number) {
   let filename = `dataset-${datasetId}.csv`;
 
   if (contentDisposition && contentDisposition.includes('filename=')) {
+    // Extract just the filename token, ignore extra params like size=...
+    // Also handles RFC 5987 filename* by falling back to the plain filename
     const match = contentDisposition.match(
       /filename\*?=(?:UTF-8\'\')?"?([^"';]+)"?/,
     );
@@ -31,16 +33,4 @@ export async function downloadDatasetFile(datasetId: number) {
   }
 
   return { blob, filename };
-}
-
-export function triggerFileDownload(blob: Blob, filename: string) {
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-
-  a.remove();
-  window.URL.revokeObjectURL(url);
 }

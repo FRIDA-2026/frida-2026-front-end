@@ -4,21 +4,13 @@ import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import { resolveDisplayMethod } from '@/lib/utils';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
-import {
-  startTransition,
-  useActionState,
-  useEffect,
-  useTransition,
-} from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
-import {
-  downloadDatasetFile,
-  triggerFileDownload,
-} from '@/services/dataset/downloadDatasetClientService';
+import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset';
 import type { DeleteState } from '@/models/states/DeleteState';
-import { InlineSpinner } from '@/components/ui/InlineSpinner';
+import type { DownloadState } from '@/models/states/DownloadState';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -26,11 +18,15 @@ type Props = {
 };
 
 const initialDeleteState: DeleteState = { type: 'idle' };
+const initialDownloadState: DownloadState = { type: 'idle' };
 
 export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const displayMethod = resolveDisplayMethod(dataset);
 
-  const [isDownloading, startDownload] = useTransition();
+  const [downloadState, downloadFormAction, isDownloading] = useActionState(
+    downloadDatasetAction.bind(null, dataset.id),
+    initialDownloadState,
+  );
 
   const [deleteState, deleteAction, isDeleting] = useActionState(
     (state: DeleteState, payload: string) =>
@@ -41,21 +37,13 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const toast = useToast();
   const router = useRouter();
 
-  function handleDownload() {
-    startDownload(async () => {
-      try {
-        const { blob, filename } = await downloadDatasetFile(dataset.id);
-        triggerFileDownload(blob, filename);
-        toast.success('Download started successfully!');
-      } catch (e) {
-        toast.error(
-          e instanceof Error
-            ? e.message
-            : 'Failed to download the dataset. Please try again.',
-        );
-      }
-    });
-  }
+  useEffect(() => {
+    if (downloadState.type === 'success') {
+      toast.success(downloadState.message);
+    } else if (downloadState.type === 'fail') {
+      toast.error(downloadState.error);
+    }
+  }, [downloadState, toast]);
 
   useEffect(() => {
     if (deleteState.type === 'success') {
@@ -67,21 +55,20 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
     }
   }, [deleteState, toast, router]);
 
-  const statusConfig: Record<DatasetStatus, { label: string; color: string }> =
-    {
-      [DatasetStatus.metadata_only]: {
-        label: 'Metadata Only',
-        color: 'bg-yellow-100 text-yellow-700',
-      },
-      [DatasetStatus.processing]: {
-        label: 'Processing',
-        color: 'bg-blue-100 text-blue-700',
-      },
-      [DatasetStatus.processed]: {
-        label: 'Available',
-        color: 'bg-green-100 text-green-700',
-      },
-    };
+  const statusConfig: Record<string, { label: string; color: string }> = {
+    [DatasetStatus.metadata_only]: {
+      label: 'Metadata Only',
+      color: 'bg-yellow-100 text-yellow-700',
+    },
+    [DatasetStatus.processing]: {
+      label: 'Processing',
+      color: 'bg-blue-100 text-blue-700',
+    },
+    [DatasetStatus.processed]: {
+      label: 'Available',
+      color: 'bg-green-100 text-green-700',
+    },
+  };
 
   const sc = statusConfig[dataset.status] ?? {
     label: dataset.status,
@@ -107,10 +94,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
 
         {dataset.status === DatasetStatus.processed && (
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleDownload();
-            }}
+            action={downloadFormAction}
             className="space-y-3 pt-2 border-t border-border"
           >
             <button
@@ -124,7 +108,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
             >
               {isDownloading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <InlineSpinner />
+                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   Preparing...
                 </span>
               ) : (

@@ -59,6 +59,7 @@ export default function ColumnsSelector({
 
         {isLoading ? (
           <div className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
+            {/* SVG do Spinner usando classes do Tailwind */}
             <svg
               className="animate-spin h-5 w-5 text-brand-accent"
               xmlns="http://www.w3.org/2000/svg"

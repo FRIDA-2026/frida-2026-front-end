@@ -2,11 +2,10 @@
 
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import RegisterPageBanner from '@/components/pages/register/RegisterPageBanner';
-import { ChangeEvent } from 'react';
+import { ChangeEvent, useState } from 'react';
 import SignUpButton from '@/components/pages/register/SignUpButton';
 import { AuthState } from '@/models/states/AuthState';
 import PassReqCheckers from '@/components/ui/auth/PassReqCheckers';
-import { usePasswordStrength } from '@/hooks/usePasswordStrength';
 
 interface RegisterFormProps {
   formAction: (payload: FormData) => void;
@@ -23,18 +22,24 @@ export default function RegisterForm({
   email,
   handleEmailChange,
 }: RegisterFormProps) {
-  const {
-    passwordField,
-    characterReq,
-    upperCaseReq,
-    lowerCaseReq,
-    specialCharReq,
-    numberReq,
-    handlePasswordChange: onPasswordChange,
-  } = usePasswordStrength();
+  const [passwordField, setPasswordField] = useState<string>('');
+
+  const [characterReq, setCharacterReq] = useState<boolean>(false);
+  const [upperCaseReq, setUpperCaseReq] = useState<boolean>(false);
+  const [lowerCaseReq, setLowerCaseReq] = useState<boolean>(false);
+  const [specialCharReq, setSpecialCharReq] = useState<boolean>(false);
+  const [numberReq, setNumberReq] = useState<boolean>(false);
 
   function handlePasswordChange(event: ChangeEvent<HTMLInputElement>) {
-    onPasswordChange(event.target.value);
+    const value = event.target.value;
+
+    setCharacterReq(value.length >= 8);
+    setUpperCaseReq(/[A-Z]/.test(value));
+    setLowerCaseReq(/[a-z]/.test(value));
+    setSpecialCharReq(/[!@#$%^&*(),.?"{}|<>]/.test(value));
+    setNumberReq(/[0-9]/.test(value));
+
+    setPasswordField(value);
   }
 
   return (

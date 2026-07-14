@@ -1,9 +1,9 @@
 'use client';
 
-import { flushSync } from 'react-dom';
+import { flushSync } from "react-dom";
 
 import { handleLogout } from '@/actions/auth/handleLogout';
-import { getMeClient } from '@/services/user/getMeClientService';
+import { apiClientFetch } from '@/lib/apiClientFetch';
 import type { User } from '@/models/user';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 
-interface AuthContextValue {
+interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -25,15 +25,9 @@ interface AuthContextValue {
   logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({
-  children,
-  initialAuthenticated = false,
-}: {
-  children: ReactNode;
-  initialAuthenticated?: boolean;
-}) {
+export function AuthProvider({ children, initialAuthenticated = false }: { children: ReactNode; initialAuthenticated?: boolean }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialAuthenticated);
   const [authResolved, setAuthResolved] = useState<boolean>(false);
@@ -43,7 +37,14 @@ export function AuthProvider({
 
   const fetchUser = useCallback(async () => {
     try {
-      const data = await getMeClient();
+      const data = await apiClientFetch<User | null>('/api/me', {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
+        },
+      });
       setUser(data);
     } catch {
       setUser(null);
@@ -73,6 +74,8 @@ export function AuthProvider({
   useEffect(() => {
     fetchUser();
     const handleAuthExpire = () => {
+      // Only refresh if a user session existed — without this guard,
+      // a 401 from /api/me on a logged-out 404 page triggers an infinite refresh loop
       if (!userRef.current) return;
       setUser(null);
       router.refresh();
@@ -98,7 +101,7 @@ export function AuthProvider({
   );
 }
 
-export function useAuth(): AuthContextValue {
+export function useAuth(): AuthState {
   const ctx = useContext(AuthContext);
   if (!ctx) {
     throw new Error('useAuth must be used inside <AuthProvider>');

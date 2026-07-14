@@ -1,14 +1,14 @@
 'use server';
 
-import { CreateDatasetState } from '@/models/states/CreateDatasetState';
+import { AuthState } from '@/models/states/AuthState';
 import { createDatasetSchema } from '@/schemas/dataset/CreateDatasetSchema';
 import { createDatasetRequest } from '@/services/dataset/CreateDatasetService';
 import { z } from 'zod';
 
 export default async function handleCreateDataset(
-  prevState: CreateDatasetState | null,
+  prevState: AuthState | null,
   formData: FormData,
-): Promise<CreateDatasetState> {
+): Promise<AuthState> {
   const rawData = Object.fromEntries(formData.entries());
   const validatedFields = createDatasetSchema.safeParse(rawData);
   if (!validatedFields.success) {
@@ -28,27 +28,17 @@ export default async function handleCreateDataset(
     return { orcid_id, ...rest };
   });
 
+  let createdDataset: { id?: number | string };
+
   try {
-    const createdDataset = await createDatasetRequest({
+    createdDataset = (await createDatasetRequest({
       title,
       abstract,
       description,
       keywords,
       owners,
       image_file,
-    });
-
-    if (createdDataset?.id === undefined || createdDataset?.id === null) {
-      return {
-        type: 'fail',
-        error: 'The dataset was created but no ID was returned.',
-      };
-    }
-
-    return {
-      type: 'success',
-      datasetId: String(createdDataset.id),
-    };
+    })) as { id?: number | string };
   } catch (e) {
     const error =
       e instanceof Error
@@ -59,4 +49,16 @@ export default async function handleCreateDataset(
       error: error,
     };
   }
+
+  if (createdDataset?.id === undefined || createdDataset?.id === null) {
+    return {
+      type: 'fail',
+      error: 'The dataset was created but no ID was returned.',
+    };
+  }
+
+  return {
+    type: 'success',
+    datasetId: String(createdDataset.id),
+  };
 }

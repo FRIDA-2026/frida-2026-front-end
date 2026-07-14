@@ -1,5 +1,3 @@
-'use server';
-
 import { AuthState } from '@/models/states/AuthState';
 import { changePasswordSchema } from '@/schemas/auth/changePasswordSchema';
 import { changePasswordRequest } from '@/services/auth/changePasswordService';

@@ -1,13 +1,13 @@
-'use server';
+"use server"
 
-import { LoginResponse } from '@/models/LoginResponse';
-import { StoredCookies } from '@/models/auth/StoredCookies';
-import { cookies, headers } from 'next/headers';
+import { LoginResponse } from "@/models/LoginResponse";
+import { StoredCookies } from "@/models/auth/StoredCookies";
+import { cookies, headers } from "next/headers";
 // ponytail: secure cookies in production only when behind HTTPS
 async function isHttps(): Promise<boolean> {
   try {
     const h = await headers();
-    return h.get('x-forwarded-proto') === 'https';
+    return h.get("x-forwarded-proto") === "https";
   } catch {
     return false;
   }
@@ -20,8 +20,8 @@ export async function setAuthCookies(data: LoginResponse) {
   const baseOptions = {
     httpOnly: true,
     secure,
-    sameSite: 'lax' as const,
-    path: '/',
+    sameSite: "lax" as const,
+    path: "/"
   };
 
   const configs = [
@@ -39,14 +39,8 @@ export async function setAuthCookies(data: LoginResponse) {
     },
   ];
 
-  const mapping: Record<string, string> = {
-    [StoredCookies.access_token]: data.access_token,
-    [StoredCookies.refresh_token]: data.refresh_token,
-    [StoredCookies.role]: data.role,
-  };
-
   configs.forEach(({ name, maxAge }) => {
-    cookieStore.set(name, mapping[name], {
+    cookieStore.set(name, data[name as keyof LoginResponse] as string, {
       ...baseOptions,
       maxAge,
     });

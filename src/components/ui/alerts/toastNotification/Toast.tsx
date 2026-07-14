@@ -2,12 +2,12 @@
 
 import {
   createContext,
-  ReactNode,
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useState,
+  ReactNode,
+  useMemo,
 } from 'react';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -229,7 +229,7 @@ function Toast({
 
       {/* Bottom countdown bar */}
       {type !== 'loading' && duration && (
-        <div className="h-0.75 bg-muted">
+        <div className="h-[3px] bg-muted">
           <div
             className={`h-full ${variant.bar}`}
             style={{ width: `${progress}%`, transition: 'width 30ms linear' }}

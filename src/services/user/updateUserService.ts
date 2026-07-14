@@ -7,7 +7,7 @@ import type { z } from 'zod';
 export async function updateUserRequest(
   fields: z.infer<typeof updateUserSchema>,
   id: number,
-): Promise<unknown> {
+) {
   try {
     return await apiServerFetch(`/api/v1/users/${id}`, {
       method: 'PUT',

@@ -46,12 +46,12 @@ export default function DatasetUploader({
       files.map(
         (file) =>
           new Promise<FileAnalysis>((resolve) => {
-            Papa.parse<string[]>(file, {
+            Papa.parse(file, {
               preview: 1,
               skipEmptyLines: true,
               complete(parseResult) {
-                const data = parseResult.data;
-                const headers = data[0] || [];
+                const data = parseResult.data as string[][];
+                const headers = (data?.[0] as string[]) || [];
                 resolve({ name: file.name, headers, error: null });
               },
               error(err) {

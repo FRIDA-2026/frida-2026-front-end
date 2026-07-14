@@ -1,5 +1,3 @@
-'use client';
-
 import { parseBody } from '@/lib/http/parseBody';
 
 export type ApiClientFetchOptions = RequestInit & {

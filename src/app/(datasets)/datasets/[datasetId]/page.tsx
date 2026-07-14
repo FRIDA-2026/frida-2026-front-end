@@ -1,4 +1,5 @@
 import DatasetView from '@/components/pages/datasets/view/DatasetView';
+import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
 import { notFound } from 'next/navigation';
 
@@ -18,5 +19,7 @@ export default async function DatasetPage(props: { params: Params }) {
     notFound();
   }
 
-  return <DatasetView dataset={dataset} />;
+  return (
+    <DatasetView dataset={dataset as GetDatasetResponse} />
+  );
 }

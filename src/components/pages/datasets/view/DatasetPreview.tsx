@@ -1,12 +1,62 @@
 'use client';
 
-import { useDatasetPreview } from '@/hooks/useDatasetPreview';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+type ColumnStat = {
+  name: string;
+  dtype: 'numeric' | 'categorical';
+  count: number;
+  unique: number;
+  null_count: number;
+  top_values: { value: string; count: number }[];
+  min_value: number | null;
+  max_value: number | null;
+  mean: number | null;
+};
+
+type PreviewData = {
+  total_rows: number;
+  total_columns: number;
+  preview_rows: Record<string, unknown>[];
+  columns: ColumnStat[];
+};
 
 export default function DatasetPreview({ datasetId }: { datasetId: number }) {
-  const { data, loading, error } = useDatasetPreview(datasetId);
+  const [data, setData] = useState<PreviewData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [colPage, setColPage] = useState(0);
   const COLUMNS_PER_PAGE = 6;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchPreview = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/datasets/${datasetId}/preview`);
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(
+            (body as { error?: string }).error || 'Failed to load preview.',
+          );
+        }
+        const d = (await res.json()) as PreviewData;
+        if (!cancelled) setData(d);
+      } catch (e: unknown) {
+        if (!cancelled)
+          setError(e instanceof Error ? e.message : 'Unknown error');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchPreview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [datasetId]);
 
   if (loading) {
     return (

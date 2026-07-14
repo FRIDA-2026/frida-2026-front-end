@@ -1,7 +1,5 @@
 'use client';
 
-import { InlineSpinner } from '@/components/ui/InlineSpinner';
-
 interface DownloadButtonProps {
   isDownloading: boolean;
 }
@@ -19,7 +17,7 @@ export function DownloadButton({ isDownloading }: DownloadButtonProps) {
     >
       {isDownloading ? (
         <span className="flex items-center justify-center gap-2">
-          <InlineSpinner />
+          <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
           Preparing download...
         </span>
       ) : (

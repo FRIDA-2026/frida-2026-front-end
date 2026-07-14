@@ -8,7 +8,7 @@ import { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
 export async function createDatasetRequest(
   body: z.infer<typeof createDatasetSchema>,
-): Promise<GetDatasetResponse> {
+) {
   try {
     const response: GetDatasetResponse = await apiServerFetch(
       '/api/v1/datasets/',

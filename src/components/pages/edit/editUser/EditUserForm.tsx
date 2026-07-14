@@ -1,12 +1,12 @@
 'use client';
 
 import handleUpdate from '@/actions/auth/handleUpdate';
-import { useActionToast } from '@/hooks/useActionToast';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import FormBox from '@/components/ui/form/FormBox';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import { GetUserResponse } from '@/models/GetUserResponse';
 import { useRouter } from 'next/navigation';
-import { ChangeEvent, useActionState, useState } from 'react';
+import { ChangeEvent, useActionState, useEffect, useState } from 'react';
 import SaveChangesButton from './SaveChangesButton';
 import UserCard from './UserCard';
 
@@ -25,14 +25,7 @@ export default function EditUserForm({
     null,
   );
   const router = useRouter();
-
-  useActionToast(
-    state,
-    () => {
-      router.refresh();
-    },
-    'Updated user information.',
-  );
+  const toast = useToast();
 
   const currentFirstName = user.first_name;
 
@@ -69,6 +62,16 @@ export default function EditUserForm({
       currentLastName.trim() !== newLastName.trim()
     );
   }
+
+  useEffect(() => {
+    if (state?.type === 'fail' && state?.error) {
+      toast.error(state.error);
+    }
+    if (state?.type === 'success') {
+      toast.success('Updated user information.');
+      router.refresh();
+    }
+  }, [state, toast, router]);
 
   return (
     <div className="flex flex-col gap-8 items-center justify-center">
