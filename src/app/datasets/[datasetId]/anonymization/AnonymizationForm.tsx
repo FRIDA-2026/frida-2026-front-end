@@ -37,14 +37,22 @@ export default function AnonymizationForm({
     [algorithm, initialAlgorithms],
   );
 
+  const visibleParams = useMemo(
+    () =>
+      selectedAlgorithm?.params.filter(
+        (param) => param.name !== 'bounds',
+      ) ?? [],
+    [selectedAlgorithm],
+  ); 
+
   const validation = useParameterValidation({ selectedAlgorithm, params });
 
   const requiredParamKeys = useMemo(
     () =>
-      selectedAlgorithm?.params
+      visibleParams
         .filter((param) => param.required)
-        .map((param) => param.name) ?? [],
-    [selectedAlgorithm],
+        .map((param) => param.name),
+    [visibleParams],
   );
 
   const canSave = useMemo(() => {
@@ -65,17 +73,14 @@ export default function AnonymizationForm({
     }
 
     // Check ALL params with values are within constraints (not just required)
-    if (selectedAlgorithm?.params) {
-      for (const param of selectedAlgorithm.params) {
-        const value = params[param.name];
-        if (value?.trim()) {
-          // If param has a value, validate it
-          if (!validation.isParamWithinConstraints(param.name)) {
-            return false;
-          }
-        }
+    for (const param of visibleParams) {
+      const value = params[param.name];
+
+      if (value?.trim() && !validation.isParamWithinConstraints(param.name)) {
+        return false;
       }
     }
+    
 
     return true;
   }, [
@@ -87,7 +92,7 @@ export default function AnonymizationForm({
     requiredParamKeys,
     params,
     validation,
-    selectedAlgorithm,
+    visibleParams,
   ]);
 
   const canChooseAlgorithm = selectedColumns.length > 0;
@@ -136,18 +141,17 @@ export default function AnonymizationForm({
     setAlgorithm(value);
   }
 
-  useEffect(() => {
-    const algorithmParams =
-      initialAlgorithms.find((item) => item.name === algorithm)?.params ?? [];
+useEffect(() => {
+  setParams((current) => {
     const nextParams: Record<string, string> = {};
 
-    algorithmParams.forEach((param) => {
-      nextParams[param.name] = params[param.name] ?? '';
+    visibleParams.forEach((param) => {
+      nextParams[param.name] = current[param.name] ?? '';
     });
 
-    setParams(nextParams);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [algorithm, initialAlgorithms]);
+    return nextParams;
+  });
+}, [visibleParams]);
 
   function handleFileSelected(file: File | null) {
     setCsvFile(file);
@@ -236,7 +240,7 @@ export default function AnonymizationForm({
 
         <ParametersSection
           algorithm={algorithm}
-          selectedAlgorithm={selectedAlgorithm}
+          visibleParams={visibleParams}
           params={params}
           canEditParams={canEditParams}
           onParamChange={(paramName, value) =>

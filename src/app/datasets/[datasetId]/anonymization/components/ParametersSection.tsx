@@ -4,7 +4,7 @@ import ParameterInput from './ParameterInput';
 
 interface ParametersSectionProps {
   algorithm: string;
-  selectedAlgorithm: AnonymizationAlgorithm | undefined;
+  visibleParams: AnonymizationAlgorithm['params'];
   params: Record<string, string>;
   canEditParams: boolean;
   onParamChange: (paramName: string, value: string) => void;
@@ -18,7 +18,7 @@ interface ParametersSectionProps {
 
 export default function ParametersSection({
   algorithm,
-  selectedAlgorithm,
+  visibleParams,
   params,
   canEditParams,
   onParamChange,
@@ -40,7 +40,7 @@ export default function ParametersSection({
 
       {algorithm ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          {selectedAlgorithm?.params.map((param) => (
+          {visibleParams?.map((param) => (
             <ParameterInput
               key={param.name}
               param={param}
