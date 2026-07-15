@@ -1,5 +1,4 @@
-'use client';
-
+import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export function useQueryParams() {
@@ -7,17 +6,20 @@ export function useQueryParams() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  function setQueryParam(key: string, value: string) {
-    const params = new URLSearchParams(searchParams.toString());
+  const setQueryParam = useCallback(
+    (key: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
 
-    if (value) {
-      params.append(key, value);
-    } else {
-      params.delete(key);
-    }
+      if (value) {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
 
-    router.replace(`${pathname}?${params}`);
-  }
+      router.replace(`${pathname}?${params}`);
+    },
+    [router, pathname, searchParams],
+  );
 
   return { searchParams, setQueryParam };
 }
