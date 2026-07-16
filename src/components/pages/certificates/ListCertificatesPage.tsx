@@ -1,6 +1,9 @@
 'use client';
 
-import { DataTableSearchBar } from '@/components/ui/data-display';
+import {
+  DataTablePagination,
+  DataTableSearchBar,
+} from '@/components/ui/data-display';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
 import { FormSelect } from '@/components/ui/form';
 import { PageContainer, PageHeader } from '@/components/ui/layout';
@@ -17,6 +20,9 @@ export default function ListCertificatesPage({
   anonymization_algorithms,
 }: ListCertificatesPageProps) {
   const { searchParams, setQueryParam } = useQueryParams();
+
+  // TODO: pull from actual backend
+  const total_pages = 67;
 
   // certificate type query param
   const certificateType = searchParams?.get('certificate_type') ?? '';
@@ -45,6 +51,10 @@ export default function ListCertificatesPage({
     label: algorithm.display_name,
     value: algorithm.name,
   }));
+
+  // pagination
+  const currentPage: number = Number(searchParams.get('page') ?? '1');
+  const perPage: number = Number(searchParams.get('per_page') ?? '6');
 
   // strings
   const pageTitle = 'Certificates';
@@ -110,6 +120,27 @@ export default function ListCertificatesPage({
           orientation="horizontal"
         />
       </div>
+
+      <DataTablePagination
+        page={currentPage}
+        onPageChange={(page) => {
+          setQueryParam('page', String(page));
+        }}
+        perPage={perPage}
+        perPageOptions={[6, 12, 18, 24, 30]}
+        onPerPageChange={(perPage) => {
+          setQueryParam('per_page', String(perPage));
+        }}
+        total={total_pages}
+        onPrevPage={() => {
+          const newPage = Math.max(1, currentPage - 1);
+          setQueryParam('page', String(newPage));
+        }}
+        onNextPage={() => {
+          const newPage = Math.min(total_pages, currentPage + 1);
+          setQueryParam('page', String(newPage));
+        }}
+      />
     </PageContainer>
   );
 }
