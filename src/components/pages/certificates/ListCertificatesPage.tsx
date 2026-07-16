@@ -40,13 +40,10 @@ export default function ListCertificatesPage({
   }
 
   // dropdown menus
-  const [datasetCreatedAt, setDatasetCreatedAt] = useState(
-    searchParams?.get('order_by') ?? '',
-  );
+  const orderBy = searchParams?.get('order_by') ?? '';
+  const anonymizationMethod = searchParams?.get('anonymization_method') ?? '';
 
-  const [anonymizationMethod, setAnonymizationMethod] = useState(
-    searchParams?.get('anonymization_method') ?? '',
-  );
+  // TODO: add ALL option
   const anonymizationMethods = anonymization_algorithms.map((algorithm) => ({
     label: algorithm.display_name,
     value: algorithm.name,
@@ -98,9 +95,8 @@ export default function ListCertificatesPage({
             { label: 'Newest', value: '' },
             { label: 'Oldest', value: 'oldest' },
           ]}
-          value={datasetCreatedAt}
+          value={orderBy}
           onValueChange={(value) => {
-            setDatasetCreatedAt(value);
             setQueryParam('created_at', value);
           }}
           placeholder="Newest"
@@ -113,7 +109,6 @@ export default function ListCertificatesPage({
           options={anonymizationMethods}
           value={anonymizationMethod}
           onValueChange={(value) => {
-            setAnonymizationMethod(value);
             setQueryParam('anonymization_method', value);
           }}
           placeholder="All"
