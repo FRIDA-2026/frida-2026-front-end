@@ -1,23 +1,45 @@
 import { Suspense } from 'react';
-import SideBarBase from "./pieces/SideBarBase";
-import SideBarItem from "./pieces/SideBarItem";
-import { getCookie } from "@/lib/auth/getCookie";
-import { StoredCookies } from "@/models/auth/StoredCookies";
+import SideBarBase from './pieces/SideBarBase';
+import SideBarItem from './pieces/SideBarItem';
+import { getCookie } from '@/lib/auth/getCookie';
+import { StoredCookies } from '@/models/auth/StoredCookies';
 
 function SideBarContent({ role }: { role: string | null }) {
-  const homeIcon = "/navbar/home-svgrepo-com.svg";
-  const datasetIcon = "/navbar/database-svgrepo-com.svg";
-  const editIcon = "/navbar/pencil-svgrepo-com.svg";
-  const usersIcon = "/navbar/user-svgrepo-com.svg";
+  const homeIcon = '/navbar/home-svgrepo-com.svg';
+  const datasetIcon = '/navbar/database-svgrepo-com.svg';
+  const certificatesIcon = '/navbar/certificate-svgrepo-com.svg';
+  const editIcon = '/navbar/pencil-svgrepo-com.svg';
+  const usersIcon = '/navbar/user-svgrepo-com.svg';
 
   return (
     <SideBarBase>
       <SideBarItem label="Home" altText="home" iconPath={homeIcon} route="/" />
-      <SideBarItem label="Datasets" altText="datasets" iconPath={datasetIcon} route="/datasets" />
-      {role === "ADMIN" && (
-        <SideBarItem label="Users" altText="users" iconPath={usersIcon} route="/admin/users" />
+      <SideBarItem
+        label="Datasets"
+        altText="datasets"
+        iconPath={datasetIcon}
+        route="/datasets"
+      />
+      <SideBarItem
+        label="Certificates"
+        altText="certificates"
+        iconPath={certificatesIcon}
+        route="/certificates"
+      />
+      {role === 'ADMIN' && (
+        <SideBarItem
+          label="Users"
+          altText="users"
+          iconPath={usersIcon}
+          route="/admin/users"
+        />
       )}
-      <SideBarItem label="Profile" altText="profile" iconPath={editIcon} route="/account/edit" />
+      <SideBarItem
+        label="Profile"
+        altText="profile"
+        iconPath={editIcon}
+        route="/account/edit"
+      />
     </SideBarBase>
   );
 }
