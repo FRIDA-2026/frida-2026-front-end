@@ -43,11 +43,13 @@ export default function ListCertificatesPage({
   const orderBy = searchParams?.get('order_by') ?? '';
   const anonymizationMethod = searchParams?.get('anonymization_method') ?? '';
 
-  // TODO: add ALL option
-  const anonymizationMethods = anonymization_algorithms.map((algorithm) => ({
-    label: algorithm.display_name,
-    value: algorithm.name,
-  }));
+  const anonymizationMethods = [
+    { label: 'All', value: '' },
+    ...anonymization_algorithms.map((algorithm) => ({
+      label: algorithm.display_name,
+      value: algorithm.name,
+    })),
+  ];
 
   // pagination
   const currentPage: number = Number(searchParams.get('page') ?? '1');
