@@ -29,12 +29,12 @@ export default function ListCertificatesPage({
 
   // search query param
   const [searchBarValue, setSearchBarValue] = useState<string>(
-    searchParams?.get('search') ?? '',
+    searchParams?.get('dataset_name') ?? '',
   );
   const debouncedSearch = useDebounce(searchBarValue, 500);
 
   useEffect(() => {
-    setQueryParam('search', debouncedSearch);
+    setQueryParam('dataset_name', debouncedSearch);
   }, [debouncedSearch]);
 
   function handleSearchBarChange(value: string) {
@@ -42,8 +42,8 @@ export default function ListCertificatesPage({
   }
 
   // dropdown menus
-  const orderBy = searchParams?.get('order_by') ?? '';
-  const anonymizationMethod = searchParams?.get('anonymization_method') ?? '';
+  const sortBy = searchParams?.get('sort_by') ?? '';
+  const algorithm = searchParams?.get('algorithm') ?? '';
 
   const anonymizationMethods = [
     { label: 'All', value: '' },
@@ -93,15 +93,15 @@ export default function ListCertificatesPage({
 
       <div className="flex gap-5">
         <FormSelect
-          name="created_at"
+          name="sort_by"
           label="Order by:"
           options={[
             { label: 'Newest', value: '' },
-            { label: 'Oldest', value: 'desc' },
+            { label: 'Oldest', value: 'asc' },
           ]}
-          value={orderBy}
+          value={sortBy}
           onValueChange={(value) => {
-            setQueryParam('created_at', value);
+            setQueryParam('sort_by', value);
           }}
           placeholder="Newest"
           orientation="horizontal"
@@ -111,7 +111,7 @@ export default function ListCertificatesPage({
           name="algorithm"
           label="Anonymization algorithm:"
           options={anonymizationMethods}
-          value={anonymizationMethod}
+          value={algorithm}
           onValueChange={(value) => {
             setQueryParam('algorithm', value);
           }}
