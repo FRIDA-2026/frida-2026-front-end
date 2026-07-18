@@ -94,9 +94,9 @@ export default function ListCertificatesPage({
       <div className="flex gap-5">
         <FormSelect
           name="sort_by"
-          label="Order by:"
+          label="Sort by:"
           options={[
-            { label: 'Newest', value: '' },
+            { label: 'Newest', value: 'desc' },
             { label: 'Oldest', value: 'asc' },
           ]}
           value={sortBy}
@@ -109,7 +109,7 @@ export default function ListCertificatesPage({
 
         <FormSelect
           name="algorithm"
-          label="Anonymization algorithm:"
+          label="Algorithm:"
           options={anonymizationMethods}
           value={algorithm}
           onValueChange={(value) => {
