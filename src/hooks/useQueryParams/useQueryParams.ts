@@ -21,5 +21,23 @@ export function useQueryParams() {
     [router, pathname, searchParams],
   );
 
-  return { searchParams, setQueryParam };
+  const setQueryParams = useCallback(
+    (values: Record<string, string>) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      Object.entries(values).forEach(([key, value]) => {
+        if (value) {
+          params.set(key, value);
+        } else {
+          params.delete(key);
+        }
+      });
+
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname);
+    },
+    [router, pathname, searchParams],
+  );
+
+  return { searchParams, setQueryParam, setQueryParams };
 }
