@@ -2,141 +2,133 @@
 
 import handleUpdate from '@/actions/auth/handleUpdate';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import FormBox from '@/components/ui/form/FormBox';
-import FormInputField from '@/components/ui/inputFields/FormInputField';
-import { GetUserResponse } from '@/models/GetUserResponse';
+import { Form } from '@/components/ui/form/Form';
+import { FormInput } from '@/components/ui/form/FormInput';
+import { FormSection } from '@/components/ui/form/FormSection';
+import { PageContainer } from '@/components/ui/layout/PageContainer';
+import { FormPage, FormSubmitButton } from '@/components/ui/pages/FormPage';
+import type { GetUserResponse } from '@/models/GetUserResponse';
 import { useRouter } from 'next/navigation';
-import { ChangeEvent, useActionState, useEffect, useState } from 'react';
-import SaveChangesButton from './SaveChangesButton';
-import UserCard from './UserCard';
+import { useCallback, useState, type ChangeEvent } from 'react';
 
 interface EditUserFormProps {
   user: GetUserResponse;
   isSelf: boolean;
 }
 
-export default function EditUserForm({
-  user,
-  isSelf: _isSelf,
-}: EditUserFormProps) {
-  const handleUpdateWithId = handleUpdate.bind(null, user.id);
-  const [state, formAction, isPending] = useActionState(
-    handleUpdateWithId,
-    null,
-  );
+function formatEnum(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
+export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
   const router = useRouter();
   const toast = useToast();
+  const backHref = isSelf ? '/datasets' : '/admin/users';
+  const showAccountDetails = !isSelf || user.role === 'ADMIN';
+  const [isDirty, setIsDirty] = useState(false);
+  const pageTitle = isSelf ? 'Profile' : 'Edit User';
+  const pageSubtitle = isSelf
+    ? 'View and update your account information.'
+    : `Update ${user.first_name} ${user.last_name}'s account information.`;
 
-  const currentFirstName = user.first_name;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const action = handleUpdate.bind(null, user.id) as any;
 
-  const response = user.middle_name;
-  let currentMiddleName: string;
-  if (response === null || response === undefined) {
-    currentMiddleName = '';
-  } else {
-    currentMiddleName = response;
+  const onSuccess = useCallback(() => {
+    toast.success('Profile updated.');
+    router.refresh();
+    setIsDirty(false);
+  }, [router, toast]);
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const form = event.currentTarget.form;
+    if (!form) return;
+    const fd = new FormData(form);
+    const first = (fd.get('first_name') as string) || '';
+    const middle = (fd.get('middle_name') as string) || '';
+    const last = (fd.get('last_name') as string) || '';
+
+    const hasChanges =
+      first !== user.first_name ||
+      middle !== (user.middle_name ?? '') ||
+      last !== user.last_name;
+
+    setIsDirty(hasChanges);
   }
-
-  const currentLastName = user.last_name;
-
-  const [newFirstName, setNewFirstName] = useState<string>(currentFirstName);
-  const [newMiddleName, setNewMiddleName] = useState<string>(currentMiddleName);
-  const [newLastName, setNewLastName] = useState<string>(currentLastName);
-
-  function handleFirstNameChange(event: ChangeEvent<HTMLInputElement>) {
-    setNewFirstName(event.target.value);
-  }
-
-  function handleMiddleNameChange(event: ChangeEvent<HTMLInputElement>) {
-    setNewMiddleName(event.target.value);
-  }
-
-  function handleLastNameChange(event: ChangeEvent<HTMLInputElement>) {
-    setNewLastName(event.target.value);
-  }
-
-  function isNotModified() {
-    return !(
-      currentFirstName.trim() !== newFirstName.trim() ||
-      currentMiddleName.trim() !== newMiddleName.trim() ||
-      currentLastName.trim() !== newLastName.trim()
-    );
-  }
-
-  useEffect(() => {
-    if (state?.type === 'fail' && state?.error) {
-      toast.error(state.error);
-    }
-    if (state?.type === 'success') {
-      toast.success('Updated user information.');
-      router.refresh();
-    }
-  }, [state, toast, router]);
 
   return (
-    <div className="flex flex-col gap-8 items-center justify-center">
-      <div className="text-left mr-auto flex flex-col gap-3">
-        <h1 className="m-0 text-foreground text-3xl font-bold tracking-tight">
-          Edit Profile
-        </h1>
-      </div>
+    <PageContainer>
+      <FormPage
+        entity={user}
+        title={{ create: pageTitle, edit: pageTitle }}
+        subtitle={{
+          create: pageSubtitle,
+          edit: pageSubtitle,
+        }}
+        backHref={backHref}
+        maxWidth="full"
+        action={action}
+        onSuccess={onSuccess}
+      >
+        {({ formAction, isPending, fieldError, entity }) => (
+          <Form action={formAction}>
+            <FormSection title="Personal Information">
+              <FormInput
+                name="first_name"
+                label="First Name"
+                defaultValue={entity?.first_name}
+                error={fieldError('first_name')}
+                required
+                onChange={handleChange}
+              />
+              <FormInput
+                name="middle_name"
+                label="Middle Name"
+                defaultValue={entity?.middle_name ?? ''}
+                error={fieldError('middle_name')}
+                onChange={handleChange}
+              />
+              <FormInput
+                name="last_name"
+                label="Last Name"
+                defaultValue={entity?.last_name}
+                error={fieldError('last_name')}
+                required
+                onChange={handleChange}
+              />
+              <FormInput
+                name="email_display"
+                label="Email"
+                defaultValue={entity?.email}
+                disabled
+              />
+            </FormSection>
 
-      <UserCard
-        firstName={newFirstName}
-        middleName={newMiddleName}
-        lastName={newLastName}
-        email={user.email}
-      />
+            {showAccountDetails && (
+              <FormSection title="Account Details">
+                <FormInput
+                  name="role_display"
+                  label="Role"
+                  defaultValue={entity?.role ? formatEnum(entity.role) : ''}
+                  disabled
+                />
+                <FormInput
+                  name="status_display"
+                  label="Status"
+                  defaultValue={entity?.status ? formatEnum(entity.status) : ''}
+                  disabled
+                />
+              </FormSection>
+            )}
 
-      <FormBox label="Personal Information">
-        <form action={formAction} noValidate>
-          <div className="flex flex-col gap-6 sm:gap-8">
-            <FormInputField
-              name="first_name"
-              label="First Name"
-              value={newFirstName}
-              onChange={handleFirstNameChange}
-              error={state?.type === 'fail' && !!state?.details?.first_name}
-              errorDetails={
-                state?.type === 'fail' && state?.details?.first_name
-                  ? state.details.first_name.errors[0]
-                  : undefined
-              }
-            />
-
-            <FormInputField
-              name="middle_name"
-              label="Middle Name (optional)"
-              value={newMiddleName}
-              onChange={handleMiddleNameChange}
-              error={state?.type === 'fail' && !!state?.details?.middle_name}
-              errorDetails={
-                state?.type === 'fail' && state?.details?.middle_name
-                  ? state.details.middle_name.errors[0]
-                  : undefined
-              }
-            />
-
-            <FormInputField
-              name="last_name"
-              label="Last Name"
-              value={newLastName}
-              onChange={handleLastNameChange}
-              error={state?.type === 'fail' && !!state?.details?.last_name}
-              errorDetails={
-                state?.type === 'fail' && state?.details?.last_name
-                  ? state.details.last_name.errors[0]
-                  : undefined
-              }
-            />
-
-            <SaveChangesButton
+            <FormSubmitButton
               isPending={isPending}
-              disabled={isNotModified()}
+              disabled={!isDirty}
+              label="Save Changes"
             />
-          </div>
-        </form>
-      </FormBox>
-    </div>
+          </Form>
+        )}
+      </FormPage>
+    </PageContainer>
   );
 }
