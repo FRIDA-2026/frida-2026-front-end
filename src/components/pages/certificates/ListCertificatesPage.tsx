@@ -22,7 +22,7 @@ export default function ListCertificatesPage({
   const { searchParams, setQueryParam } = useQueryParams();
 
   // TODO: pull from actual backend
-  const total_pages = 67;
+  const total_certificates = 67;
 
   // certificate type query param
   const certificateType = searchParams?.get('certificate_type') ?? '';
@@ -54,8 +54,9 @@ export default function ListCertificatesPage({
   ];
 
   // pagination
-  const currentPage: number = Number(searchParams.get('page') ?? '1');
-  const perPage: number = Number(searchParams.get('per_page') ?? '6');
+  const limit: number = Number(searchParams.get('limit') ?? 6);
+  const offset: number = Number(searchParams.get('offset') ?? 0);
+  const currentPage: number = offset / limit + 1;
 
   // strings
   const pageTitle = 'Certificates';
@@ -82,7 +83,9 @@ export default function ListCertificatesPage({
             },
           ]}
           active={certificateType}
-          onChange={(value) => setQueryParam('certificate_type', value)}
+          onChange={(value) => {
+            setQueryParam('certificate_type', value);
+          }}
         />
         <DataTableSearchBar
           value={searchBarValue}
@@ -123,21 +126,21 @@ export default function ListCertificatesPage({
       <DataTablePagination
         page={currentPage}
         onPageChange={(page) => {
-          setQueryParam('page', String(page));
+          setQueryParam('offset', String((page - 1) * limit));
         }}
-        perPage={perPage}
+        perPage={limit}
         perPageOptions={[6, 12, 18, 24, 30]}
-        onPerPageChange={(perPage) => {
-          setQueryParam('per_page', String(perPage));
+        onPerPageChange={(limit) => {
+          setQueryParam('limit', String(limit));
         }}
-        total={total_pages}
+        total={total_certificates}
         onPrevPage={() => {
           const newPage = Math.max(1, currentPage - 1);
-          setQueryParam('page', String(newPage));
+          setQueryParam('offset', String((newPage - 1) * limit));
         }}
         onNextPage={() => {
-          const newPage = Math.min(total_pages, currentPage + 1);
-          setQueryParam('page', String(newPage));
+          const newPage = Math.min(total_certificates, currentPage + 1);
+          setQueryParam('offset', String((newPage - 1) * limit));
         }}
       />
     </PageContainer>
