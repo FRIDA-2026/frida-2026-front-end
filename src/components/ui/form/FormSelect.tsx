@@ -7,9 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/shadcn/select';
-import * as React from 'react';
 import { FormField, type FormFieldProps } from './FormField';
 import { useFormField } from './FormFieldContext';
+import { useId, useState } from 'react';
 
 interface SelectOption {
   label: string;
@@ -39,7 +39,7 @@ function FormSelectInner({
   hasError,
   fieldId,
 }: FormSelectInnerProps) {
-  const [internalValue, setInternalValue] = React.useState(defaultValue ?? '');
+  const [internalValue, setInternalValue] = useState(defaultValue ?? '');
 
   const isControlled = controlledValue !== undefined;
   const currentValue = isControlled ? controlledValue : internalValue;
@@ -114,7 +114,7 @@ export function FormSelect({
   defaultValue,
   disabled,
 }: FormSelectProps) {
-  const autoId = React.useId();
+  const autoId = useId();
 
   return (
     <FormField

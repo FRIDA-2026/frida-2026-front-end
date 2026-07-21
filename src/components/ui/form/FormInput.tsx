@@ -1,9 +1,9 @@
 'use client';
 
 import { Input } from '@/components/ui/shadcn/input';
-import * as React from 'react';
 import { FormField, type FormFieldProps } from './FormField';
 import { useFormField } from './FormFieldContext';
+import { forwardRef } from 'react';
 
 interface FormInputInnerProps extends Omit<
   React.ComponentProps<'input'>,
@@ -12,7 +12,7 @@ interface FormInputInnerProps extends Omit<
   error?: FormFieldProps['error'];
 }
 
-const FormInputInner = React.forwardRef<HTMLInputElement, FormInputInnerProps>(
+const FormInputInner = forwardRef<HTMLInputElement, FormInputInnerProps>(
   ({ error, ...inputProps }, ref) => {
     const { fieldId, hasError, hasDescription, errId, descId } = useFormField();
 
@@ -43,7 +43,7 @@ interface FormInputProps
   required?: boolean;
 }
 
-export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
+export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
   (
     {
       label,

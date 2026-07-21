@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { createContext, useContext } from 'react';
 
 interface FormFieldContextValue {
   fieldId: string;
@@ -10,11 +10,12 @@ interface FormFieldContextValue {
   descId: string;
 }
 
-export const FormFieldContext =
-  React.createContext<FormFieldContextValue | null>(null);
+export const FormFieldContext = createContext<FormFieldContextValue | null>(
+  null,
+);
 
 export function useFormField(): FormFieldContextValue {
-  const context = React.useContext(FormFieldContext);
+  const context = useContext(FormFieldContext);
   if (!context) {
     throw new Error('useFormField must be used within a <FormField>');
   }

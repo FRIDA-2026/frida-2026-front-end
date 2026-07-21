@@ -8,8 +8,8 @@ import {
   type FieldError,
 } from '@/lib/a11y';
 import { cn } from '@/lib/utils';
-import * as React from 'react';
-import { useId } from 'react';
+
+import { useId, useMemo } from 'react';
 import { FormFieldContext } from './FormFieldContext';
 
 export interface FormFieldProps {
@@ -52,9 +52,7 @@ export function FormField({
 
   const hasDescription = !!description;
 
-  const contextValue = React.useMemo<
-    React.ContextType<typeof FormFieldContext>
-  >(
+  const contextValue = useMemo<React.ContextType<typeof FormFieldContext>>(
     () => ({ fieldId, hasError, hasDescription, errId, descId }),
     [fieldId, hasError, hasDescription, errId, descId],
   );

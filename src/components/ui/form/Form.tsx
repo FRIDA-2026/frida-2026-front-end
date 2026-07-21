@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
-import type * as React from 'react';
+import { ReactNode } from 'react';
 
 interface FormProps {
   action: (payload: FormData) => void;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 

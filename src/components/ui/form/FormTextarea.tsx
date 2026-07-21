@@ -1,9 +1,9 @@
 'use client';
 
 import { Textarea } from '@/components/ui/shadcn/textarea';
-import * as React from 'react';
 import { FormField, type FormFieldProps } from './FormField';
 import { useFormField } from './FormFieldContext';
+import { forwardRef } from 'react';
 
 interface FormTextareaInnerProps extends Omit<
   React.ComponentProps<'textarea'>,
@@ -12,7 +12,7 @@ interface FormTextareaInnerProps extends Omit<
   error?: FormFieldProps['error'];
 }
 
-const FormTextareaInner = React.forwardRef<
+const FormTextareaInner = forwardRef<
   HTMLTextAreaElement,
   FormTextareaInnerProps
 >(({ error, ...textareaProps }, ref) => {
@@ -44,10 +44,7 @@ interface FormTextareaProps
   required?: boolean;
 }
 
-export const FormTextarea = React.forwardRef<
-  HTMLTextAreaElement,
-  FormTextareaProps
->(
+export const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
   (
     {
       label,
