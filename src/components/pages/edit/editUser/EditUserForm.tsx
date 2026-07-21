@@ -9,27 +9,40 @@ import { PageContainer } from '@/components/ui/layout/PageContainer';
 import { FormPage, FormSubmitButton } from '@/components/ui/pages/FormPage';
 import type { GetUserResponse } from '@/models/GetUserResponse';
 import { useRouter } from 'next/navigation';
-import { useCallback, useState, type ChangeEvent } from 'react';
+import { useCallback, useState } from 'react';
 
 interface EditUserFormProps {
   user: GetUserResponse;
   isSelf: boolean;
+  backHref?: string;
 }
 
 function formatEnum(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
-export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
+export default function EditUserForm({
+  user,
+  isSelf,
+  backHref: backHrefProp,
+}: EditUserFormProps) {
   const router = useRouter();
   const toast = useToast();
-  const backHref = isSelf ? '/datasets' : '/admin/users';
+  const backHref = backHrefProp ?? (isSelf ? '/datasets' : '/admin/users');
   const showAccountDetails = !isSelf || user.role === 'ADMIN';
-  const [isDirty, setIsDirty] = useState(false);
   const pageTitle = isSelf ? 'Profile' : 'Edit User';
   const pageSubtitle = isSelf
     ? 'View and update your account information.'
     : `Update ${user.first_name} ${user.last_name}'s account information.`;
+
+  const [firstName, setFirstName] = useState(user.first_name);
+  const [middleName, setMiddleName] = useState(user.middle_name ?? '');
+  const [lastName, setLastName] = useState(user.last_name);
+
+  const isDirty =
+    firstName !== user.first_name ||
+    middleName !== (user.middle_name ?? '') ||
+    lastName !== user.last_name;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const action = handleUpdate.bind(null, user.id) as any;
@@ -37,24 +50,7 @@ export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
   const onSuccess = useCallback(() => {
     toast.success('Profile updated.');
     router.refresh();
-    setIsDirty(false);
   }, [router, toast]);
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const form = event.currentTarget.form;
-    if (!form) return;
-    const fd = new FormData(form);
-    const first = (fd.get('first_name') as string) || '';
-    const middle = (fd.get('middle_name') as string) || '';
-    const last = (fd.get('last_name') as string) || '';
-
-    const hasChanges =
-      first !== user.first_name ||
-      middle !== (user.middle_name ?? '') ||
-      last !== user.last_name;
-
-    setIsDirty(hasChanges);
-  }
 
   return (
     <PageContainer>
@@ -76,25 +72,25 @@ export default function EditUserForm({ user, isSelf }: EditUserFormProps) {
               <FormInput
                 name="first_name"
                 label="First Name"
-                defaultValue={entity?.first_name}
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
                 error={fieldError('first_name')}
                 required
-                onChange={handleChange}
               />
               <FormInput
                 name="middle_name"
                 label="Middle Name"
-                defaultValue={entity?.middle_name ?? ''}
+                value={middleName}
+                onChange={(e) => setMiddleName(e.target.value)}
                 error={fieldError('middle_name')}
-                onChange={handleChange}
               />
               <FormInput
                 name="last_name"
                 label="Last Name"
-                defaultValue={entity?.last_name}
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
                 error={fieldError('last_name')}
                 required
-                onChange={handleChange}
               />
               <FormInput
                 name="email_display"

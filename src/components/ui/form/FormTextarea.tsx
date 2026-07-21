@@ -3,6 +3,38 @@
 import { Textarea } from '@/components/ui/shadcn/textarea';
 import * as React from 'react';
 import { FormField, type FormFieldProps } from './FormField';
+import { useFormField } from './FormFieldContext';
+
+interface FormTextareaInnerProps extends Omit<
+  React.ComponentProps<'textarea'>,
+  'error' | 'required'
+> {
+  error?: FormFieldProps['error'];
+}
+
+const FormTextareaInner = React.forwardRef<
+  HTMLTextAreaElement,
+  FormTextareaInnerProps
+>(({ error, ...textareaProps }, ref) => {
+  const { fieldId, hasError, hasDescription, errId, descId } = useFormField();
+
+  const describedBy =
+    [hasError ? errId : '', hasDescription ? descId : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
+
+  return (
+    <Textarea
+      ref={ref}
+      id={fieldId}
+      aria-invalid={hasError || undefined}
+      aria-describedby={describedBy}
+      data-error={error ? 'true' : undefined}
+      {...textareaProps}
+    />
+  );
+});
+FormTextareaInner.displayName = 'FormTextareaInner';
 
 interface FormTextareaProps
   extends
@@ -38,11 +70,7 @@ export const FormTextarea = React.forwardRef<
         orientation={orientation}
         className={className}
       >
-        <Textarea
-          ref={ref}
-          {...textareaProps}
-          data-error={error ? 'true' : undefined}
-        />
+        <FormTextareaInner ref={ref} error={error} {...textareaProps} />
       </FormField>
     );
   },

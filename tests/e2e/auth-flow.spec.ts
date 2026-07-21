@@ -164,7 +164,6 @@ test.describe('Sprint 8 — Profile edit', () => {
     await expect(
       page.locator('input[name="status_display"]'),
     ).not.toBeVisible();
-    // Email is always visible under Personal Information
     await expect(page.locator('input[name="email_display"]')).toBeVisible();
     await expect(page.locator('input[name="email_display"]')).toBeDisabled();
   });
@@ -192,7 +191,10 @@ test.describe('Sprint 8 — Profile edit', () => {
       page.getByRole('button', { name: 'Save Changes' }),
     ).toBeDisabled();
 
-    await page.fill('input[name="first_name"]', 'E2E-Updated');
+    const current = await page.locator('input[name="first_name"]').inputValue();
+    const newValue = current === 'Client' ? 'E2E-Updated' : 'Client';
+
+    await page.fill('input[name="first_name"]', newValue);
     await expect(
       page.getByRole('button', { name: 'Save Changes' }),
     ).toBeEnabled();
@@ -201,20 +203,31 @@ test.describe('Sprint 8 — Profile edit', () => {
     await expect(
       page.getByRole('button', { name: 'Save Changes' }),
     ).toBeDisabled({ timeout: 10000 });
-    await page.waitForTimeout(1000);
+
+    await expect(page.getByText('Profile updated.').first()).toBeVisible();
+    await page.reload();
+
+    const nameInput = page.locator('input[name="first_name"]');
+    await expect(nameInput).toHaveValue(newValue, { timeout: 10000 });
+
+    await nameInput.click();
+    await nameInput.clear();
+    await nameInput.fill('Client');
+
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeEnabled();
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeDisabled({ timeout: 10000 });
     await expect(page.locator('input[name="first_name"]')).toHaveValue(
-      'E2E-Updated',
+      'Client',
+      {
+        timeout: 10000,
+      },
     );
-
-    // Revert
-    await page.fill('input[name="first_name"]', 'Client');
-    await expect(
-      page.getByRole('button', { name: 'Save Changes' }),
-    ).toBeEnabled();
-    await page.getByRole('button', { name: 'Save Changes' }).click();
-    await expect(
-      page.getByRole('button', { name: 'Save Changes' }),
-    ).toBeDisabled({ timeout: 10000 });
   });
 
   test('back link navigates to /datasets', async ({ page }) => {

@@ -3,6 +3,37 @@
 import { Input } from '@/components/ui/shadcn/input';
 import * as React from 'react';
 import { FormField, type FormFieldProps } from './FormField';
+import { useFormField } from './FormFieldContext';
+
+interface FormInputInnerProps extends Omit<
+  React.ComponentProps<'input'>,
+  'error' | 'required'
+> {
+  error?: FormFieldProps['error'];
+}
+
+const FormInputInner = React.forwardRef<HTMLInputElement, FormInputInnerProps>(
+  ({ error, ...inputProps }, ref) => {
+    const { fieldId, hasError, hasDescription, errId, descId } = useFormField();
+
+    const describedBy =
+      [hasError ? errId : '', hasDescription ? descId : '']
+        .filter(Boolean)
+        .join(' ') || undefined;
+
+    return (
+      <Input
+        ref={ref}
+        id={fieldId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={describedBy}
+        data-error={error ? 'true' : undefined}
+        {...inputProps}
+      />
+    );
+  },
+);
+FormInputInner.displayName = 'FormInputInner';
 
 interface FormInputProps
   extends
@@ -35,11 +66,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
         orientation={orientation}
         className={className}
       >
-        <Input
-          ref={ref}
-          {...inputProps}
-          data-error={error ? 'true' : undefined}
-        />
+        <FormInputInner ref={ref} error={error} {...inputProps} />
       </FormField>
     );
   },
