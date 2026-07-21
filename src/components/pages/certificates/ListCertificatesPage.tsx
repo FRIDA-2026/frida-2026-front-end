@@ -19,8 +19,7 @@ interface ListCertificatesPageProps {
 export default function ListCertificatesPage({
   anonymization_algorithms,
 }: ListCertificatesPageProps) {
-  const { searchParams, setQueryParam } = useQueryParams();
-
+  const { searchParams, setQueryParam, setQueryParams } = useQueryParams();
   // TODO: pull from actual backend
   const total_certificates = 67;
 
@@ -34,7 +33,10 @@ export default function ListCertificatesPage({
   const debouncedSearch = useDebounce(searchBarValue, 500);
 
   useEffect(() => {
-    setQueryParam('dataset_name', debouncedSearch);
+    setQueryParams({
+      dataset_name: debouncedSearch,
+      offset: '0',
+    });
   }, [debouncedSearch]);
 
   function handleSearchBarChange(value: string) {
@@ -57,6 +59,8 @@ export default function ListCertificatesPage({
   const limit: number = Number(searchParams.get('limit') ?? 6);
   const offset: number = Number(searchParams.get('offset') ?? 0);
   const currentPage: number = offset / limit + 1;
+
+  const totalPages: number = Math.max(1, Math.ceil(total_certificates / limit));
 
   // strings
   const pageTitle = 'Certificates';
@@ -84,7 +88,10 @@ export default function ListCertificatesPage({
           ]}
           active={certificateType}
           onChange={(value) => {
-            setQueryParam('certificate_type', value);
+            setQueryParams({
+              certificate_type: value,
+              offset: '0',
+            });
           }}
         />
         <DataTableSearchBar
@@ -104,7 +111,10 @@ export default function ListCertificatesPage({
           ]}
           value={sortBy}
           onValueChange={(value) => {
-            setQueryParam('sort_by', value);
+            setQueryParams({
+              sort_by: value,
+              offset: '0',
+            });
           }}
           placeholder="Newest"
           orientation="horizontal"
@@ -116,7 +126,10 @@ export default function ListCertificatesPage({
           options={anonymizationMethods}
           value={algorithm}
           onValueChange={(value) => {
-            setQueryParam('algorithm', value);
+            setQueryParams({
+              algorithm: value,
+              offset: '0',
+            });
           }}
           placeholder="All"
           orientation="horizontal"
@@ -130,8 +143,11 @@ export default function ListCertificatesPage({
         }}
         perPage={limit}
         perPageOptions={[6, 12, 18, 24, 30]}
-        onPerPageChange={(limit) => {
-          setQueryParam('limit', String(limit));
+        onPerPageChange={(newLimit) => {
+          setQueryParams({
+            limit: String(newLimit),
+            offset: '0',
+          });
         }}
         total={total_certificates}
         onPrevPage={() => {
@@ -139,7 +155,7 @@ export default function ListCertificatesPage({
           setQueryParam('offset', String((newPage - 1) * limit));
         }}
         onNextPage={() => {
-          const newPage = Math.min(total_certificates, currentPage + 1);
+          const newPage = Math.min(totalPages, currentPage + 1);
           setQueryParam('offset', String((newPage - 1) * limit));
         }}
       />
