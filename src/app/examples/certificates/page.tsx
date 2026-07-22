@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FileCheck2 } from 'lucide-react';
 
 import { CertificateCard } from '@/components/pages/certificates';
-import CertificateModal from '@/components/ui/modals/CertificateModal';
+import CertificateModal from '@/components/pages/certificates/parts/modal/CertificateModal';
 import { CardListPage } from '@/components/ui/pages/CardListPage';
 
 interface ExampleCertificate {
@@ -63,7 +63,7 @@ const certificates: ExampleCertificate[] = [
       'A second certificate flavor to verify the layout and modal variants.',
     keywords: ['secure wipe', 'retention', 'verified'],
   },
-   {
+  {
     id: 5,
     certificateTitle: 'Deletion Certificate',
     datasetTitle: 'Dataset Rural Care',
@@ -74,7 +74,7 @@ const certificates: ExampleCertificate[] = [
       'A second certificate flavor to verify the layout and modal variants.',
     keywords: ['secure wipe', 'retention', 'verified'],
   },
-   {
+  {
     id: 6,
     certificateTitle: 'Deletion Certificate',
     datasetTitle: 'Dataset Rural Care',
@@ -85,7 +85,7 @@ const certificates: ExampleCertificate[] = [
       'A second certificate flavor to verify the layout and modal variants.',
     keywords: ['secure wipe', 'retention', 'verified'],
   },
-   {
+  {
     id: 7,
     certificateTitle: 'Deletion Certificate',
     datasetTitle: 'Dataset Rural Care',
@@ -96,7 +96,7 @@ const certificates: ExampleCertificate[] = [
       'A second certificate flavor to verify the layout and modal variants.',
     keywords: ['secure wipe', 'retention', 'verified'],
   },
-   {
+  {
     id: 8,
     certificateTitle: 'Deletion Certificate',
     datasetTitle: 'Dataset Rural Care',
@@ -107,7 +107,7 @@ const certificates: ExampleCertificate[] = [
       'A second certificate flavor to verify the layout and modal variants.',
     keywords: ['secure wipe', 'retention', 'verified'],
   },
-   {
+  {
     id: 9,
     certificateTitle: 'Deletion Certificate',
     datasetTitle: 'Dataset Rural Care',
@@ -121,9 +121,8 @@ const certificates: ExampleCertificate[] = [
 ];
 
 export default function CertificatesExamplePage() {
-  const [activeCertificate, setActiveCertificate] = useState<
-    ExampleCertificate | null
-  >(null);
+  const [activeCertificate, setActiveCertificate] =
+    useState<ExampleCertificate | null>(null);
 
   return (
     <div className="space-y-6">
@@ -154,16 +153,16 @@ export default function CertificatesExamplePage() {
             description={certificate.description}
             keywords={certificate.keywords}
             actions={[
-                {
-                    label: 'Anonymization Certificate',
-                    onClick: () => setActiveCertificate(certificate),
-                    onDownload: () => console.log('Download Anonymization')
-                },
-                {
-                    label: 'Deletion Certificate',
-                    onClick: () => setActiveCertificate(certificate),
-                    onDownload: () => console.log('Download Deletion'),
-                },
+              {
+                label: 'Anonymization Certificate',
+                onClick: () => setActiveCertificate(certificate),
+                onDownload: () => console.log('Download Anonymization'),
+              },
+              {
+                label: 'Deletion Certificate',
+                onClick: () => setActiveCertificate(certificate),
+                onDownload: () => console.log('Download Deletion'),
+              },
             ]}
             footerLabel={`${certificate.createdAt} • ${certificate.requester} • ${certificate.method}`}
           />
@@ -176,10 +175,10 @@ export default function CertificatesExamplePage() {
         subtitle={`Certificate for ${activeCertificate?.datasetTitle}`}
         onClose={() => setActiveCertificate(null)}
         primaryAction={{
-        label: 'Download certificate',
-        onClick: () => setActiveCertificate(null),
-      }}
-    />
+          label: 'Download certificate',
+          onClick: () => setActiveCertificate(null),
+        }}
+      />
     </div>
   );
 }

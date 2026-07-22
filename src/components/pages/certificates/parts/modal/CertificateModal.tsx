@@ -53,7 +53,11 @@ export default function CertificateModal({
 
     if (action.href) {
       return (
-        <Button asChild variant={action.variant ?? 'default'} disabled={action.disabled}>
+        <Button
+          asChild
+          variant={action.variant ?? 'default'}
+          disabled={action.disabled}
+        >
           <Link href={action.href}>
             <Download className="h-4 w-4" />
             {action.label}
@@ -91,32 +95,24 @@ export default function CertificateModal({
           className,
         )}
       >
-        
-
         <div className="flex items-start justify-between border-b border-border px-6 py-5">
           <div>
-            {title && (
-              <h2 className="text-xl font-semibold">
-                {title}
-          </h2>
-            )}
+            {title && <h2 className="text-xl font-semibold">{title}</h2>}
 
             {subtitle && (
-              <p className="mt-1 text-sm text-muted-foreground">
-            {subtitle}
-              </p>
-          )}
+              <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+            )}
           </div>
 
-         <Button
-              variant="ghost"
-             size="icon"
-              onClick={onClose}
-              aria-label="Close modal"
-            >
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
             <X className="h-5 w-5" />
-        </Button>
-      </div>
+          </Button>
+        </div>
 
         <div className="space-y-6 overflow-y-auto px-6 py-5">
           <div className="rounded-lg border border-border bg-background p-3 shadow-sm">
@@ -186,9 +182,7 @@ export default function CertificateModal({
 
         <div className="flex flex-wrap gap-3 border-t border-border px-6 py-5">
           <div className="ml-auto flex flex-wrap gap-3">
-            {primaryAction ? (
-              renderDownloadAction(primaryAction)
-            ) : null}
+            {primaryAction ? renderDownloadAction(primaryAction) : null}
           </div>
         </div>
       </div>
