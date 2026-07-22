@@ -13,6 +13,7 @@ import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { useEffect, useState } from 'react';
 import NoCertificatesWarning from './parts/warnings/NoCertificatesWarning';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
+import { CertificateCard } from './parts/card/CertificateCard';
 
 interface ListCertificatesPageProps {
   data: GetCertificatesByDatasetResponse;
@@ -139,6 +140,29 @@ export default function ListCertificatesPage({
               placeholder="All"
               orientation="horizontal"
             />
+          </div>
+
+          <div>
+            {data.items.map((item) => (
+              <CertificateCard
+                key={item.dataset_id}
+                groupedCertificate={item}
+                actions={[
+                  {
+                    label: 'Anonymization Certificate',
+                    disabled: !item.anonymization_certificate,
+                    onClick: () => console.log('Modal'),
+                    onDownload: () => console.log('Download'),
+                  },
+                  {
+                    label: 'Deletion Certificate',
+                    disabled: !item.deletion_certificate,
+                    onClick: () => console.log('Modal'),
+                    onDownload: () => console.log('Download'),
+                  },
+                ]}
+              />
+            ))}
           </div>
 
           <DataTablePagination

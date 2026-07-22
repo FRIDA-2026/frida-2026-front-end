@@ -1,42 +1,26 @@
 'use client';
 
-import type { BadgeProps } from '@/components/ui/shadcn/badge';
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/lib/utils';
+import { CertificatesByDatasetItems } from '@/models/certificates/items/CertificatesByDatasetItems';
 import { Download } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
 interface CertificateCardProps {
-  title: string;
-  subtitle?: string;
-  description?: string;
-  keywords?: string[];
-  badge?: {
-    label: string;
-    tooltip?: string;
-    variant?: BadgeProps['variant'];
-  };
-  actions?: Array<{
+  groupedCertificate: CertificatesByDatasetItems;
+  actions: Array<{
     label: string;
     href?: string;
     onClick?: () => void;
     onDownload?: () => void;
     disabled?: boolean;
   }>;
-  headerContent?: ReactNode;
-  footerLabel?: string;
-  children?: ReactNode;
   className?: string;
 }
 
 export function CertificateCard({
-  title,
-  description,
-  keywords,
+  groupedCertificate,
   actions,
-  headerContent,
-  children,
   className,
 }: CertificateCardProps) {
   return (
@@ -46,73 +30,65 @@ export function CertificateCard({
         className,
       )}
     >
-      <div className="relative flex h-40 shrink-0 items-center justify-center overflow-hidden border-b border-border bg-background">
-        {headerContent}
-      </div>
-
       <div className="flex grow flex-col px-5 pb-5 pt-4">
-        <h3 className="mb-2 line-clamp-2 text-lg font-semibold" title={title}>
-          {title}
+        <h3
+          className="mb-2 line-clamp-2 text-lg font-semibold"
+          title={groupedCertificate.dataset_name}
+        >
+          {groupedCertificate.dataset_name}
         </h3>
 
-        {description ? (
-          <p className="mb-3 line-clamp-3 text-sm text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
+        <p className="mb-3 line-clamp-3 text-sm text-muted-foreground">
+          {groupedCertificate.dataset_algorithm}
+        </p>
 
-        {keywords && keywords.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {keywords.map((keyword) => (
-              <span
-                key={keyword}
-                className="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground"
-              >
-                {keyword}
-              </span>
-            ))}
-          </div>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {groupedCertificate.dataset_keywords.map((keyword) => (
+            <span
+              key={keyword}
+              className="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground"
+            >
+              {keyword}
+            </span>
+          ))}
+        </div>
 
         <div className="mt-auto flex flex-col gap-2 pt-4">
-          {actions && actions.length > 0
-            ? actions.map((action) => (
-                <div key={action.label} className="flex items-center gap-2">
-                  {action.href ? (
-                    <Button
-                      asChild
-                      type="button"
-                      className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
-                      disabled={action.disabled}
-                    >
-                      <Link href={action.href}>{action.label}</Link>
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
-                      onClick={action.onClick}
-                      disabled={action.disabled}
-                    >
-                      {action.label}
-                    </Button>
-                  )}
+          {actions.map((action) => (
+            <div key={action.label} className="flex items-center gap-2">
+              {action.href ? (
+                <Button
+                  asChild
+                  type="button"
+                  className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
+                  disabled={action.disabled}
+                >
+                  <Link href={action.href}>{action.label}</Link>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
+                  onClick={action.onClick}
+                  disabled={action.disabled}
+                >
+                  {action.label}
+                </Button>
+              )}
 
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    className="h-10 w-10 shrink-0 rounded-md border-border bg-secondary text-muted-foreground hover:bg-secondary/80"
-                    onClick={action.onDownload}
-                    disabled={action.disabled}
-                    aria-label={`Download ${action.label}`}
-                  >
-                    <Download className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))
-            : null}
-          {children ? <div>{children}</div> : null}
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                className="h-10 w-10 shrink-0 rounded-md border-border bg-secondary text-muted-foreground hover:bg-secondary/80"
+                onClick={action.onDownload}
+                disabled={action.disabled}
+                aria-label={`Download ${action.label}`}
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
         </div>
       </div>
     </div>
