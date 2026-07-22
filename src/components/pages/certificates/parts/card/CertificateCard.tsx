@@ -1,7 +1,6 @@
 'use client';
 
 import type { BadgeProps } from '@/components/ui/shadcn/badge';
-import { Badge } from '@/components/ui/shadcn/badge';
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/lib/utils';
 import { Download } from 'lucide-react';
@@ -33,13 +32,10 @@ interface CertificateCardProps {
 
 export function CertificateCard({
   title,
-  subtitle,
   description,
   keywords,
-  badge,
   actions,
   headerContent,
-  footerLabel,
   children,
   className,
 }: CertificateCardProps) {
@@ -51,14 +47,6 @@ export function CertificateCard({
       )}
     >
       <div className="relative flex h-40 shrink-0 items-center justify-center overflow-hidden border-b border-border bg-background">
-        <div className="absolute right-3 top-3 z-10">
-          {badge ? (
-            <Badge variant={badge.variant} tooltip={badge.tooltip}>
-              {badge.label}
-            </Badge>
-          ) : null}
-        </div>
-
         {headerContent}
       </div>
 
@@ -66,10 +54,6 @@ export function CertificateCard({
         <h3 className="mb-2 line-clamp-2 text-lg font-semibold" title={title}>
           {title}
         </h3>
-
-        {subtitle ? (
-          <p className="mb-1 text-sm text-muted-foreground">{subtitle}</p>
-        ) : null}
 
         {description ? (
           <p className="mb-3 line-clamp-3 text-sm text-muted-foreground">
@@ -128,13 +112,6 @@ export function CertificateCard({
                 </div>
               ))
             : null}
-
-          {footerLabel ? (
-            <div className="mt-2 border-t border-border pt-3 text-xs text-muted-foreground">
-              {footerLabel}
-            </div>
-          ) : null}
-
           {children ? <div>{children}</div> : null}
         </div>
       </div>
