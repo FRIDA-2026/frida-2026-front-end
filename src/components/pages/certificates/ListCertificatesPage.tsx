@@ -36,19 +36,23 @@ export default function ListCertificatesPage({
   const certificateType = searchParams?.get('certificate_type') ?? '';
 
   // search query param
+  const [isDirty, setIsDirty] = useState(false);
   const [searchBarValue, setSearchBarValue] = useState<string>(
     searchParams?.get('dataset_name') ?? '',
   );
   const debouncedSearch = useDebounce(searchBarValue, 500);
 
   useEffect(() => {
-    setQueryParams({
-      dataset_name: debouncedSearch,
-      offset: '0',
-    });
-  }, [debouncedSearch]);
+    if (isDirty) {
+      setQueryParams({
+        dataset_name: debouncedSearch,
+        offset: '0',
+      });
+    }
+  }, [debouncedSearch, isDirty]);
 
   function handleSearchBarChange(value: string) {
+    setIsDirty(true);
     setSearchBarValue(value);
   }
 
