@@ -174,10 +174,7 @@ export default function CertificatesExamplePage() {
         title={activeCertificate?.certificateTitle}
         subtitle={`Certificate for ${activeCertificate?.datasetTitle}`}
         onClose={() => setActiveCertificate(null)}
-        primaryAction={{
-          label: 'Download certificate',
-          onClick: () => setActiveCertificate(null),
-        }}
+        primaryAction={() => console.log('download button clicked')}
       />
     </div>
   );
