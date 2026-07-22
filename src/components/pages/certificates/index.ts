@@ -1,1 +1,1 @@
-export { CertificateCard } from './list/CertificateCard';
+export { CertificateCard } from './parts/card/CertificateCard';

@@ -11,6 +11,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryParams } from '@/hooks/useQueryParams/useQueryParams';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { useEffect, useState } from 'react';
+import NoCertificatesWarning from './parts/warnings/NoCertificatesWarning';
 
 interface ListCertificatesPageProps {
   anonymization_algorithms: AnonymizationAlgorithm[];
@@ -21,7 +22,7 @@ export default function ListCertificatesPage({
 }: ListCertificatesPageProps) {
   const { searchParams, setQueryParam, setQueryParams } = useQueryParams();
   // TODO: pull from actual backend
-  const total_certificates = 67;
+  const total_certificates = 0;
 
   // certificate type query param
   const certificateType = searchParams?.get('certificate_type') ?? '';
@@ -70,95 +71,101 @@ export default function ListCertificatesPage({
     <PageContainer>
       <PageHeader title={pageTitle} subtitle={pageSubtitle} />
 
-      <div className="flex gap-5">
-        <SliderToggle
-          options={[
-            {
-              label: 'All',
-              value: '',
-            },
-            {
-              label: 'Anonymization',
-              value: 'ANONYMIZATION',
-            },
-            {
-              label: 'Deletion',
-              value: 'DELETION',
-            },
-          ]}
-          active={certificateType}
-          onChange={(value) => {
-            setQueryParams({
-              certificate_type: value,
-              offset: '0',
-            });
-          }}
-        />
-        <DataTableSearchBar
-          value={searchBarValue}
-          onChange={handleSearchBarChange}
-          placeholder="Search certificate by dataset title..."
-        />
-      </div>
+      {total_certificates > 0 ? (
+        <>
+          <div className="flex gap-5">
+            <SliderToggle
+              options={[
+                {
+                  label: 'All',
+                  value: '',
+                },
+                {
+                  label: 'Anonymization',
+                  value: 'ANONYMIZATION',
+                },
+                {
+                  label: 'Deletion',
+                  value: 'DELETION',
+                },
+              ]}
+              active={certificateType}
+              onChange={(value) => {
+                setQueryParams({
+                  certificate_type: value,
+                  offset: '0',
+                });
+              }}
+            />
+            <DataTableSearchBar
+              value={searchBarValue}
+              onChange={handleSearchBarChange}
+              placeholder="Search certificate by dataset title..."
+            />
+          </div>
 
-      <div className="flex gap-5">
-        <FormSelect
-          name="sort_by"
-          label="Sort by:"
-          options={[
-            { label: 'Newest', value: 'desc' },
-            { label: 'Oldest', value: 'asc' },
-          ]}
-          value={sortBy}
-          onValueChange={(value) => {
-            setQueryParams({
-              sort_by: value,
-              offset: '0',
-            });
-          }}
-          placeholder="Newest"
-          orientation="horizontal"
-        />
+          <div className="flex gap-5">
+            <FormSelect
+              name="sort_by"
+              label="Sort by:"
+              options={[
+                { label: 'Newest', value: 'desc' },
+                { label: 'Oldest', value: 'asc' },
+              ]}
+              value={sortBy}
+              onValueChange={(value) => {
+                setQueryParams({
+                  sort_by: value,
+                  offset: '0',
+                });
+              }}
+              placeholder="Newest"
+              orientation="horizontal"
+            />
 
-        <FormSelect
-          name="algorithm"
-          label="Algorithm:"
-          options={anonymizationMethods}
-          value={algorithm}
-          onValueChange={(value) => {
-            setQueryParams({
-              algorithm: value,
-              offset: '0',
-            });
-          }}
-          placeholder="All"
-          orientation="horizontal"
-        />
-      </div>
+            <FormSelect
+              name="algorithm"
+              label="Algorithm:"
+              options={anonymizationMethods}
+              value={algorithm}
+              onValueChange={(value) => {
+                setQueryParams({
+                  algorithm: value,
+                  offset: '0',
+                });
+              }}
+              placeholder="All"
+              orientation="horizontal"
+            />
+          </div>
 
-      <DataTablePagination
-        page={currentPage}
-        onPageChange={(page) => {
-          setQueryParam('offset', String((page - 1) * limit));
-        }}
-        perPage={limit}
-        perPageOptions={[6, 12, 18, 24, 30]}
-        onPerPageChange={(newLimit) => {
-          setQueryParams({
-            limit: String(newLimit),
-            offset: '0',
-          });
-        }}
-        total={total_certificates}
-        onPrevPage={() => {
-          const newPage = Math.max(1, currentPage - 1);
-          setQueryParam('offset', String((newPage - 1) * limit));
-        }}
-        onNextPage={() => {
-          const newPage = Math.min(totalPages, currentPage + 1);
-          setQueryParam('offset', String((newPage - 1) * limit));
-        }}
-      />
+          <DataTablePagination
+            page={currentPage}
+            onPageChange={(page) => {
+              setQueryParam('offset', String((page - 1) * limit));
+            }}
+            perPage={limit}
+            perPageOptions={[6, 12, 18, 24, 30]}
+            onPerPageChange={(newLimit) => {
+              setQueryParams({
+                limit: String(newLimit),
+                offset: '0',
+              });
+            }}
+            total={total_certificates}
+            onPrevPage={() => {
+              const newPage = Math.max(1, currentPage - 1);
+              setQueryParam('offset', String((newPage - 1) * limit));
+            }}
+            onNextPage={() => {
+              const newPage = Math.min(totalPages, currentPage + 1);
+              setQueryParam('offset', String((newPage - 1) * limit));
+            }}
+          />
+        </>
+      ) : (
+        <NoCertificatesWarning />
+      )}
     </PageContainer>
   );
 }

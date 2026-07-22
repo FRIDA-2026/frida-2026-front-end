@@ -22,7 +22,7 @@ interface CertificateCardProps {
     label: string;
     href?: string;
     onClick?: () => void;
-    onDownload?: () => void; 
+    onDownload?: () => void;
     disabled?: boolean;
   }>;
   headerContent?: ReactNode;
@@ -91,49 +91,49 @@ export function CertificateCard({
         ) : null}
 
         <div className="mt-auto flex flex-col gap-2 pt-4">
-          {actions && actions.length > 0 ? (
-            actions.map((action) => (
-              <div key={action.label} className="flex items-center gap-2">
-                {action.href ? (
-                  <Button
-                    asChild
-                    type="button"
-                    className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
-                    disabled={action.disabled}
-                  >
-                    <Link href={action.href}>{action.label}</Link>
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
-                    onClick={action.onClick}
-                    disabled={action.disabled}
-                  >
-                    {action.label}
-                  </Button>
-                )}
+          {actions && actions.length > 0
+            ? actions.map((action) => (
+                <div key={action.label} className="flex items-center gap-2">
+                  {action.href ? (
+                    <Button
+                      asChild
+                      type="button"
+                      className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
+                      disabled={action.disabled}
+                    >
+                      <Link href={action.href}>{action.label}</Link>
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      className="h-10 flex-1 justify-start rounded-md bg-brand px-3 text-left text-sm font-medium text-white hover:bg-brand/90"
+                      onClick={action.onClick}
+                      disabled={action.disabled}
+                    >
+                      {action.label}
+                    </Button>
+                  )}
 
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="outline"
-                  className="h-10 w-10 shrink-0 rounded-md border-border bg-secondary text-muted-foreground hover:bg-secondary/80"
-                  onClick={action.onDownload}
-                  disabled={action.disabled}
-                  aria-label={`Download ${action.label}`}
-                >
-                  <Download className="h-4 w-4" />
-                </Button>
-              </div>
-            ))
-          ) : null}
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    className="h-10 w-10 shrink-0 rounded-md border-border bg-secondary text-muted-foreground hover:bg-secondary/80"
+                    onClick={action.onDownload}
+                    disabled={action.disabled}
+                    aria-label={`Download ${action.label}`}
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))
+            : null}
 
           {footerLabel ? (
-  <div className="mt-2 border-t border-border pt-3 text-xs text-muted-foreground">
-    {footerLabel}
-  </div>
-) : null}
+            <div className="mt-2 border-t border-border pt-3 text-xs text-muted-foreground">
+              {footerLabel}
+            </div>
+          ) : null}
 
           {children ? <div>{children}</div> : null}
         </div>
