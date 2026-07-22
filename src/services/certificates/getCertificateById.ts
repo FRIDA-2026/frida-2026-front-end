@@ -5,11 +5,14 @@ import { Certificate } from '@/models/certificates/items/certificate/Certificate
 
 export async function getCertificatesById(id: number): Promise<Certificate> {
   try {
-    const response: Certificate = await apiServerFetch(`/certificates/${id}`, {
-      method: 'GET',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    });
+    const response: Certificate = await apiServerFetch(
+      `/api/v1/certificates/${id}`,
+      {
+        method: 'GET',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      },
+    );
     return response;
   } catch (error) {
     if (error instanceof ApiServerError) {

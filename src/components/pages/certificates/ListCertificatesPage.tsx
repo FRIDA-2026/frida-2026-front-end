@@ -15,6 +15,7 @@ import NoCertificatesWarning from './parts/warnings/NoCertificatesWarning';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { CertificateCard } from './parts/card/CertificateCard';
 import { Certificate } from '@/models/certificates/items/certificate/Certificate';
+import { downloadCertificate } from '@/services/certificates/certificateFile';
 import CertificateModal from './parts/modal/CertificateModal';
 
 interface ListCertificatesPageProps {
@@ -73,6 +74,9 @@ export default function ListCertificatesPage({
   // modal control
   const [activeCertificate, setActiveCertificate] =
     useState<Certificate | null>(null);
+
+  // card listing
+  const safeGrid = `grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8`;
 
   // strings
   const pageTitle = 'Certificates';
@@ -150,7 +154,7 @@ export default function ListCertificatesPage({
             />
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className={safeGrid}>
             {data.items.map((item) => (
               <CertificateCard
                 key={item.dataset_id}
@@ -168,7 +172,11 @@ export default function ListCertificatesPage({
                         );
                       }
                     },
-                    onDownload: () => console.log('Download'),
+                    onDownload: () => {
+                      if (item.anonymization_certificate) {
+                        downloadCertificate(item.anonymization_certificate.id);
+                      }
+                    },
                   },
                   {
                     label: 'Deletion Certificate',
@@ -182,7 +190,11 @@ export default function ListCertificatesPage({
                         );
                       }
                     },
-                    onDownload: () => console.log('Download'),
+                    onDownload: () => {
+                      if (item.deletion_certificate) {
+                        downloadCertificate(item.deletion_certificate.id);
+                      }
+                    },
                   },
                 ]}
               />
@@ -217,7 +229,11 @@ export default function ListCertificatesPage({
             certificate={activeCertificate}
             isOpen={!!activeCertificate}
             onClose={() => setActiveCertificate(null)}
-            primaryAction={() => console.log('download button clicked')}
+            primaryAction={() => {
+              if (activeCertificate) {
+                downloadCertificate(activeCertificate.id);
+              }
+            }}
           />
         </>
       ) : (

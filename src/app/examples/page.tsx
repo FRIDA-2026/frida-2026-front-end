@@ -26,12 +26,6 @@ const examples = [
       'Paginated card grid with search, view toggle and responsive pagination.',
   },
   {
-    href: '/examples/certificates',
-    title: 'Certificates',
-    description:
-      'Certificate cards and modal preview using the same card layout pattern.',
-  },
-  {
     href: '/examples/detail',
     title: 'Detail Page',
     description:

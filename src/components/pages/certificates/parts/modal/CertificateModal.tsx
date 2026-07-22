@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 import { Certificate } from '@/models/certificates/items/certificate/Certificate';
+import { getCertificateFileUrl } from '@/services/certificates/certificateFile';
 
 interface CertificateModalProps {
   certificate: Certificate | null;
@@ -70,8 +71,8 @@ export default function CertificateModal({
         <div className="min-h-0 flex flex-col gap-5 px-6 py-5 overflow-y-auto">
           <div className="w-full aspect-210/297">
             <iframe
-              src={'/certificado_anonimizacao.pdf'}
-              title="Anonymization Certificate"
+              src={getCertificateFileUrl(certificate.id)}
+              title={`${certificate.certificate_type} certificate for ${certificate.dataset_name}`}
               className="h-full w-full rounded-lg border border-border bg-background shadow-sm"
             />
           </div>

@@ -3,7 +3,7 @@
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 
-export async function getCertificatesRequest(
+export async function getCertificatesByDatasetRequest(
   filters: Record<string, string | string[] | undefined>,
 ): Promise<GetCertificatesByDatasetResponse> {
   const searchParams = new URLSearchParams();
@@ -19,7 +19,7 @@ export async function getCertificatesRequest(
   });
 
   const query = searchParams.toString();
-  const endpoint = `/api/v1/certificates${query ? `?${query}` : ''}`;
+  const endpoint = `/api/v1/certificates/by-dataset${query ? `?${query}` : ''}`;
 
   try {
     const response: GetCertificatesByDatasetResponse = await apiServerFetch(
