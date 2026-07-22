@@ -14,14 +14,18 @@ import { useEffect, useState } from 'react';
 import NoCertificatesWarning from './parts/warnings/NoCertificatesWarning';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { CertificateCard } from './parts/card/CertificateCard';
+import { Certificate } from '@/models/certificates/items/certificate/Certificate';
+import CertificateModal from './parts/modal/CertificateModal';
 
 interface ListCertificatesPageProps {
   data: GetCertificatesByDatasetResponse;
+  handleOnClick: (certificateId: number) => Promise<Certificate>;
   anonymization_algorithms: AnonymizationAlgorithm[];
 }
 
 export default function ListCertificatesPage({
   data,
+  handleOnClick,
   anonymization_algorithms,
 }: ListCertificatesPageProps) {
   const { searchParams, setQueryParam, setQueryParams } = useQueryParams();
@@ -65,6 +69,10 @@ export default function ListCertificatesPage({
   const currentPage: number = offset / limit + 1;
 
   const totalPages: number = Math.max(1, Math.ceil(total_certificates / limit));
+
+  // modal control
+  const [activeCertificate, setActiveCertificate] =
+    useState<Certificate | null>(null);
 
   // strings
   const pageTitle = 'Certificates';
@@ -142,7 +150,7 @@ export default function ListCertificatesPage({
             />
           </div>
 
-          <div>
+          <div className="flex flex-col gap-3">
             {data.items.map((item) => (
               <CertificateCard
                 key={item.dataset_id}
@@ -151,13 +159,29 @@ export default function ListCertificatesPage({
                   {
                     label: 'Anonymization Certificate',
                     disabled: !item.anonymization_certificate,
-                    onClick: () => console.log('Modal'),
+                    onClick: () => {
+                      if (item.anonymization_certificate) {
+                        handleOnClick(item.anonymization_certificate.id).then(
+                          (certificate) => {
+                            setActiveCertificate(certificate);
+                          },
+                        );
+                      }
+                    },
                     onDownload: () => console.log('Download'),
                   },
                   {
                     label: 'Deletion Certificate',
                     disabled: !item.deletion_certificate,
-                    onClick: () => console.log('Modal'),
+                    onClick: () => {
+                      if (item.deletion_certificate) {
+                        handleOnClick(item.deletion_certificate.id).then(
+                          (certificate) => {
+                            setActiveCertificate(certificate);
+                          },
+                        );
+                      }
+                    },
                     onDownload: () => console.log('Download'),
                   },
                 ]}
@@ -187,6 +211,13 @@ export default function ListCertificatesPage({
               const newPage = Math.min(totalPages, currentPage + 1);
               setQueryParam('offset', String((newPage - 1) * limit));
             }}
+          />
+
+          <CertificateModal
+            certificate={activeCertificate}
+            isOpen={!!activeCertificate}
+            onClose={() => setActiveCertificate(null)}
+            primaryAction={() => console.log('download button clicked')}
           />
         </>
       ) : (

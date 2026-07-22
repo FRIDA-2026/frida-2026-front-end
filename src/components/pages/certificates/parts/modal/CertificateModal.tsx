@@ -7,7 +7,7 @@ import { X } from 'lucide-react';
 import { Certificate } from '@/models/certificates/items/certificate/Certificate';
 
 interface CertificateModalProps {
-  certificate: Certificate;
+  certificate: Certificate | null;
   isOpen: boolean;
   primaryAction: () => void;
   onClose: () => void;
@@ -33,6 +33,7 @@ export default function CertificateModal({
     return () => clearTimeout(timerId);
   }, [isOpen]);
 
+  if (certificate === null) return null;
   if (!isOpen) return null;
 
   return (

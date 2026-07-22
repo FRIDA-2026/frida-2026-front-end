@@ -2,6 +2,7 @@ import ListCertificatesPage from '@/components/pages/certificates/ListCertificat
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { getCertificatesRequest } from '@/services/certificates/getCertificatesRequest';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import { getCertificatesById } from '@/services/certificates/getCertificateById';
 
 export default async function CertificatesPage({
   searchParams,
@@ -65,6 +66,7 @@ export default async function CertificatesPage({
 
   return (
     <ListCertificatesPage
+      handleOnClick={getCertificatesById}
       data={data}
       anonymization_algorithms={anonymization_algorithms}
     />
