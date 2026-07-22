@@ -12,17 +12,19 @@ import { useQueryParams } from '@/hooks/useQueryParams/useQueryParams';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { useEffect, useState } from 'react';
 import NoCertificatesWarning from './parts/warnings/NoCertificatesWarning';
+import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 
 interface ListCertificatesPageProps {
+  data: GetCertificatesByDatasetResponse;
   anonymization_algorithms: AnonymizationAlgorithm[];
 }
 
 export default function ListCertificatesPage({
+  data,
   anonymization_algorithms,
 }: ListCertificatesPageProps) {
   const { searchParams, setQueryParam, setQueryParams } = useQueryParams();
-  // TODO: pull from actual backend
-  const total_certificates = 0;
+  const total_certificates = data.total;
 
   // certificate type query param
   const certificateType = searchParams?.get('certificate_type') ?? '';

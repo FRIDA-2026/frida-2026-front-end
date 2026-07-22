@@ -1,4 +1,5 @@
 import ListCertificatesPage from '@/components/pages/certificates/ListCertificatesPage';
+import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { getCertificatesRequest } from '@/services/certificates/getCertificatesRequest';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
 
@@ -12,7 +13,8 @@ export default async function CertificatesPage({
     [key: string]: string | string[] | undefined;
   } = await searchParams;
 
-  const certificates = await getCertificatesRequest(filters);
+  const certificates: GetCertificatesByDatasetResponse =
+    await getCertificatesRequest(filters);
   console.log(filters);
   console.log(certificates);
 

@@ -1,10 +1,11 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 
 export async function getCertificatesRequest(
   filters: Record<string, string | string[] | undefined>,
-): Promise<void> {
+): Promise<GetCertificatesByDatasetResponse> {
   const searchParams = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
@@ -19,14 +20,17 @@ export async function getCertificatesRequest(
 
   const query = searchParams.toString();
   const endpoint = `/api/v1/certificates${query ? `?${query}` : ''}`;
-  console.log(endpoint);
 
   try {
-    await apiServerFetch(endpoint, {
-      method: 'GET',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    });
+    const response: GetCertificatesByDatasetResponse = await apiServerFetch(
+      endpoint,
+      {
+        method: 'GET',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    return response;
   } catch (error) {
     if (error instanceof ApiServerError) {
       if (error.kind === 'network') {
