@@ -38,10 +38,6 @@ export function CertificateCard({
           {groupedCertificate.dataset_name}
         </h3>
 
-        <p className="mb-3 line-clamp-3 text-sm text-muted-foreground">
-          {groupedCertificate.dataset_algorithm}
-        </p>
-
         <div className="flex flex-wrap gap-2">
           {groupedCertificate.dataset_keywords.map((keyword) => (
             <span
