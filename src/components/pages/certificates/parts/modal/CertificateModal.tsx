@@ -4,20 +4,19 @@ import Button from '@/components/ui/buttons/button';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
+import { Certificate } from '@/models/certificates/items/certificate/Certificate';
 
 interface CertificateModalProps {
+  certificate: Certificate;
   isOpen: boolean;
-  title?: string;
-  subtitle?: string;
-  primaryAction?: () => void;
+  primaryAction: () => void;
   onClose: () => void;
   className?: string;
 }
 
 export default function CertificateModal({
+  certificate,
   isOpen,
-  title,
-  subtitle,
   primaryAction,
   onClose,
   className,
@@ -53,11 +52,9 @@ export default function CertificateModal({
       >
         <div className="flex items-start justify-between border-b border-border px-6 py-5">
           <div>
-            {title && <h2 className="text-xl font-semibold">{title}</h2>}
+            <h2 className="text-xl font-semibold">{`${certificate.certificate_type} CERTIFICATE for ${certificate.dataset_name}`}</h2>
 
-            {subtitle && (
-              <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-            )}
+            <p className="mt-1 text-sm text-muted-foreground">{`Generated on ${certificate.created_at}`}</p>
           </div>
 
           <button

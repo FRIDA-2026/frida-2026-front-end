@@ -6,123 +6,98 @@ import { FileCheck2 } from 'lucide-react';
 import { CertificateCard } from '@/components/pages/certificates';
 import CertificateModal from '@/components/pages/certificates/parts/modal/CertificateModal';
 import { CardListPage } from '@/components/ui/pages/CardListPage';
+import { Certificate } from '@/models/certificates/items/certificate/Certificate';
 
-interface ExampleCertificate {
-  id: number;
-  certificateTitle: string;
-  datasetTitle: string;
-  createdAt: string;
-  method: string;
-  requester: string;
-  description: string;
-  keywords: string[];
-}
-
-const certificates: ExampleCertificate[] = [
+const certificates: Certificate[] = [
   {
     id: 1,
-    certificateTitle: 'Anonymization Certificate',
-    datasetTitle: 'Dataset da Silva',
-    createdAt: '2026-07-12',
-    method: 'k-anonymity',
-    requester: 'Admin',
-    description:
-      'Certificate generated after the dataset completed the anonymization flow.',
-    keywords: ['k-anonymity', 'privacy', 'audit'],
+    certificate_identifier: 'CERT-ANON-2026-0001',
+    dataset_id: 101,
+    dataset_name: 'Dataset da Silva',
+    algorithm: 'k-anonymity',
+    certificate_type: 'ANONYMIZATION',
+    status: 'COMPLETED',
+    hash_sha256:
+      'a3f5c8e21d4b7690f2a1c6e8b7d3f9450a6c2e8d1b7f4a9c3e5d6b8a0f2c4e7d',
+    execution_timestamp: '2026-07-22T16:40:11.905Z',
+    created_at: '2026-07-22T16:42:03.120Z',
+    updated_at: '2026-07-22T16:42:03.120Z',
   },
   {
     id: 2,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Clinical 18',
-    createdAt: '2026-07-10',
-    method: 'physical deletion',
-    requester: 'Research Team',
-    description:
-      'Proof of deletion with metadata and audit trail details for compliance.',
-    keywords: ['deletion', 'compliance', 'audit'],
+    certificate_identifier: 'CERT-DEL-2026-0002',
+    dataset_id: 102,
+    dataset_name: 'Clinical Research 2025',
+    algorithm: 'secure-deletion',
+    certificate_type: 'DELETION',
+    status: 'COMPLETED',
+    hash_sha256:
+      'b9e2d4a6c8f01357e1b3d5a7c9f24680b2d4e6a8c0f13579b1d3e5a7c9f24680',
+    execution_timestamp: '2026-07-20T14:15:00.000Z',
+    created_at: '2026-07-20T14:16:24.000Z',
+    updated_at: '2026-07-20T14:16:24.000Z',
   },
   {
     id: 3,
-    certificateTitle: 'Anonymization Certificate',
-    datasetTitle: 'Health Sample 2026',
-    createdAt: '2026-07-08',
-    method: 'differential privacy',
-    requester: 'Supervisor',
-    description:
-      'Example document showing the certificate card actions and modal summary.',
-    keywords: ['differential privacy', 'noise', 'report'],
+    certificate_identifier: 'CERT-ANON-2026-0003',
+    dataset_id: 103,
+    dataset_name: 'Public Health Survey',
+    algorithm: 'differential-privacy',
+    certificate_type: 'ANONYMIZATION',
+    status: 'COMPLETED',
+    hash_sha256:
+      'c7a1e3d5b9f20468c2e4a6d8b0f35791c3e5a7d9b1f24680c2e4a6d8b0f35791',
+    execution_timestamp: '2026-07-18T09:30:45.000Z',
+    created_at: '2026-07-18T09:32:10.000Z',
+    updated_at: '2026-07-18T09:32:10.000Z',
   },
   {
     id: 4,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Rural Care',
-    createdAt: '2026-07-05',
-    method: 'secure wipe',
-    requester: 'Admin',
-    description:
-      'A second certificate flavor to verify the layout and modal variants.',
-    keywords: ['secure wipe', 'retention', 'verified'],
+    certificate_identifier: 'CERT-ANON-2026-0004',
+    dataset_id: 104,
+    dataset_name: 'Rural Care Records',
+    algorithm: 'structure-aware',
+    certificate_type: 'ANONYMIZATION',
+    status: 'PENDING',
+    hash_sha256:
+      'd5b9f1a3e7c24680d2b4f6a8e0c35791d3b5f7a9e1c24680d2b4f6a8e0c35791',
+    execution_timestamp: '2026-07-16T11:05:30.000Z',
+    created_at: '2026-07-16T11:05:30.000Z',
+    updated_at: '2026-07-16T11:05:30.000Z',
   },
   {
     id: 5,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Rural Care',
-    createdAt: '2026-07-05',
-    method: 'secure wipe',
-    requester: 'Admin',
-    description:
-      'A second certificate flavor to verify the layout and modal variants.',
-    keywords: ['secure wipe', 'retention', 'verified'],
+    certificate_identifier: 'CERT-DEL-2026-0005',
+    dataset_id: 105,
+    dataset_name: 'Legacy Patient Records',
+    algorithm: 'secure-deletion',
+    certificate_type: 'DELETION',
+    status: 'COMPLETED',
+    hash_sha256:
+      'e3c7a1d5f9b20468e2c4a6d8f0b35791e3c5a7d9f1b24680e2c4a6d8f0b35791',
+    execution_timestamp: '2026-07-14T17:20:00.000Z',
+    created_at: '2026-07-14T17:21:18.000Z',
+    updated_at: '2026-07-14T17:21:18.000Z',
   },
   {
     id: 6,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Rural Care',
-    createdAt: '2026-07-05',
-    method: 'secure wipe',
-    requester: 'Admin',
-    description:
-      'A second certificate flavor to verify the layout and modal variants.',
-    keywords: ['secure wipe', 'retention', 'verified'],
-  },
-  {
-    id: 7,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Rural Care',
-    createdAt: '2026-07-05',
-    method: 'secure wipe',
-    requester: 'Admin',
-    description:
-      'A second certificate flavor to verify the layout and modal variants.',
-    keywords: ['secure wipe', 'retention', 'verified'],
-  },
-  {
-    id: 8,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Rural Care',
-    createdAt: '2026-07-05',
-    method: 'secure wipe',
-    requester: 'Admin',
-    description:
-      'A second certificate flavor to verify the layout and modal variants.',
-    keywords: ['secure wipe', 'retention', 'verified'],
-  },
-  {
-    id: 9,
-    certificateTitle: 'Deletion Certificate',
-    datasetTitle: 'Dataset Rural Care',
-    createdAt: '2026-07-05',
-    method: 'secure wipe',
-    requester: 'Admin',
-    description:
-      'A second certificate flavor to verify the layout and modal variants.',
-    keywords: ['secure wipe', 'retention', 'verified'],
+    certificate_identifier: 'CERT-ANON-2026-0006',
+    dataset_id: 106,
+    dataset_name: 'Epidemiological Sample',
+    algorithm: 'proportional',
+    certificate_type: 'ANONYMIZATION',
+    status: 'COMPLETED',
+    hash_sha256:
+      'f1d3b5a7e9c20468f2d4b6a8e0c35791f3d5b7a9e1c24680f2d4b6a8e0c35791',
+    execution_timestamp: '2026-07-12T08:10:15.000Z',
+    created_at: '2026-07-12T08:12:40.000Z',
+    updated_at: '2026-07-12T08:12:40.000Z',
   },
 ];
 
 export default function CertificatesExamplePage() {
   const [activeCertificate, setActiveCertificate] =
-    useState<ExampleCertificate | null>(null);
+    useState<Certificate | null>(null);
 
   return (
     <div className="space-y-6">
@@ -148,34 +123,33 @@ export default function CertificatesExamplePage() {
         }}
         renderCard={(certificate) => (
           <CertificateCard
-            title={certificate.certificateTitle}
-            subtitle={certificate.datasetTitle}
-            description={certificate.description}
-            keywords={certificate.keywords}
+            title={`${certificate.certificate_type} Certificate`}
+            subtitle={certificate.dataset_name}
+            description={`Certificate ${certificate.certificate_identifier} for ${certificate.dataset_name}.`}
+            keywords={[certificate.algorithm, certificate.status]}
             actions={[
               {
-                label: 'Anonymization Certificate',
+                label: 'View certificate',
                 onClick: () => setActiveCertificate(certificate),
-                onDownload: () => console.log('Download Anonymization'),
-              },
-              {
-                label: 'Deletion Certificate',
-                onClick: () => setActiveCertificate(certificate),
-                onDownload: () => console.log('Download Deletion'),
+                onDownload: () =>
+                  console.log(`Download ${certificate.certificate_identifier}`),
               },
             ]}
-            footerLabel={`${certificate.createdAt} • ${certificate.requester} • ${certificate.method}`}
+            footerLabel={certificate.created_at}
           />
         )}
       />
 
-      <CertificateModal
-        isOpen={!!activeCertificate}
-        title={activeCertificate?.certificateTitle}
-        subtitle={`Certificate for ${activeCertificate?.datasetTitle}`}
-        onClose={() => setActiveCertificate(null)}
-        primaryAction={() => console.log('download button clicked')}
-      />
+      {activeCertificate ? (
+        <CertificateModal
+          certificate={activeCertificate}
+          isOpen
+          onClose={() => setActiveCertificate(null)}
+          primaryAction={() =>
+            console.log(`Download ${activeCertificate.certificate_identifier}`)
+          }
+        />
+      ) : null}
     </div>
   );
 }

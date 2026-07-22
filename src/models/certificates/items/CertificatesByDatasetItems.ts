@@ -1,10 +1,10 @@
-import { Certificate } from './certificate/certificate';
+import { ByDatasetCertificate } from './certificate/ByDatasetCertificate';
 
 export interface CertificatesByDatasetItems {
   dataset_id: number;
   dataset_name: string;
   dataset_keywords: string[];
   dataset_algorithm: string;
-  anonymization_certificate: Certificate | null;
-  deletion_certificate: Certificate | null;
+  anonymization_certificate: ByDatasetCertificate | null;
+  deletion_certificate: ByDatasetCertificate | null;
 }
