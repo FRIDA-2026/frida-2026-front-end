@@ -20,7 +20,6 @@ declare module '@tanstack/react-table' {
 import { DataTableFilters } from '@/components/ui/data-display/DataTableFilters';
 import { DataTablePagination } from '@/components/ui/data-display/DataTablePagination';
 import { DataTableSearchBar } from '@/components/ui/data-display/DataTableSearchBar';
-import { usePaginatedState } from '@/components/ui/data-display/usePaginatedState';
 import { EmptyState } from '@/components/ui/layout/EmptyState';
 import { PageHeader } from '@/components/ui/layout/PageHeader';
 import { Button } from '@/components/ui/shadcn/button';
@@ -48,9 +47,28 @@ interface ListPageProps<TData> {
   columns: ColumnDef<TData>[];
   data: TData[];
   total: number;
+
+  page: number;
+  perPage: number;
+  search: string;
+  sort: 'asc' | 'desc';
+  sortBy: string;
+
+  filters?: FilterDef[];
+  activeFilters?: Record<string, string | string[]>;
+  onFilterChange?: (id: string, value: string | string[]) => void;
+  onClearFilters?: () => void;
+
+  onSearchChange: (value: string) => void;
+  onPageChange: (page: number) => void;
+  onPerPageChange: (value: number) => void;
+  onPrevPage: () => void;
+  onNextPage: () => void;
+  onToggleSort: (columnId: string) => void;
+
   searchable?: boolean;
   searchPlaceholder?: string;
-  filters?: FilterDef[];
+ 
   newItemHref?: string;
   newItemLabel?: string;
   emptyState?: {
@@ -68,37 +86,48 @@ export function ListPage<TData>({
   columns,
   data,
   total,
+
+  page,
+  perPage,
+  search,
+  sort,
+  sortBy,
+
+  onSearchChange,
+  onPageChange,
+  onPerPageChange,
+  onPrevPage,
+  onNextPage,
+  onToggleSort,
+
   searchable = true,
   searchPlaceholder,
   filters,
+  activeFilters,
+  onFilterChange,
+  onClearFilters,
   newItemHref,
   newItemLabel,
   emptyState,
   isLoading,
 }: ListPageProps<TData>) {
-  const paginated = usePaginatedState();
+  
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const start = (paginated.page - 1) * paginated.perPage;
-  const end = start + paginated.perPage;
-  const paginatedData = useMemo(
-    () => data.slice(start, end),
-    [data, start, end],
-  );
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data: paginatedData,
+    data: data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
   const rows = table.getRowModel().rows;
 
-  const totalPages = Math.max(1, Math.ceil(total / paginated.perPage));
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
 
   const hasData = rows.length > 0;
-  const isSearching = paginated.search !== '';
+  const isSearching = search !== '';
   const showEmptyState = !hasData && !isLoading;
 
   return (
@@ -122,36 +151,43 @@ export function ListPage<TData>({
       <div className="flex flex-wrap items-center gap-3">
         {searchable && (
           <DataTableSearchBar
-            value={paginated.search}
-            onChange={paginated.setSearch}
+            value={search}
+            onChange={onSearchChange}
             placeholder={searchPlaceholder ?? 'Search...'}
             className="flex-1 min-w-50"
           />
         )}
-
-        {filters && (
-          <DataTableFilters
-            filters={filters}
-            activeFilters={paginated.filters}
-            onFilterChange={paginated.setFilter}
-            onClearFilters={paginated.clearFilters}
-            open={filtersOpen}
-            onOpenChange={setFiltersOpen}
-            variant="button-only"
-          />
-        )}
+    
+{filters &&
+  activeFilters &&
+  onFilterChange &&
+  onClearFilters && (
+    <DataTableFilters
+      filters={filters}
+      activeFilters={activeFilters}
+      onFilterChange={onFilterChange}
+      onClearFilters={onClearFilters}
+      open={filtersOpen}
+      onOpenChange={setFiltersOpen}
+      variant="button-only"
+    />
+)}
       </div>
 
-      {filtersOpen && filters && (
-        <DataTableFilters
-          filters={filters}
-          activeFilters={paginated.filters}
-          onFilterChange={paginated.setFilter}
-          onClearFilters={paginated.clearFilters}
-          open={filtersOpen}
-          variant="panel-only"
-        />
-      )}
+{filtersOpen &&
+  filters &&
+  activeFilters &&
+  onFilterChange &&
+  onClearFilters && (
+    <DataTableFilters
+      filters={filters}
+      activeFilters={activeFilters}
+      onFilterChange={onFilterChange}
+      onClearFilters={onClearFilters}
+      open={filtersOpen}
+      variant="panel-only"
+    />
+)}
 
       {showEmptyState && emptyState ? (
         <EmptyState
@@ -164,7 +200,7 @@ export function ListPage<TData>({
           }
           action={
             isSearching ? (
-              <Button variant="outline" onClick={() => paginated.setSearch('')}>
+              <Button variant="outline" onClick={() => onSearchChange('')}>
                 Clear search
               </Button>
             ) : newItemHref ? (
@@ -186,7 +222,7 @@ export function ListPage<TData>({
                   <TableRow key={hg.id}>
                     {hg.headers.map((header) => {
                       const colId = header.column.id;
-                      const isSorted = paginated.sortBy === colId;
+                      const isSorted = sortBy === colId;
 
                       return (
                         <TableHead
@@ -198,7 +234,7 @@ export function ListPage<TData>({
                               type="button"
                               className="flex items-center gap-2 w-full text-left bg-transparent border-0 p-0 select-none font-medium cursor-pointer group"
                               aria-label={`Sort by ${String(colId)}`}
-                              onClick={() => paginated.setSort(colId)}
+                              onClick={() => onToggleSort(colId)}
                             >
                               {flexRender(
                                 header.column.columnDef.header,
@@ -208,7 +244,7 @@ export function ListPage<TData>({
                                 className={`text-muted-foreground ${!isSorted ? 'opacity-0 group-hover:opacity-100' : ''}`}
                               >
                                 {isSorted
-                                  ? paginated.sort === 'asc'
+                                  ? sort === 'asc'
                                     ? '↑'
                                     : '↓'
                                   : '⇅'}
@@ -258,19 +294,15 @@ export function ListPage<TData>({
             </Table>
           </div>
 
-          <DataTablePagination
-            page={paginated.page}
-            perPage={paginated.perPage}
-            total={total}
-            onPageChange={paginated.setPage}
-            onPerPageChange={paginated.setPerPage}
-            onPrevPage={() =>
-              paginated.setPage(Math.max(1, paginated.page - 1))
-            }
-            onNextPage={() =>
-              paginated.setPage(Math.min(totalPages, paginated.page + 1))
-            }
-          />
+        <DataTablePagination
+        page={page}
+        perPage={perPage}
+        total={total}
+        onPageChange={onPageChange}
+        onPerPageChange={onPerPageChange}
+        onPrevPage={onPrevPage}
+        onNextPage={onNextPage}
+/>
         </div>
       )}
     </div>

@@ -26,8 +26,8 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
         limit,
         offset,
         email__ilike: search || undefined,
-      sort_by: sortBy || undefined,   
-      order: sort === "asc" || sort === "desc" ? sort : undefined,
+        sort_by: sortBy || undefined,   
+        order: sort === "asc" || sort === "desc" ? sort : undefined,
     });
   } catch (e) {
     if (e instanceof ApiServerError && e.kind === "auth") {
@@ -40,9 +40,6 @@ export default async function UserListPage({ searchParams }: UserListPageProps) 
 
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-bold tracking-tight">
-        User Management
-      </h1>
 
       <Suspense fallback={<div className="h-64 animate-pulse bg-muted rounded-lg" />}>
         <TableWrapper

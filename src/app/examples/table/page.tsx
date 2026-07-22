@@ -148,15 +148,29 @@ export default function TableExamplePage() {
 
   return (
     <Suspense fallback={<div>Loading list...</div>}>
-      <ListPage
+      <ListPage<ExampleUser>
         title="Users"
         subtitle="Paginated list with TanStack Table — search, sorting, filters and pagination."
         backHref="/examples"
         columns={columns}
         data={items}
         total={total}
+        page={1}
+        perPage={10}
+        search=""
+        sort="asc"
+        sortBy="name"
         searchable
         searchPlaceholder="Search by name or email..."
+        
+        // Handlers exigidos pelo ListPageProps:
+        onSearchChange={() => {}}
+        onPageChange={() => {}}
+        onPerPageChange={() => {}}
+        onPrevPage={() => {}}
+        onNextPage={() => {}}
+        onToggleSort={() => {}}
+
         filters={[
           {
             id: 'role',

@@ -6,7 +6,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { User } from '@/models/user';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 
-import { DataTable } from './data-table';
+import { ListPage } from '@/components/ui/pages/ListPage';
 import { buildUserColumns } from './columns';
 import {
   softDeleteUser,
@@ -170,22 +170,25 @@ export function TableWrapper({
   );
 
   return (
-    <DataTable<User>
-      columns={columns}
-      data={data}
-      total={total}
-      page={page}
-      perPage={perPage}
-      search={searchDraft}
-      onSearchChange={onSearchChange}
-      onPrevPage={onPrevPage}
-      onNextPage={onNextPage}
-      itemsPerPage={perPage}
-      onPerPageChange={onPerPageChange}
-      sortBy={sortBy}
-      sort={sort}
-      onToggleSort={onToggleSort}
-      onPageChange={(p) => pushParams({ page: String(p) })}
-    />
-  );
+  <ListPage<User>
+    title="User Management"
+    columns={columns}
+    data={data}
+    total={total}
+    page={page}
+    perPage={perPage}
+    search={searchDraft}
+    sort={sort}
+    sortBy={sortBy}
+
+    onSearchChange={onSearchChange}
+    onPageChange={(p) => pushParams({ page: String(p) })}
+    onPerPageChange={onPerPageChange}
+    onPrevPage={onPrevPage}
+    onNextPage={onNextPage}
+    onToggleSort={onToggleSort}
+
+    searchPlaceholder="Search by email..."
+  />
+)
 }
