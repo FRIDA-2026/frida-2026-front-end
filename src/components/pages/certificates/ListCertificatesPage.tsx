@@ -69,8 +69,8 @@ export default function ListCertificatesPage({
   ];
 
   // pagination
-  const limit: number = Number(searchParams.get('limit') ?? 6);
-  const offset: number = Number(searchParams.get('offset') ?? 0);
+  const limit: number = data.limit;
+  const offset: number = data.offset;
   const currentPage: number = offset / limit + 1;
 
   const totalPages: number = Math.max(1, Math.ceil(total_certificates / limit));
