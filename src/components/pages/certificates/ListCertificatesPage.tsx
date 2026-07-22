@@ -86,78 +86,77 @@ export default function ListCertificatesPage({
     <PageContainer>
       <PageHeader title={pageTitle} subtitle={pageSubtitle} />
 
+      <div className="flex gap-5">
+        <SliderToggle
+          options={[
+            {
+              label: 'All',
+              value: '',
+            },
+            {
+              label: 'Anonymization',
+              value: 'ANONYMIZATION',
+            },
+            {
+              label: 'Deletion',
+              value: 'DELETION',
+            },
+          ]}
+          active={certificateType}
+          onChange={(value) => {
+            setQueryParams({
+              certificate_type: value,
+              offset: '0',
+            });
+          }}
+        />
+        <DataTableSearchBar
+          value={searchBarValue}
+          onChange={handleSearchBarChange}
+          placeholder="Search certificate by dataset title..."
+        />
+      </div>
+
+      <div className="flex gap-5">
+        <FormSelect
+          name="sort_by"
+          label="Sort by:"
+          options={[
+            { label: 'Newest', value: 'desc' },
+            { label: 'Oldest', value: 'asc' },
+          ]}
+          value={sortBy}
+          onValueChange={(value) => {
+            setQueryParams({
+              sort_by: value,
+              offset: '0',
+            });
+          }}
+          placeholder="Newest"
+          orientation="horizontal"
+        />
+
+        <FormSelect
+          name="algorithm"
+          label="Algorithm:"
+          options={anonymizationMethods}
+          value={algorithm}
+          onValueChange={(value) => {
+            setQueryParams({
+              algorithm: value,
+              offset: '0',
+            });
+          }}
+          placeholder="All"
+          orientation="horizontal"
+        />
+      </div>
       {total_certificates > 0 ? (
         <>
-          <div className="flex gap-5">
-            <SliderToggle
-              options={[
-                {
-                  label: 'All',
-                  value: '',
-                },
-                {
-                  label: 'Anonymization',
-                  value: 'ANONYMIZATION',
-                },
-                {
-                  label: 'Deletion',
-                  value: 'DELETION',
-                },
-              ]}
-              active={certificateType}
-              onChange={(value) => {
-                setQueryParams({
-                  certificate_type: value,
-                  offset: '0',
-                });
-              }}
-            />
-            <DataTableSearchBar
-              value={searchBarValue}
-              onChange={handleSearchBarChange}
-              placeholder="Search certificate by dataset title..."
-            />
-          </div>
-
-          <div className="flex gap-5">
-            <FormSelect
-              name="sort_by"
-              label="Sort by:"
-              options={[
-                { label: 'Newest', value: 'desc' },
-                { label: 'Oldest', value: 'asc' },
-              ]}
-              value={sortBy}
-              onValueChange={(value) => {
-                setQueryParams({
-                  sort_by: value,
-                  offset: '0',
-                });
-              }}
-              placeholder="Newest"
-              orientation="horizontal"
-            />
-
-            <FormSelect
-              name="algorithm"
-              label="Algorithm:"
-              options={anonymizationMethods}
-              value={algorithm}
-              onValueChange={(value) => {
-                setQueryParams({
-                  algorithm: value,
-                  offset: '0',
-                });
-              }}
-              placeholder="All"
-              orientation="horizontal"
-            />
-          </div>
-
           <div className={safeGrid}>
-            {data.items.map((item) => (
+            {data.items.map((item, key) => (
               <CertificateCard
-                key={item.dataset_id}
+                key={key}
                 groupedCertificate={item}
                 actions={[
                   {
