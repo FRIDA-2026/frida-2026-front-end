@@ -31,7 +31,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/shadcn/table';
-import { useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useListPageParams } from '@/hooks/useListPageParams';
 
 interface FilterDef {
   id: string;
@@ -48,27 +49,14 @@ interface ListPageProps<TData> {
   data: TData[];
   total: number;
 
-  page: number;
-  perPage: number;
-  search: string;
-  sort: 'asc' | 'desc';
-  sortBy: string;
-
   filters?: FilterDef[];
   activeFilters?: Record<string, string | string[]>;
   onFilterChange?: (id: string, value: string | string[]) => void;
   onClearFilters?: () => void;
 
-  onSearchChange: (value: string) => void;
-  onPageChange: (page: number) => void;
-  onPerPageChange: (value: number) => void;
-  onPrevPage: () => void;
-  onNextPage: () => void;
-  onToggleSort: (columnId: string) => void;
-
   searchable?: boolean;
   searchPlaceholder?: string;
- 
+
   newItemHref?: string;
   newItemLabel?: string;
   emptyState?: {
@@ -87,33 +75,42 @@ export function ListPage<TData>({
   data,
   total,
 
-  page,
-  perPage,
-  search,
-  sort,
-  sortBy,
-
-  onSearchChange,
-  onPageChange,
-  onPerPageChange,
-  onPrevPage,
-  onNextPage,
-  onToggleSort,
-
-  searchable = true,
-  searchPlaceholder,
   filters,
   activeFilters,
   onFilterChange,
   onClearFilters,
+
+  searchable = true,
+  searchPlaceholder,
   newItemHref,
   newItemLabel,
   emptyState,
   isLoading,
 }: ListPageProps<TData>) {
-  
+  const {
+    page,
+    perPage,
+    search,
+    sort,
+    sortBy,
+    onSearchChange,
+    onPageChange,
+    onPerPageChange,
+    onToggleSort,
+  } = useListPageParams();
+
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+
+  const onPrevPage = useCallback(
+    () => onPageChange(Math.max(1, page - 1)),
+    [onPageChange, page],
+  );
+  const onNextPage = useCallback(
+    () => onPageChange(Math.min(totalPages, page + 1)),
+    [onPageChange, page, totalPages],
+  );
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -123,8 +120,6 @@ export function ListPage<TData>({
   });
 
   const rows = table.getRowModel().rows;
-
-  const totalPages = Math.max(1, Math.ceil(total / perPage));
 
   const hasData = rows.length > 0;
   const isSearching = search !== '';
@@ -157,37 +152,34 @@ export function ListPage<TData>({
             className="flex-1 min-w-50"
           />
         )}
-    
-{filters &&
-  activeFilters &&
-  onFilterChange &&
-  onClearFilters && (
-    <DataTableFilters
-      filters={filters}
-      activeFilters={activeFilters}
-      onFilterChange={onFilterChange}
-      onClearFilters={onClearFilters}
-      open={filtersOpen}
-      onOpenChange={setFiltersOpen}
-      variant="button-only"
-    />
-)}
+
+        {filters && activeFilters && onFilterChange && onClearFilters && (
+          <DataTableFilters
+            filters={filters}
+            activeFilters={activeFilters}
+            onFilterChange={onFilterChange}
+            onClearFilters={onClearFilters}
+            open={filtersOpen}
+            onOpenChange={setFiltersOpen}
+            variant="button-only"
+          />
+        )}
       </div>
 
-{filtersOpen &&
-  filters &&
-  activeFilters &&
-  onFilterChange &&
-  onClearFilters && (
-    <DataTableFilters
-      filters={filters}
-      activeFilters={activeFilters}
-      onFilterChange={onFilterChange}
-      onClearFilters={onClearFilters}
-      open={filtersOpen}
-      variant="panel-only"
-    />
-)}
+      {filtersOpen &&
+        filters &&
+        activeFilters &&
+        onFilterChange &&
+        onClearFilters && (
+          <DataTableFilters
+            filters={filters}
+            activeFilters={activeFilters}
+            onFilterChange={onFilterChange}
+            onClearFilters={onClearFilters}
+            open={filtersOpen}
+            variant="panel-only"
+          />
+        )}
 
       {showEmptyState && emptyState ? (
         <EmptyState
@@ -241,13 +233,9 @@ export function ListPage<TData>({
                                 header.getContext(),
                               )}
                               <span
-                                className={`text-muted-foreground ${!isSorted ? 'opacity-0 group-hover:opacity-100' : ''}`}
+                                className={`inline-block w-4 text-center text-muted-foreground ${!isSorted ? 'opacity-0 group-hover:opacity-100' : ''}`}
                               >
-                                {isSorted
-                                  ? sort === 'asc'
-                                    ? '↑'
-                                    : '↓'
-                                  : '⇅'}
+                                {isSorted ? (sort === 'asc' ? '↑' : '↓') : '⇅'}
                               </span>
                             </button>
                           ) : (
@@ -294,15 +282,15 @@ export function ListPage<TData>({
             </Table>
           </div>
 
-        <DataTablePagination
-        page={page}
-        perPage={perPage}
-        total={total}
-        onPageChange={onPageChange}
-        onPerPageChange={onPerPageChange}
-        onPrevPage={onPrevPage}
-        onNextPage={onNextPage}
-/>
+          <DataTablePagination
+            page={page}
+            perPage={perPage}
+            total={total}
+            onPageChange={onPageChange}
+            onPerPageChange={onPerPageChange}
+            onPrevPage={onPrevPage}
+            onNextPage={onNextPage}
+          />
         </div>
       )}
     </div>

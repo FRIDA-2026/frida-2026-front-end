@@ -26,9 +26,9 @@ export function buildUserColumns(opts: {
       header: makeHeader('Name'),
       enableSorting: true,
       cell: ({ row }) => {
-        const u = row.original;
+        const user = row.original;
 
-        const fullName = [u.first_name, u.middle_name, u.last_name]
+        const fullName = [user.first_name, user.middle_name, user.last_name]
           .filter(Boolean)
           .join(' ');
 
@@ -46,11 +46,7 @@ export function buildUserColumns(opts: {
       accessorKey: 'role',
       header: makeHeader('Role'),
       enableSorting: true,
-      cell: ({ row }) => (
-        <Badge variant="secondary">
-          {row.original.role}
-        </Badge>
-      ),
+      cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
     },
 
     {
