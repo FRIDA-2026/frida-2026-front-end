@@ -90,7 +90,7 @@ export default function ListCertificatesPage({
     <PageContainer>
       <PageHeader title={pageTitle} subtitle={pageSubtitle} />
 
-      <div className="flex gap-5">
+      <div className="flex md:flex-row sm:flex-col gap-5">
         <SliderToggle
           options={[
             {
