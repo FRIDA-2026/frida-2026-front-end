@@ -1,7 +1,7 @@
 'use client';
 
 import Button from '@/components/ui/buttons/button';
-import FormBox from '@/components/ui/form/FormBox';
+import FormBox from '@/components/ui/form/layout/FormBox';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import handleSendRecoveryEmail from '@/actions/recovery/handleSendRecoveryEmail';
 import { useActionState, useEffect } from 'react';

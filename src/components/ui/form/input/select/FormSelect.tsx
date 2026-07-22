@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/shadcn/select';
-import { FormField, type FormFieldProps } from './FormField';
-import { useFormField } from './FormFieldContext';
+import { FormField, type FormFieldProps } from '../parts/FormField';
+import { useFormField } from '../parts/FormFieldContext';
 import { useId, useState } from 'react';
 
 interface SelectOption {

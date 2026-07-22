@@ -4,7 +4,7 @@ import FormInputField from '@/components/ui/inputFields/FormInputField';
 import { ChangeEvent, useActionState, useEffect, useState } from 'react';
 import Button from '@/components/ui/buttons/button';
 import PassReqCheckers from '@/components/ui/auth/PassReqCheckers';
-import FormBox from '@/components/ui/form/FormBox';
+import FormBox from '@/components/ui/form/layout/FormBox';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import handleResetPassword from '@/actions/recovery/handleResetPassword';
 import { useRouter, useSearchParams } from 'next/navigation';

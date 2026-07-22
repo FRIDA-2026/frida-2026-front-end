@@ -1,8 +1,8 @@
 'use client';
 
 import { Textarea } from '@/components/ui/shadcn/textarea';
-import { FormField, type FormFieldProps } from './FormField';
-import { useFormField } from './FormFieldContext';
+import { FormField, type FormFieldProps } from '../parts/FormField';
+import { useFormField } from '../parts/FormFieldContext';
 import { forwardRef } from 'react';
 
 interface FormTextareaInnerProps extends Omit<

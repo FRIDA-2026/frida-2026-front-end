@@ -2,9 +2,9 @@
 
 import handleUpdate from '@/actions/auth/handleUpdate';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import { Form } from '@/components/ui/form/Form';
-import { FormInput } from '@/components/ui/form/FormInput';
-import { FormSection } from '@/components/ui/form/FormSection';
+import { Form } from '@/components/ui/form/container/Form';
+import { FormInput } from '@/components/ui/form/input/text/FormInput';
+import { FormSection } from '@/components/ui/form/layout/FormSection';
 import { PageContainer } from '@/components/ui/layout/PageContainer';
 import { FormPage, FormSubmitButton } from '@/components/ui/pages/FormPage';
 import type { GetUserResponse } from '@/models/GetUserResponse';

@@ -3,8 +3,8 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { Input } from '@/components/ui/shadcn/input';
 import { Button } from '@/components/ui/shadcn/button';
-import { FormField, type FormFieldProps } from './FormField';
-import { useFormField } from './FormFieldContext';
+import { FormField, type FormFieldProps } from '../parts/FormField';
+import { useFormField } from '../parts/FormFieldContext';
 import { forwardRef, useState } from 'react';
 
 interface FormPasswordInnerProps extends Omit<
