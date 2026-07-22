@@ -39,11 +39,10 @@ export default function AnonymizationForm({
 
   const visibleParams = useMemo(
     () =>
-      selectedAlgorithm?.params.filter(
-        (param) => param.name !== 'bounds',
-      ) ?? [],
+      selectedAlgorithm?.params.filter((param) => param.name !== 'bounds') ??
+      [],
     [selectedAlgorithm],
-  ); 
+  );
 
   const validation = useParameterValidation({ selectedAlgorithm, params });
 
@@ -80,7 +79,6 @@ export default function AnonymizationForm({
         return false;
       }
     }
-    
 
     return true;
   }, [
@@ -141,17 +139,17 @@ export default function AnonymizationForm({
     setAlgorithm(value);
   }
 
-useEffect(() => {
-  setParams((current) => {
-    const nextParams: Record<string, string> = {};
+  useEffect(() => {
+    setParams((current) => {
+      const nextParams: Record<string, string> = {};
 
-    visibleParams.forEach((param) => {
-      nextParams[param.name] = current[param.name] ?? '';
+      visibleParams.forEach((param) => {
+        nextParams[param.name] = current[param.name] ?? '';
+      });
+
+      return nextParams;
     });
-
-    return nextParams;
-  });
-}, [visibleParams]);
+  }, [visibleParams]);
 
   function handleFileSelected(file: File | null) {
     setCsvFile(file);
@@ -264,34 +262,34 @@ useEffect(() => {
           }
         />
 
-        <div className="flex items-center justify-end pt-2">
-          <button
-            type="submit"
-            disabled={!canSave || !!submittedTaskId}
-            className={
-              canSave
-                ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
-                : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
-            }
-          >
-            {isPending ? (
-              <span className="flex items-center justify-center w-full gap-2">
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Processing...
-              </span>
-            ) : (
-              'Save'
-            )}
-          </button>
-        </div>
+        {submittedTaskId ? (
+          <TaskProgress
+            taskId={submittedTaskId}
+            onComplete={() => (window.location.href = '/datasets?view=mine')}
+          />
+        ) : (
+          <div className="flex items-center justify-end pt-2">
+            <button
+              type="submit"
+              disabled={!canSave || !!submittedTaskId}
+              className={
+                canSave
+                  ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
+                  : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
+              }
+            >
+              {isPending ? (
+                <span className="flex items-center justify-center w-full gap-2">
+                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Preparing Dataset...
+                </span>
+              ) : (
+                'Save'
+              )}
+            </button>
+          </div>
+        )}
       </form>
-
-      {submittedTaskId && (
-        <TaskProgress
-          taskId={submittedTaskId}
-          onComplete={() => (window.location.href = '/datasets?view=mine')}
-        />
-      )}
     </>
   );
 }
