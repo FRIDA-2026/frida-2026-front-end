@@ -49,7 +49,7 @@ export default function UploadFileInput({
   }, [file, setFile]);
 
   const baseClasses =
-    'flex items-center cursor-pointer justify-center gap-3 h-44 rounded-lg ';
+    'flex w-full items-center cursor-pointer justify-center gap-3 h-44 rounded-lg ';
   const normalBorders = 'border border-input';
   const errorBorders = 'border border-destructive';
 
