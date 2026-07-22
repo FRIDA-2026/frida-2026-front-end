@@ -2,24 +2,30 @@
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
+import { CertificateFilters } from '@/schemas/certificates/certificateFilterSchema';
 
 export async function getCertificatesByDatasetRequest(
-  filters: Record<string, string | string[] | undefined>,
+  filters: CertificateFilters,
 ): Promise<GetCertificatesByDatasetResponse> {
-  const searchParams = new URLSearchParams();
-
-  Object.entries(filters).forEach(([key, value]) => {
-    if (value === undefined || value === '') return;
-
-    if (Array.isArray(value)) {
-      value.forEach((item) => searchParams.append(key, item));
-    } else {
-      searchParams.set(key, value);
-    }
+  const searchParams = new URLSearchParams({
+    limit: String(filters.limit),
+    offset: String(filters.offset),
+    sort_by: filters.sort_by,
   });
 
-  const query = searchParams.toString();
-  const endpoint = `/api/v1/certificates/by-dataset${query ? `?${query}` : ''}`;
+  if (filters.dataset_name) {
+    searchParams.set('dataset_name', filters.dataset_name);
+  }
+
+  if (filters.certificate_type) {
+    searchParams.set('certificate_type', filters.certificate_type);
+  }
+
+  if (filters.algorithm) {
+    searchParams.set('algorithm', filters.algorithm);
+  }
+
+  const endpoint = `/api/v1/certificates/by-dataset?${searchParams.toString()}`;
 
   try {
     const response: GetCertificatesByDatasetResponse = await apiServerFetch(

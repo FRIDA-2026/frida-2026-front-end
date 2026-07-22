@@ -3,6 +3,8 @@ import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCerti
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
 import { getCertificatesById } from '@/services/certificates/getCertificateById';
 import { getCertificatesByDatasetRequest } from '@/services/certificates/getCertificatesRequest';
+import { certificateFiltersSchema } from '@/schemas/certificates/certificateFilterSchema';
+import { redirect } from 'next/navigation';
 
 export default async function CertificatesPage({
   searchParams,
@@ -10,12 +12,15 @@ export default async function CertificatesPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const anonymization_algorithms = await listAnonymizationAlgorithmsRequest();
-  const filters: {
-    [key: string]: string | string[] | undefined;
-  } = await searchParams;
+  const rawFilters = await searchParams;
+  const parsedFilters = certificateFiltersSchema.safeParse(rawFilters);
+
+  if (!parsedFilters.success) {
+    redirect('/certificates');
+  }
 
   const certificates: GetCertificatesByDatasetResponse =
-    await getCertificatesByDatasetRequest(filters);
+    await getCertificatesByDatasetRequest(parsedFilters.data);
 
   return (
     <ListCertificatesPage
