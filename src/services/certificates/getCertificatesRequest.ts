@@ -10,7 +10,7 @@ export async function getCertificatesByDatasetRequest(
   const searchParams = new URLSearchParams({
     limit: String(filters.limit),
     offset: String(filters.offset),
-    sort_by: filters.sort_by,
+    order: filters.order,
   });
 
   if (filters.dataset_name) {

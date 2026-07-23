@@ -57,7 +57,7 @@ export default function ListCertificatesPage({
   }
 
   // dropdown menus
-  const sortBy = searchParams?.get('sort_by') ?? '';
+  const order = searchParams?.get('order') ?? '';
   const algorithm = searchParams?.get('algorithm') ?? '';
 
   const anonymizationMethods = [
@@ -123,16 +123,16 @@ export default function ListCertificatesPage({
 
       <div className="flex gap-5">
         <FormSelect
-          name="sort_by"
-          label="Sort by:"
+          name="order"
+          label="Order by:"
           options={[
             { label: 'Newest', value: 'desc' },
             { label: 'Oldest', value: 'asc' },
           ]}
-          value={sortBy}
+          value={order}
           onValueChange={(value) => {
             setQueryParams({
-              sort_by: value,
+              order: value,
               offset: '0',
             });
           }}

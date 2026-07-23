@@ -18,7 +18,7 @@ export const certificateFiltersSchema = z
 
     certificate_type: z.enum(['ANONYMIZATION', 'DELETION']).optional(),
 
-    sort_by: z.enum(['asc', 'desc']).default('desc'),
+    order: z.enum(['asc', 'desc']).default('desc'),
 
     algorithm: z.string().trim().min(1).max(100).optional(),
 
