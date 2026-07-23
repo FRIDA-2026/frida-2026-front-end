@@ -37,14 +37,21 @@ export default function AnonymizationForm({
     [algorithm, initialAlgorithms],
   );
 
+  const visibleParams = useMemo(
+    () =>
+      selectedAlgorithm?.params.filter((param) => param.name !== 'bounds') ??
+      [],
+    [selectedAlgorithm],
+  );
+
   const validation = useParameterValidation({ selectedAlgorithm, params });
 
   const requiredParamKeys = useMemo(
     () =>
-      selectedAlgorithm?.params
+      visibleParams
         .filter((param) => param.required)
-        .map((param) => param.name) ?? [],
-    [selectedAlgorithm],
+        .map((param) => param.name),
+    [visibleParams],
   );
 
   const canSave = useMemo(() => {
@@ -65,15 +72,11 @@ export default function AnonymizationForm({
     }
 
     // Check ALL params with values are within constraints (not just required)
-    if (selectedAlgorithm?.params) {
-      for (const param of selectedAlgorithm.params) {
-        const value = params[param.name];
-        if (value?.trim()) {
-          // If param has a value, validate it
-          if (!validation.isParamWithinConstraints(param.name)) {
-            return false;
-          }
-        }
+    for (const param of visibleParams) {
+      const value = params[param.name];
+
+      if (value?.trim() && !validation.isParamWithinConstraints(param.name)) {
+        return false;
       }
     }
 
@@ -87,7 +90,7 @@ export default function AnonymizationForm({
     requiredParamKeys,
     params,
     validation,
-    selectedAlgorithm,
+    visibleParams,
   ]);
 
   const canChooseAlgorithm = selectedColumns.length > 0;
@@ -137,17 +140,16 @@ export default function AnonymizationForm({
   }
 
   useEffect(() => {
-    const algorithmParams =
-      initialAlgorithms.find((item) => item.name === algorithm)?.params ?? [];
-    const nextParams: Record<string, string> = {};
+    setParams((current) => {
+      const nextParams: Record<string, string> = {};
 
-    algorithmParams.forEach((param) => {
-      nextParams[param.name] = params[param.name] ?? '';
+      visibleParams.forEach((param) => {
+        nextParams[param.name] = current[param.name] ?? '';
+      });
+
+      return nextParams;
     });
-
-    setParams(nextParams);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [algorithm, initialAlgorithms]);
+  }, [visibleParams]);
 
   function handleFileSelected(file: File | null) {
     setCsvFile(file);
@@ -236,7 +238,7 @@ export default function AnonymizationForm({
 
         <ParametersSection
           algorithm={algorithm}
-          selectedAlgorithm={selectedAlgorithm}
+          visibleParams={visibleParams}
           params={params}
           canEditParams={canEditParams}
           onParamChange={(paramName, value) =>
@@ -260,34 +262,34 @@ export default function AnonymizationForm({
           }
         />
 
-        <div className="flex items-center justify-end pt-2">
-          <button
-            type="submit"
-            disabled={!canSave || !!submittedTaskId}
-            className={
-              canSave
-                ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
-                : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
-            }
-          >
-            {isPending ? (
-              <span className="flex items-center justify-center w-full gap-2">
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Processing...
-              </span>
-            ) : (
-              'Save'
-            )}
-          </button>
-        </div>
+        {submittedTaskId ? (
+          <TaskProgress
+            taskId={submittedTaskId}
+            onComplete={() => (window.location.href = '/datasets?view=mine')}
+          />
+        ) : (
+          <div className="flex items-center justify-end pt-2">
+            <button
+              type="submit"
+              disabled={!canSave || !!submittedTaskId}
+              className={
+                canSave
+                  ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
+                  : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
+              }
+            >
+              {isPending ? (
+                <span className="flex items-center justify-center w-full gap-2">
+                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Preparing Dataset...
+                </span>
+              ) : (
+                'Save'
+              )}
+            </button>
+          </div>
+        )}
       </form>
-
-      {submittedTaskId && (
-        <TaskProgress
-          taskId={submittedTaskId}
-          onComplete={() => (window.location.href = '/datasets?view=mine')}
-        />
-      )}
     </>
   );
 }
