@@ -34,6 +34,17 @@ export default function CertificateModal({
     return () => clearTimeout(timerId);
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || certificate === null) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, certificate, onClose]);
+
   if (certificate === null) return null;
   if (!isOpen) return null;
 

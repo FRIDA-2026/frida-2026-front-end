@@ -1,14 +1,16 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export function useQueryParams() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  const searchParamsRef = useRef(searchParams);
+  searchParamsRef.current = searchParams;
 
   const setQueryParam = useCallback(
     (key: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(searchParamsRef.current.toString());
 
       if (value) {
         params.set(key, value);
@@ -18,12 +20,12 @@ export function useQueryParams() {
 
       router.replace(`${pathname}?${params}`);
     },
-    [router, pathname, searchParams],
+    [router, pathname],
   );
 
   const setQueryParams = useCallback(
     (values: Record<string, string>) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(searchParamsRef.current.toString());
 
       Object.entries(values).forEach(([key, value]) => {
         if (value) {
@@ -36,7 +38,7 @@ export function useQueryParams() {
       const query = params.toString();
       router.replace(query ? `${pathname}?${query}` : pathname);
     },
-    [router, pathname, searchParams],
+    [router, pathname],
   );
 
   return { searchParams, setQueryParam, setQueryParams };

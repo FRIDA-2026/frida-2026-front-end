@@ -24,7 +24,7 @@ export async function GET(
   try {
     const { certificateId } = await params;
 
-    if (!/^[1-9]\d*$/.test(certificateId)) {
+    if (!/^\d+$/.test(certificateId)) {
       return NextResponse.json(
         { error: 'Invalid certificate ID.' },
         { status: 400 },

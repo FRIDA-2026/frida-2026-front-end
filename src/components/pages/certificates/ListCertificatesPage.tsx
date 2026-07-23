@@ -18,6 +18,11 @@ import { Certificate } from '@/models/certificates/items/certificate/Certificate
 import { downloadCertificate } from '@/services/certificates/certificateFile';
 import CertificateModal from './parts/modal/CertificateModal';
 
+const safeGrid = 'grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8';
+const pageTitle = 'Certificates';
+const pageSubtitle =
+  'View and download certificates for the anonymization and deletion of your datasets';
+
 interface ListCertificatesPageProps {
   data: GetCertificatesByDatasetResponse;
   handleOnClick: (certificateId: number) => Promise<Certificate>;
@@ -49,7 +54,7 @@ export default function ListCertificatesPage({
         offset: '0',
       });
     }
-  }, [debouncedSearch, isDirty]);
+  }, [debouncedSearch, isDirty, setQueryParams]);
 
   function handleSearchBarChange(value: string) {
     setIsDirty(true);
@@ -79,13 +84,7 @@ export default function ListCertificatesPage({
   const [activeCertificate, setActiveCertificate] =
     useState<Certificate | null>(null);
 
-  // card listing
-  const safeGrid = `grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8`;
 
-  // strings
-  const pageTitle = 'Certificates';
-  const pageSubtitle =
-    'View and download certificates for the anonymization and deletion of your datasets';
   return (
     <PageContainer>
       <PageHeader title={pageTitle} subtitle={pageSubtitle} />

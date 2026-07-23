@@ -39,9 +39,9 @@ export function CertificateCard({
         </h3>
 
         <div className="flex flex-wrap gap-2">
-          {groupedCertificate.dataset_keywords.map((keyword) => (
+          {groupedCertificate.dataset_keywords.map((keyword, i) => (
             <span
-              key={keyword}
+              key={`${keyword}-${i}`}
               className="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground"
             >
               {keyword}

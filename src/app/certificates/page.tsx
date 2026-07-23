@@ -1,7 +1,7 @@
 import ListCertificatesPage from '@/components/pages/certificates/ListCertificatesPage';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
-import { getCertificatesById } from '@/services/certificates/getCertificateById';
+import { getCertificateById } from '@/services/certificates/getCertificateById';
 import { getCertificatesByDatasetRequest } from '@/services/certificates/getCertificatesRequest';
 import { certificateFiltersSchema } from '@/schemas/certificates/certificateFilterSchema';
 import { redirect } from 'next/navigation';
@@ -24,7 +24,7 @@ export default async function CertificatesPage({
 
   return (
     <ListCertificatesPage
-      handleOnClick={getCertificatesById}
+      handleOnClick={getCertificateById}
       data={certificates}
       anonymization_algorithms={anonymization_algorithms}
     />

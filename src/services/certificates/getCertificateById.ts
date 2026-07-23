@@ -3,7 +3,7 @@
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 import { Certificate } from '@/models/certificates/items/certificate/Certificate';
 
-export async function getCertificatesById(id: number): Promise<Certificate> {
+export async function getCertificateById(id: number): Promise<Certificate> {
   try {
     const response: Certificate = await apiServerFetch(
       `/api/v1/certificates/${id}`,
