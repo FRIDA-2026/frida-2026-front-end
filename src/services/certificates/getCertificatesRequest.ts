@@ -7,9 +7,10 @@ import { CertificateFilters } from '@/schemas/certificates/certificateFilterSche
 export async function getCertificatesByDatasetRequest(
   filters: CertificateFilters,
 ): Promise<GetCertificatesByDatasetResponse> {
+  const page = filters.offset / filters.limit + 1;
   const searchParams = new URLSearchParams({
     limit: String(filters.limit),
-    offset: String(filters.offset),
+    page: String(page),
     order: filters.order,
   });
 

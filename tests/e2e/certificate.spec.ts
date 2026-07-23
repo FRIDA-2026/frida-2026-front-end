@@ -170,11 +170,6 @@ test.describe('Certificates', () => {
   });
 
   test('navigates to the second page', async ({ page }) => {
-    test.fail(
-      true,
-      'The certificates endpoint currently overwrites the requested offset with page=1.',
-    );
-
     await loginAndOpenCertificates(page);
 
     await page.getByRole('button', { name: 'Next page' }).click();
