@@ -23,6 +23,7 @@ export default function CertificateModal({
   className,
 }: CertificateModalProps) {
   const [shouldAnimate, setShouldAnimate] = useState(false);
+  const [iframeError, setIframeError] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -48,6 +49,11 @@ export default function CertificateModal({
   if (certificate === null) return null;
   if (!isOpen) return null;
 
+  const formattedDate = new Date(certificate.created_at).toLocaleDateString(
+    'en-US',
+    { year: 'numeric', month: 'long', day: 'numeric' },
+  );
+
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
       <div
@@ -67,7 +73,7 @@ export default function CertificateModal({
           <div>
             <h2 className="text-xl font-semibold">{`${certificate.certificate_type} CERTIFICATE for ${certificate.dataset_name}`}</h2>
 
-            <p className="mt-1 text-sm text-muted-foreground">{`Generated on ${certificate.created_at}`}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{`Generated on ${formattedDate}`}</p>
           </div>
 
           <button
@@ -79,16 +85,29 @@ export default function CertificateModal({
           </button>
         </div>
 
-        <div className="min-h-0 flex flex-col gap-5 px-6 py-5 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <div className="w-full aspect-210/297">
-            <iframe
-              src={getCertificateFileUrl(certificate.id)}
-              title={`${certificate.certificate_type} certificate for ${certificate.dataset_name}`}
-              className="h-full w-full rounded-lg border border-border bg-background shadow-sm"
-            />
+            {iframeError ? (
+              <div className="flex h-full w-full items-center justify-center rounded-lg border border-border bg-muted/30 text-muted-foreground text-sm">
+                Failed to load the certificate. Please try again.
+              </div>
+            ) : (
+              <iframe
+                src={getCertificateFileUrl(certificate.id)}
+                title={`${certificate.certificate_type} certificate for ${certificate.dataset_name}`}
+                className="h-full w-full rounded-lg border border-border bg-background shadow-sm"
+                onError={() => setIframeError(true)}
+              />
+            )}
           </div>
+        </div>
 
-          <Button label="Download Certificate" onClick={primaryAction} />
+        <div className="shrink-0 border-t border-border px-6 py-4">
+          <Button
+            label="Download Certificate"
+            onClick={primaryAction}
+            disabled={iframeError}
+          />
         </div>
       </div>
     </div>

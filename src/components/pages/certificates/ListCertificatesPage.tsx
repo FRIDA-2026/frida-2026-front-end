@@ -51,7 +51,7 @@ export default function ListCertificatesPage({
     if (isDirty) {
       setQueryParams({
         dataset_name: debouncedSearch,
-        offset: '0',
+        page: '',
       });
     }
   }, [debouncedSearch, isDirty, setQueryParams]);
@@ -73,12 +73,10 @@ export default function ListCertificatesPage({
     })),
   ];
 
-  // pagination
-  const limit: number = data.limit;
-  const offset: number = data.offset;
-  const currentPage: number = offset / limit + 1;
-
-  const totalPages: number = Math.max(1, Math.ceil(total_certificates / limit));
+  // pagination (URL params: page/per_page per project standard)
+  const perPage: number = data.limit;
+  const currentPage: number = Number(searchParams?.get('page') ?? '1');
+  const totalPages: number = Math.max(1, Math.ceil(total_certificates / perPage));
 
   // modal control
   const [activeCertificate, setActiveCertificate] =
@@ -109,7 +107,7 @@ export default function ListCertificatesPage({
           onChange={(value) => {
             setQueryParams({
               certificate_type: value,
-              offset: '0',
+              page: '',
             });
           }}
         />
@@ -132,7 +130,7 @@ export default function ListCertificatesPage({
           onValueChange={(value) => {
             setQueryParams({
               order: value,
-              offset: '0',
+              page: '',
             });
           }}
           placeholder="Newest"
@@ -147,16 +145,16 @@ export default function ListCertificatesPage({
           onValueChange={(value) => {
             setQueryParams({
               algorithm: value,
-              offset: '0',
+              page: '',
             });
           }}
           placeholder="All"
           orientation="horizontal"
         />
       </div>
-      {total_certificates > 0 ? (
-        <>
-          <div className={safeGrid}>
+      <div className={safeGrid}>
+        {total_certificates > 0 ? (
+          <>
             {data.items.map((item, key) => (
               <CertificateCard
                 key={key}
@@ -202,30 +200,34 @@ export default function ListCertificatesPage({
               />
             ))}
           </div>
+        ) : (
+          <NoCertificatesWarning />
+        )}
+      </div>
 
-          <DataTablePagination
-            page={currentPage}
-            onPageChange={(page) => {
-              setQueryParam('offset', String((page - 1) * limit));
-            }}
-            perPage={limit}
-            perPageOptions={[6, 12, 18, 24, 30]}
-            onPerPageChange={(newLimit) => {
-              setQueryParams({
-                limit: String(newLimit),
-                offset: '0',
-              });
-            }}
-            total={total_certificates}
-            onPrevPage={() => {
-              const newPage = Math.max(1, currentPage - 1);
-              setQueryParam('offset', String((newPage - 1) * limit));
-            }}
-            onNextPage={() => {
-              const newPage = Math.min(totalPages, currentPage + 1);
-              setQueryParam('offset', String((newPage - 1) * limit));
-            }}
-          />
+      <DataTablePagination
+        page={currentPage}
+        onPageChange={(page) => {
+          setQueryParam('page', page === 1 ? '' : String(page));
+        }}
+        perPage={perPage}
+        perPageOptions={[6, 12, 18, 24, 30]}
+        onPerPageChange={(newPerPage) => {
+          setQueryParams({
+            per_page: newPerPage === 6 ? '' : String(newPerPage),
+            page: '',
+          });
+        }}
+        total={total_certificates}
+        onPrevPage={() => {
+          const newPage = Math.max(1, currentPage - 1);
+          setQueryParam('page', newPage === 1 ? '' : String(newPage));
+        }}
+        onNextPage={() => {
+          const newPage = Math.min(totalPages, currentPage + 1);
+          setQueryParam('page', String(newPage));
+        }}
+      />
 
           <CertificateModal
             certificate={activeCertificate}
@@ -237,10 +239,6 @@ export default function ListCertificatesPage({
               }
             }}
           />
-        </>
-      ) : (
-        <NoCertificatesWarning />
-      )}
     </PageContainer>
   );
 }

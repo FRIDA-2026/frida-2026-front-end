@@ -174,7 +174,7 @@ test.describe('Certificates', () => {
 
     await page.getByRole('button', { name: 'Next page' }).click();
 
-    await expectQueryParam(page, 'offset', '6');
+    await expectQueryParam(page, 'page', '2');
     await expect(page.getByText('7–7 de 7', { exact: true })).toBeVisible();
     await expect(page.locator('h3[title]')).toHaveCount(1);
     await expect(

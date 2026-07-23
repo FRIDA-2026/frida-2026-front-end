@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
-const limitSchema = z
+const perPageSchema = z
   .enum(['6', '12', '18', '24', '30'])
   .transform(Number)
   .default(6);
 
-const offsetSchema = z
+const pageSchema = z
   .string()
-  .regex(/^(0|[1-9]\d*)$/, 'Offset must be a non-negative integer')
+  .regex(/^[1-9]\d*$/, 'Page must be a positive integer')
   .transform(Number)
-  .refine(Number.isSafeInteger, 'Offset is too large')
-  .default(0);
+  .refine(Number.isSafeInteger, 'Page number is too large')
+  .default(1);
 
 export const certificateFiltersSchema = z
   .object({
@@ -22,19 +22,10 @@ export const certificateFiltersSchema = z
 
     algorithm: z.string().trim().min(1).max(100).optional(),
 
-    limit: limitSchema,
+    per_page: perPageSchema,
 
-    offset: offsetSchema,
+    page: pageSchema,
   })
-  .strict()
-  .superRefine((filters, ctx) => {
-    if (filters.offset % filters.limit !== 0) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['offset'],
-        message: 'Offset must be a multiple of limit',
-      });
-    }
-  });
+  .strict();
 
 export type CertificateFilters = z.infer<typeof certificateFiltersSchema>;
