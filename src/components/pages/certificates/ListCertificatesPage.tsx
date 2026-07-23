@@ -16,6 +16,7 @@ import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCerti
 import { CertificateCard } from './parts/card/CertificateCard';
 import { Certificate } from '@/models/certificates/items/certificate/Certificate';
 import { downloadCertificate } from '@/services/certificates/certificateFile';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import CertificateModal from './parts/modal/CertificateModal';
 
 const safeGrid = 'grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8';
@@ -35,6 +36,7 @@ export default function ListCertificatesPage({
   anonymization_algorithms,
 }: ListCertificatesPageProps) {
   const { searchParams, setQueryParam, setQueryParams } = useQueryParams();
+  const toast = useToast();
   const total_certificates = data.total;
 
   // certificate type query param
@@ -172,9 +174,14 @@ export default function ListCertificatesPage({
                         );
                       }
                     },
-                    onDownload: () => {
+                    onDownload: async () => {
                       if (item.anonymization_certificate) {
-                        downloadCertificate(item.anonymization_certificate.id);
+                        try {
+                          await downloadCertificate(item.anonymization_certificate.id);
+                          toast.success('Certificate downloaded successfully.');
+                        } catch {
+                          toast.error('Failed to download certificate.');
+                        }
                       }
                     },
                   },
@@ -190,9 +197,14 @@ export default function ListCertificatesPage({
                         );
                       }
                     },
-                    onDownload: () => {
+                    onDownload: async () => {
                       if (item.deletion_certificate) {
-                        downloadCertificate(item.deletion_certificate.id);
+                        try {
+                          await downloadCertificate(item.deletion_certificate.id);
+                          toast.success('Certificate downloaded successfully.');
+                        } catch {
+                          toast.error('Failed to download certificate.');
+                        }
                       }
                     },
                   },
@@ -233,9 +245,14 @@ export default function ListCertificatesPage({
             certificate={activeCertificate}
             isOpen={!!activeCertificate}
             onClose={() => setActiveCertificate(null)}
-            primaryAction={() => {
+            primaryAction={async () => {
               if (activeCertificate) {
-                downloadCertificate(activeCertificate.id);
+                try {
+                  await downloadCertificate(activeCertificate.id);
+                  toast.success('Certificate downloaded successfully.');
+                } catch {
+                  toast.error('Failed to download certificate.');
+                }
               }
             }}
           />
