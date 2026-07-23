@@ -78,12 +78,14 @@ export default function ListCertificatesPage({
   // pagination (URL params: page/per_page per project standard)
   const perPage: number = data.limit;
   const currentPage: number = Number(searchParams?.get('page') ?? '1');
-  const totalPages: number = Math.max(1, Math.ceil(total_certificates / perPage));
+  const totalPages: number = Math.max(
+    1,
+    Math.ceil(total_certificates / perPage),
+  );
 
   // modal control
   const [activeCertificate, setActiveCertificate] =
     useState<Certificate | null>(null);
-
 
   return (
     <PageContainer>
@@ -177,7 +179,9 @@ export default function ListCertificatesPage({
                     onDownload: async () => {
                       if (item.anonymization_certificate) {
                         try {
-                          await downloadCertificate(item.anonymization_certificate.id);
+                          await downloadCertificate(
+                            item.anonymization_certificate.id,
+                          );
                           toast.success('Certificate downloaded successfully.');
                         } catch {
                           toast.error('Failed to download certificate.');
@@ -200,7 +204,9 @@ export default function ListCertificatesPage({
                     onDownload: async () => {
                       if (item.deletion_certificate) {
                         try {
-                          await downloadCertificate(item.deletion_certificate.id);
+                          await downloadCertificate(
+                            item.deletion_certificate.id,
+                          );
                           toast.success('Certificate downloaded successfully.');
                         } catch {
                           toast.error('Failed to download certificate.');
@@ -211,7 +217,7 @@ export default function ListCertificatesPage({
                 ]}
               />
             ))}
-          </div>
+          </>
         ) : (
           <NoCertificatesWarning />
         )}
@@ -241,21 +247,21 @@ export default function ListCertificatesPage({
         }}
       />
 
-          <CertificateModal
-            certificate={activeCertificate}
-            isOpen={!!activeCertificate}
-            onClose={() => setActiveCertificate(null)}
-            primaryAction={async () => {
-              if (activeCertificate) {
-                try {
-                  await downloadCertificate(activeCertificate.id);
-                  toast.success('Certificate downloaded successfully.');
-                } catch {
-                  toast.error('Failed to download certificate.');
-                }
-              }
-            }}
-          />
+      <CertificateModal
+        certificate={activeCertificate}
+        isOpen={!!activeCertificate}
+        onClose={() => setActiveCertificate(null)}
+        primaryAction={async () => {
+          if (activeCertificate) {
+            try {
+              await downloadCertificate(activeCertificate.id);
+              toast.success('Certificate downloaded successfully.');
+            } catch {
+              toast.error('Failed to download certificate.');
+            }
+          }
+        }}
+      />
     </PageContainer>
   );
 }
