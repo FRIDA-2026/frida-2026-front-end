@@ -19,7 +19,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npx next lint .
+      - run: npx eslint .
 
       - run: npm run type-check
 
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: FRIDA-2026/frida-2026-back-end
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
           path: backend
 
       - name: Link backend for docker compose context
