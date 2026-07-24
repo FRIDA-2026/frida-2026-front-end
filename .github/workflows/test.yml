@@ -19,7 +19,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run lint
+      - run: npx next lint .
 
       - run: npm run type-check
 
@@ -29,14 +29,20 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: frontend
 
       - uses: actions/checkout@v4
         with:
           repository: FRIDA-2026/frida-2026-back-end
           token: ${{ secrets.GITHUB_TOKEN }}
-          path: ../frida-2026-back-end
+          path: backend
+
+      - name: Link backend for docker compose context
+        run: ln -s "$GITHUB_WORKSPACE/backend" "$GITHUB_WORKSPACE/frida-2026-back-end"
 
       - name: Run E2E tests
+        working-directory: frontend
         run: docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from playwright
 
       - name: Upload Playwright report
@@ -44,4 +50,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/
+          path: frontend/playwright-report/
