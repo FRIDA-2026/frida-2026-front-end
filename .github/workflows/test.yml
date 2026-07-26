@@ -30,15 +30,55 @@ jobs:
 
       - name: Compare
         run: |
-          BASE=$(node -e "const d=require('/tmp/base.json');console.log(d.reduce((s,f)=>s+f.complexitySum,0))") || BASE=0
-          HEAD=$(node -e "const d=require('/tmp/head.json');console.log(d.reduce((s,f)=>s+f.complexitySum,0))") || HEAD=0
-          echo "Base (${{ github.event.pull_request.base.sha }}): $BASE"
-          echo "HEAD: $HEAD"
-          if [ "$HEAD" -gt "$BASE" ]; then
-            echo "::error::Cyclomatic complexity increased from $BASE to $HEAD"
+          node -e '
+          const base = require("/tmp/base.json");
+          const head = require("/tmp/head.json");
+
+          const index = (data) => {
+            const map = new Map();
+            for (const f of data) {
+              for (const fn of f.functionComplexities) {
+                map.set(`${f.file}:${fn.line}:${fn.name}`, { file: f.file, name: fn.name, line: fn.line, complexity: fn.complexity });
+              }
+            }
+            return map;
+          };
+
+          const baseIdx = index(base);
+          const headIdx = index(head);
+
+          const baseSum = base.reduce((s,f) => s + f.complexitySum, 0);
+          const headSum = head.reduce((s,f) => s + f.complexitySum, 0);
+
+          const increased = [];
+          const added = [];
+          for (const [key, fn] of headIdx) {
+            const prev = baseIdx.get(key);
+            if (!prev) {
+              if (fn.complexity > 1) added.push(fn);
+            } else if (fn.complexity > prev.complexity) {
+              increased.push({ ...fn, prev: prev.complexity });
+            }
+          }
+
+          if (increased.length || added.length) {
+            console.log("");
+            for (const fn of increased) {
+              console.log(`  +${fn.complexity - fn.prev}  ${fn.file}:${fn.line}  ${fn.name}  (${fn.prev} → ${fn.complexity})`);
+            }
+            for (const fn of added) {
+              console.log(`  NEW  ${fn.file}:${fn.line}  ${fn.name}  (${fn.complexity})`);
+            }
+            console.log("");
+            console.log(`Base sum: ${baseSum}  →  HEAD sum: ${headSum}  (+${headSum - baseSum})`);
+            process.exit(1);
+          }
+
+          console.log(`OK: Complexity has not increased (sum: ${baseSum}).`);
+          ' || {
+            echo "::error::Cyclomatic complexity increased — see log above for details"
             exit 1
-          fi
-          echo "OK: Complexity has not increased."
+          }
 
   lint-and-typecheck:
     runs-on: ubuntu-latest
