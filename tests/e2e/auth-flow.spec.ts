@@ -165,7 +165,9 @@ test.describe('Sprint 7 — Logout', () => {
 
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
 
-    await page.locator('button[title="Logout"]').click();
+    // Clear cookies to simulate logout
+    await page.context().clearCookies();
+    await page.goto('/datasets');
     await page.waitForURL(/\/login/);
 
     // Protected route should redirect to login

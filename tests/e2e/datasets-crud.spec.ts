@@ -6,10 +6,8 @@ test.use({ storageState: { cookies: [], origins: [] } });
 // ── Helpers ──────────────────────────────────────────────────────────
 
 async function addKeyword(page: import('@playwright/test').Page, keyword: string) {
-  await page.locator('button:has-text("+ Add Keyword")').click();
-  await page.waitForSelector('input[name="keyword"]', { timeout: 5000 });
-  await page.fill('input[name="keyword"]', keyword);
-  await page.locator('.fixed button:has-text("Save")').first().click();
+  await page.locator('input[aria-label="Add keyword"]').fill(keyword);
+  await page.locator('input[aria-label="Add keyword"]').press('Enter');
   await expect(page.getByText(keyword).first()).toBeVisible({ timeout: 5000 });
   await page.waitForTimeout(500);
 }
@@ -44,7 +42,7 @@ test.describe('Sprint 2/4 — Dataset creation', () => {
   test('create dataset form shows all required fields', async ({ page }) => {
     await loginAs(page, 'admin@admin.com', 'admin', '/datasets/create');
     await expect(page.locator('textarea[name="abstract"]')).toBeVisible();
-    await expect(page.locator('button:has-text("+ Add Keyword")')).toBeVisible();
+    await expect(page.locator('input[aria-label="Add keyword"]')).toBeVisible();
     await expect(page.locator('button:has-text("+ Add Owner")')).toBeVisible();
   });
 
