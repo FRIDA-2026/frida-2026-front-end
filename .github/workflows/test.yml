@@ -30,7 +30,7 @@ jobs:
 
       - name: Compare
         run: |
-          node -e '
+          node << 'NODESCRIPT'
           const base = require("/tmp/base.json");
           const head = require("/tmp/head.json");
 
@@ -50,7 +50,7 @@ jobs:
           const baseSum = base.reduce((s,f) => s + f.complexitySum, 0);
           const headSum = head.reduce((s,f) => s + f.complexitySum, 0);
 
-          const MIN_NEW = 11; // ponytail: only flag new functions above the tool's warning threshold (10)
+          const MIN_NEW = 11;
           const increased = [];
           const added = [];
           for (const [key, fn] of headIdx) {
@@ -76,10 +76,11 @@ jobs:
           }
 
           console.log(`OK: Complexity has not increased (sum: ${baseSum}).`);
-          ' || {
+          NODESCRIPT
+          if [ $? -ne 0 ]; then
             echo "::error::Cyclomatic complexity increased — see log above for details"
             exit 1
-          }
+          fi
 
   lint-and-typecheck:
     runs-on: ubuntu-latest
