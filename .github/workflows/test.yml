@@ -7,6 +7,39 @@ on:
     branches: [main, develop]
 
 jobs:
+  complexity-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Complexity on base (${{ github.event.pull_request.base.sha }})
+        run: |
+          git checkout ${{ github.event.pull_request.base.sha }}
+          npx --yes cyclomatic-complexity './src/**/*.{ts,tsx}' --json > /tmp/base.json
+          git checkout -
+
+      - name: Complexity on HEAD
+        run: npx --yes cyclomatic-complexity './src/**/*.{ts,tsx}' --json > /tmp/head.json
+
+      - name: Compare
+        run: |
+          BASE=$(node -e "const d=require('/tmp/base.json');console.log(d.reduce((s,f)=>s+f.complexitySum,0))") || BASE=0
+          HEAD=$(node -e "const d=require('/tmp/head.json');console.log(d.reduce((s,f)=>s+f.complexitySum,0))") || HEAD=0
+          echo "Base (${{ github.event.pull_request.base.sha }}): $BASE"
+          echo "HEAD: $HEAD"
+          if [ "$HEAD" -gt "$BASE" ]; then
+            echo "::error::Cyclomatic complexity increased from $BASE to $HEAD"
+            exit 1
+          fi
+          echo "OK: Complexity has not increased."
+
   lint-and-typecheck:
     runs-on: ubuntu-latest
     steps:
