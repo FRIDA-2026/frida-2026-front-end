@@ -50,12 +50,13 @@ jobs:
           const baseSum = base.reduce((s,f) => s + f.complexitySum, 0);
           const headSum = head.reduce((s,f) => s + f.complexitySum, 0);
 
+          const MIN_NEW = 11; // ponytail: only flag new functions above the tool's warning threshold (10)
           const increased = [];
           const added = [];
           for (const [key, fn] of headIdx) {
             const prev = baseIdx.get(key);
             if (!prev) {
-              if (fn.complexity > 1) added.push(fn);
+              if (fn.complexity >= MIN_NEW) added.push(fn);
             } else if (fn.complexity > prev.complexity) {
               increased.push({ ...fn, prev: prev.complexity });
             }
