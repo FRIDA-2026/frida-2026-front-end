@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export function useQueryParams() {
@@ -6,7 +6,9 @@ export function useQueryParams() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const searchParamsRef = useRef(searchParams);
-  searchParamsRef.current = searchParams;
+  useEffect(() => {
+    searchParamsRef.current = searchParams;
+  });
 
   const setQueryParam = useCallback(
     (key: string, value: string) => {
