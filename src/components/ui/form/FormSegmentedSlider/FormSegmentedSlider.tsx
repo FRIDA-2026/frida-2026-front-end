@@ -1,7 +1,12 @@
 'use client';
 
+import type { SliderOptions } from '@/app/examples/slider/page';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/shadcn/tooltip';
 import SliderVisual from './pieces/SliderVisual';
-import { SliderOptions } from '@/app/examples/slider/page';
 
 interface FormSegmentedSliderProps {
   label: string;
@@ -24,9 +29,18 @@ export default function FormSegmentedSlider({
       <h3 className="text-lg font-semibold">{label}</h3>
 
       <div className="flex gap-3 transition-all items-center">
-        <h3 className="text-sm cursor-pointer" onClick={() => setValue(0)}>
-          {options[0].label}
-        </h3>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3
+              className="cursor-pointer text-sm"
+              onClick={() => setValue(options[0].value)}
+              tabIndex={0}
+            >
+              {options[0].label}
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent>{options[0].description}</TooltipContent>
+        </Tooltip>
 
         <div className="relative flex h-10 w-full items-center">
           <SliderVisual value={value} total={max} />
@@ -42,12 +56,18 @@ export default function FormSegmentedSlider({
           />
         </div>
 
-        <h3
-          className="text-sm text-right cursor-pointer"
-          onClick={() => setValue(2)}
-        >
-          {options[2].label}
-        </h3>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3
+              className="cursor-pointer text-right text-sm"
+              onClick={() => setValue(options[2].value)}
+              tabIndex={0}
+            >
+              {options[2].label}
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent>{options[2].description}</TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );
