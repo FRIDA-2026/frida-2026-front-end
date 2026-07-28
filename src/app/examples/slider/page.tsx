@@ -28,13 +28,21 @@ export default function SliderExamplePage() {
 
   return (
     <FormBox>
-      <FormSegmentedSlider
-        label="Privacy Level"
-        description="Adjust the privacy level to your preference. Higher = more privacy, lower = more utility."
-        options={levels}
-        value={privacyLevel}
-        setValue={setPrivacyLevel}
-      />
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-col">
+          <h3 className="text-lg font-semibold">Privacy Level</h3>
+          <p className="text-sm text-gray-500">
+            Adjust the privacy level to your preference. Higher = more privacy,
+            lower = more utility.
+          </p>
+        </div>
+
+        <FormSegmentedSlider
+          options={levels}
+          value={privacyLevel}
+          setValue={setPrivacyLevel}
+        />
+      </div>
     </FormBox>
   );
 }
