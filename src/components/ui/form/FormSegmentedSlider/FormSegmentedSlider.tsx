@@ -1,18 +1,23 @@
 'use client';
 
-import { useState } from 'react';
 import SliderVisual from './pieces/SliderVisual';
+import { SliderOptions } from '@/app/examples/slider/page';
 
 interface FormSegmentedSliderProps {
   label: string;
+  options: SliderOptions[];
+  value: number;
+  setValue: (value: number) => void;
 }
 
 export default function FormSegmentedSlider({
   label,
+  options,
+  value,
+  setValue,
 }: FormSegmentedSliderProps) {
   const min = 0;
   const max = 2;
-  const [value, setValue] = useState(1);
 
   return (
     <div className="flex flex-col gap-5">
@@ -20,7 +25,7 @@ export default function FormSegmentedSlider({
 
       <div className="flex gap-3 transition-all items-center">
         <h3 className="text-sm cursor-pointer" onClick={() => setValue(0)}>
-          High Utility
+          {options[0].label}
         </h3>
 
         <div className="relative flex h-10 w-full items-center">
@@ -41,7 +46,7 @@ export default function FormSegmentedSlider({
           className="text-sm text-right cursor-pointer"
           onClick={() => setValue(2)}
         >
-          High Privacy
+          {options[2].label}
         </h3>
       </div>
     </div>
