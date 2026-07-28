@@ -25,8 +25,8 @@ export default function SliderVisual({ value, total }: SliderVisualProps) {
 
       <div>
         <div className="absolute left-0 top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-brand" />
-        <div className="absolute left-1/2 top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-xs transition-all bg-slate-300" />
-        <div className="absolute left-full top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-slate-300" />
+        <div className="absolute left-1/2 top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-xs transition-all bg-border" />
+        <div className="absolute left-full top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-border" />
       </div>
 
       <div
@@ -34,7 +34,7 @@ export default function SliderVisual({ value, total }: SliderVisualProps) {
         style={{ width: `${progress}%` }}
       />
 
-      <div className="absolute left-0 top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-slate-300" />
+      <div className="absolute left-0 top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-border" />
     </div>
   );
 }
