@@ -1,7 +1,7 @@
 'use client';
 
+import { FormSegmentedSlider } from '@/components/ui/form';
 import FormBox from '@/components/ui/form/FormBox';
-import FormSegmentedSlider from '@/components/ui/form/FormSegmentedSlider/FormSegmentedSlider';
 import { SliderOption } from '@/models/form/FormSegmentedSlider/SliderOption';
 import { useState } from 'react';
 

@@ -2,7 +2,7 @@
 
 import SliderVisual from './pieces/SliderVisual';
 import { SliderOption } from '@/models/form/FormSegmentedSlider/SliderOption';
-import OptionLabel from './pieces/OptionLabel';
+import SliderOptionButton from './pieces/SliderOptionButton';
 import { KeyboardEvent, useRef } from 'react';
 
 interface FormSegmentedSliderProps {
@@ -13,7 +13,7 @@ interface FormSegmentedSliderProps {
   setValue: (value: number) => void;
 }
 
-export default function FormSegmentedSlider({
+export function FormSegmentedSlider({
   label,
   description,
   options,
@@ -64,7 +64,7 @@ export default function FormSegmentedSlider({
           aria-label={label}
         >
           {options.map((option, index) => (
-            <OptionLabel
+            <SliderOptionButton
               key={index}
               option={option}
               value={value}
