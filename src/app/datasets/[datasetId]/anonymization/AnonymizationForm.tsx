@@ -22,7 +22,7 @@ export default function AnonymizationForm({
   const [columns, setColumns] = useState<string[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [isLoadingColumns, setIsLoadingColumns] = useState(false);
-  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [isPending, setIsPending] = useState(false);
@@ -58,7 +58,7 @@ export default function AnonymizationForm({
     // Check basic requirements
     if (
       !initialDatasetId.trim().length ||
-      !csvFile ||
+      !datasetFile ||
       !columns.length ||
       !selectedColumns.length ||
       !algorithm.length
@@ -83,7 +83,7 @@ export default function AnonymizationForm({
     return true;
   }, [
     initialDatasetId,
-    csvFile,
+    datasetFile,
     columns,
     selectedColumns,
     algorithm,
@@ -152,8 +152,17 @@ export default function AnonymizationForm({
   }, [visibleParams]);
 
   function handleFileSelected(file: File | null) {
-    setCsvFile(file);
-    setIsLoadingColumns(!!file);
+    setDatasetFile(file);
+
+    if (!file) {
+      setColumns([]);
+      setSelectedColumns([]);
+      setIsLoadingColumns(false);
+      return;
+    }
+
+    // TODO: Replace with backend header extraction when available.
+    setIsLoadingColumns(false);
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -168,8 +177,8 @@ export default function AnonymizationForm({
     payload.append('algorithm', algorithm);
     payload.append('columns', JSON.stringify(selectedColumns));
 
-    if (csvFile) {
-      payload.append('csv_file', csvFile);
+    if (datasetFile) {
+      payload.append('dataset_file', datasetFile);
     }
 
     Object.entries(params).forEach(([key, value]) => {
@@ -209,10 +218,9 @@ export default function AnonymizationForm({
     <>
       <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
         <section className="flex flex-col gap-3">
-          <p className="font-semibold">Select CSV File*</p>
+          <p className="font-semibold">Select Dataset File</p>
           <DatasetUploader
-            inputName="csv_file"
-            onColumnsExtracted={handleColumnsExtracted}
+            inputName="dataset_file"
             onFileSelected={handleFileSelected}
           />
         </section>
