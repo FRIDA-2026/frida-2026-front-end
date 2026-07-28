@@ -13,16 +13,17 @@ export default function FormSegmentedSlider({
   const min = 0;
   const max = 2;
   const [value, setValue] = useState(1);
-  console.log(value);
 
   return (
     <div className="flex flex-col gap-5">
       <h3 className="text-lg font-semibold">{label}</h3>
 
       <div className="flex gap-3 transition-all items-center">
-        <h3 className="text-md">High Utility</h3>
+        <h3 className="text-sm cursor-pointer" onClick={() => setValue(0)}>
+          High Utility
+        </h3>
 
-        <div className="relative w-full">
+        <div className="relative flex h-10 w-full items-center">
           <SliderVisual value={value} total={max} />
 
           <input
@@ -36,7 +37,12 @@ export default function FormSegmentedSlider({
           />
         </div>
 
-        <h3 className="text-md">High Privacy</h3>
+        <h3
+          className="text-sm text-right cursor-pointer"
+          onClick={() => setValue(2)}
+        >
+          High Privacy
+        </h3>
       </div>
     </div>
   );
