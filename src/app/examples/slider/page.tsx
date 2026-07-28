@@ -2,13 +2,8 @@
 
 import FormBox from '@/components/ui/form/FormBox';
 import FormSegmentedSlider from '@/components/ui/form/FormSegmentedSlider/FormSegmentedSlider';
+import { SliderOptions } from '@/models/form/FormSegmentedSlider/SliderOptions';
 import { useState } from 'react';
-
-export interface SliderOptions {
-  value: number;
-  label: string;
-  description: string;
-}
 
 export default function SliderExamplePage() {
   const levels: SliderOptions[] = [

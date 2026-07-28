@@ -1,12 +1,12 @@
 'use client';
 
-import type { SliderOptions } from '@/app/examples/slider/page';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/shadcn/tooltip';
 import SliderVisual from './pieces/SliderVisual';
+import { SliderOptions } from '@/models/form/FormSegmentedSlider/SliderOptions';
 
 interface FormSegmentedSliderProps {
   label: string;
