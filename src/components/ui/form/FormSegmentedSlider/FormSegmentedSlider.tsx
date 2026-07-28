@@ -3,6 +3,7 @@
 import SliderVisual from './pieces/SliderVisual';
 import { SliderOption } from '@/models/form/FormSegmentedSlider/SliderOption';
 import OptionLabel from './pieces/OptionLabel';
+import { KeyboardEvent, useRef } from 'react';
 
 interface FormSegmentedSliderProps {
   label: string;
@@ -19,6 +20,33 @@ export default function FormSegmentedSlider({
   value,
   setValue,
 }: FormSegmentedSliderProps) {
+  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabbableIndex = value >= 0 ? value : 0;
+  function handleOptionKeyDown(event: KeyboardEvent, currentIndex: number) {
+    let nextIndex: number | undefined;
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % options.length;
+        break;
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + options.length) % options.length;
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = options.length - 1;
+        break;
+    }
+
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    buttonRefs.current[nextIndex]?.focus();
+  }
+
   const min = 0;
   const max = options.length - 1;
 
@@ -30,13 +58,22 @@ export default function FormSegmentedSlider({
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="grid w-full grid-flow-col auto-cols-fr gap-10 overflow-x-auto">
+        <div
+          className="grid w-full grid-flow-col auto-cols-fr gap-10 overflow-x-auto"
+          role="group"
+          aria-label={label}
+        >
           {options.map((option, index) => (
             <OptionLabel
               key={index}
               option={option}
               value={value}
               setValue={setValue}
+              buttonRef={(element) => {
+                buttonRefs.current[index] = element;
+              }}
+              tabIndex={index === tabbableIndex ? 0 : -1}
+              onKeyDown={(event) => handleOptionKeyDown(event, index)}
             />
           ))}
         </div>
@@ -48,6 +85,7 @@ export default function FormSegmentedSlider({
             <input
               className="absolute inset-0 w-full h-full z-10 cursor-pointer opacity-0"
               type="range"
+              tabIndex={-1}
               step={1}
               min={min}
               max={max}
