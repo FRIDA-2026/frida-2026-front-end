@@ -19,19 +19,20 @@ export default function OptionLabel({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <h3
+        <button
           className={`cursor-pointer px-3 py-2 
-            border transition-all duration-500 rounded-md text-sm text-center w-min-full
+            border transition-all duration-500 rounded-md text-sm text-center
             ${
               option.value === value
-                ? 'border-brand-dark bg-brand text-white'
+                ? 'border-brand-dark bg-brand-accent text-white font-semibold'
                 : 'border-border hover:bg-background'
             }`}
           onClick={() => setValue(option.value)}
           tabIndex={0}
+          type="button"
         >
           {option.label}
-        </h3>
+        </button>
       </TooltipTrigger>
       <TooltipContent>{option.description}</TooltipContent>
     </Tooltip>

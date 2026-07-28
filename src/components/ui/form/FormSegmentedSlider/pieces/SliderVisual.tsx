@@ -18,8 +18,8 @@ export default function SliderVisual({ value, total }: SliderVisualProps) {
         style={{ left: `calc(${progress}% + ${thumbOffsetRem}rem)` }}
       >
         <div className="flex gap-1">
-          <div className="bg-brand-dark w-1 h-5" />
-          <div className="bg-brand-dark w-1 h-5" />
+          <div className="bg-background rounded-full w-1 h-5" />
+          <div className="bg-background rounded-full w-1 h-5" />
         </div>
       </div>
 

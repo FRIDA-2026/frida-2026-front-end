@@ -23,13 +23,13 @@ export default function FormSegmentedSlider({
   const max = options.length - 1;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-7">
       <div className="flex flex-col">
         <h3 className="text-lg font-semibold">{label}</h3>
         <p className="text-sm text-gray-500">{description}</p>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
         <div className="grid w-full grid-flow-col auto-cols-fr gap-10 overflow-x-auto">
           {options.map((option, index) => (
             <OptionLabel

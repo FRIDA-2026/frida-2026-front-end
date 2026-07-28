@@ -9,7 +9,7 @@ export default function SliderExamplePage() {
   const levels: SliderOption[] = [
     {
       value: 0,
-      label: 'High utility',
+      label: 'High Utility',
       description: 'High utility, low privacy',
     },
     {
@@ -19,7 +19,7 @@ export default function SliderExamplePage() {
     },
     {
       value: 2,
-      label: 'High privacy',
+      label: 'High Privacy',
       description: 'Low utility, high privacy',
     },
   ];
