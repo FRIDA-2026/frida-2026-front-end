@@ -2,11 +2,11 @@
 
 import FormBox from '@/components/ui/form/FormBox';
 import FormSegmentedSlider from '@/components/ui/form/FormSegmentedSlider/FormSegmentedSlider';
-import { SliderOptions } from '@/models/form/FormSegmentedSlider/SliderOptions';
+import { SliderOption } from '@/models/form/FormSegmentedSlider/SliderOption';
 import { useState } from 'react';
 
 export default function SliderExamplePage() {
-  const levels: SliderOptions[] = [
+  const levels: SliderOption[] = [
     {
       value: 0,
       label: 'High utility',
@@ -30,6 +30,7 @@ export default function SliderExamplePage() {
     <FormBox>
       <FormSegmentedSlider
         label="Privacy Level"
+        description="Adjust the privacy level to your preference. Higher = more privacy, lower = more utility."
         options={levels}
         value={privacyLevel}
         setValue={setPrivacyLevel}
