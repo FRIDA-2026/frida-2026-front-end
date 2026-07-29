@@ -67,7 +67,7 @@ export function SliderToggle({ options, active, onChange }: SliderToggleProps) {
           </button>
         );
         return opt.description ? (
-          <Tooltip>
+          <Tooltip key={opt.value}>
             <TooltipTrigger asChild>{optionButton}</TooltipTrigger>
             <TooltipContent>{opt.description}</TooltipContent>
           </Tooltip>
