@@ -1,12 +1,11 @@
 'use client';
 
-import {
-  SliderToggle,
-  SliderToggleOption,
-} from '@/components/ui/data-display/SliderToggle';
+import { RadioGroup } from '@/components/ui/shadcn/radio-group';
+import { SliderToggleOption } from '@/components/ui/data-display/SliderToggle';
 import FormBox from '@/components/ui/form/FormBox';
 import { useState } from 'react';
 import ProgressBar from './ProgressBar';
+import SelectionButton from '@/components/ui/buttons/SelectionButton';
 
 export default function PrivacyLevelExamplePage() {
   const options: Record<string, SliderToggleOption> = {
@@ -51,20 +50,24 @@ export default function PrivacyLevelExamplePage() {
           </p>
         </div>
 
-        <div>
-          <SliderToggle
-            options={[
-              options.high_utility,
-              options.balanced,
-              options.high_privacy,
-            ]}
-            active={selectedOption.value}
-            onChange={(value) => {
-              setSelectedOption(options[value]);
-              setHeatLevel(heatLevelRelation[value]);
-            }}
-          />
-        </div>
+        <RadioGroup
+          aria-label="Privacy level"
+          orientation="horizontal"
+          value={selectedOption.value}
+          onValueChange={(value) => {
+            setSelectedOption(options[value]);
+            setHeatLevel(heatLevelRelation[value]);
+          }}
+          className="grid w-full grid-flow-col auto-cols-fr gap-10"
+        >
+          {Object.values(options).map((option) => (
+            <SelectionButton
+              key={option.value}
+              label={option.label}
+              value={option.value}
+            />
+          ))}
+        </RadioGroup>
 
         <ProgressBar
           heatLevel={heatLevel}

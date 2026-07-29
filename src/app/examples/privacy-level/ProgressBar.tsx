@@ -25,7 +25,7 @@ export default function ProgressBar({
         />
       </div>
 
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-3">
         <div className="flex">
           {lowerLimitLabel && (
             <p className="mr-auto text-xs text-slate-700">{lowerLimitLabel}</p>
@@ -36,7 +36,7 @@ export default function ProgressBar({
         </div>
 
         {hint && (
-          <div className="flex justify-center text-sm text-slate-700">
+          <div className="flex text-center justify-center text-sm text-slate-700">
             <p>{hint}</p>
           </div>
         )}
