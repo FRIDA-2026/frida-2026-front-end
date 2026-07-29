@@ -25,20 +25,22 @@ export default function ProgressBar({
         />
       </div>
 
-      <div className="flex">
-        {lowerLimitLabel && (
-          <p className="mr-auto text-xs text-slate-700">{lowerLimitLabel}</p>
-        )}
-        {upperLimitLabel && (
-          <p className="ml-auto text-xs text-slate-700">{upperLimitLabel}</p>
+      <div className="flex flex-col">
+        <div className="flex">
+          {lowerLimitLabel && (
+            <p className="mr-auto text-xs text-slate-700">{lowerLimitLabel}</p>
+          )}
+          {upperLimitLabel && (
+            <p className="ml-auto text-xs text-slate-700">{upperLimitLabel}</p>
+          )}
+        </div>
+
+        {hint && (
+          <div className="flex justify-center text-sm text-slate-700">
+            <p>{hint}</p>
+          </div>
         )}
       </div>
-
-      {hint && (
-        <div className="flex justify-center text-sm text-slate-800">
-          <p>{hint}</p>
-        </div>
-      )}
     </div>
   );
 }

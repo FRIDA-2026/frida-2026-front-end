@@ -1,20 +1,44 @@
 'use client';
 
-import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
+import {
+  SliderToggle,
+  SliderToggleOption,
+} from '@/components/ui/data-display/SliderToggle';
 import FormBox from '@/components/ui/form/FormBox';
 import { useState } from 'react';
 import ProgressBar from './ProgressBar';
 
 export default function PrivacyLevelExamplePage() {
-  const heatPrivacyRelation: Record<string, number> = {
+  const options: Record<string, SliderToggleOption> = {
+    high_utility: {
+      value: 'high_utility',
+      label: 'High Utility',
+      description: 'High utility, low privacy',
+    },
+    balanced: {
+      value: 'balanced',
+      label: 'Balanced',
+      description: 'Medium utility, medium privacy',
+    },
+
+    high_privacy: {
+      value: 'high_privacy',
+      label: 'High Privacy',
+      description: 'Low utility, high privacy',
+    },
+  };
+
+  const heatLevelRelation: Record<string, number> = {
     high_utility: 10,
     balanced: 50,
     high_privacy: 100,
   };
 
-  const [privacyLevel, setPrivacyLevel] = useState<string>('balanced');
+  const [selectedOption, setSelectedOption] = useState<SliderToggleOption>(
+    options.balanced,
+  );
   const [heatLevel, setHeatLevel] = useState<number>(
-    heatPrivacyRelation[privacyLevel],
+    heatLevelRelation[selectedOption.value],
   );
 
   return (
@@ -30,35 +54,23 @@ export default function PrivacyLevelExamplePage() {
         <div>
           <SliderToggle
             options={[
-              {
-                value: 'high_utility',
-                label: 'High Utility',
-                description: 'High utility, low privacy',
-              },
-              {
-                value: 'balanced',
-                label: 'Balanced',
-                description: 'Medium utility, medium privacy',
-              },
-              {
-                value: 'high_privacy',
-                label: 'High Privacy',
-                description: 'Low utility, high privacy',
-              },
+              options.high_utility,
+              options.balanced,
+              options.high_privacy,
             ]}
-            active={privacyLevel}
+            active={selectedOption.value}
             onChange={(value) => {
-              setPrivacyLevel(value);
-              setHeatLevel(heatPrivacyRelation[value]);
+              setSelectedOption(options[value]);
+              setHeatLevel(heatLevelRelation[value]);
             }}
           />
         </div>
 
-        {/* TODO: implement HINT */}
         <ProgressBar
           heatLevel={heatLevel}
           lowerLimitLabel="<- More Utility"
           upperLimitLabel="More Privacy ->"
+          hint={selectedOption.description}
         />
       </div>
     </FormBox>
