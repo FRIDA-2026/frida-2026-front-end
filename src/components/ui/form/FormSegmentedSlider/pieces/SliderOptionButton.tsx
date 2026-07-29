@@ -26,7 +26,7 @@ export default function SliderOptionButton({
   const optionButton = (
     <button
       className={`cursor-pointer px-3 py-2 
-        border transition-all duration-500 rounded-md text-sm text-center
+        border transition-all duration-300 rounded-md text-sm text-center
         ${
           option.value === value
             ? 'border-brand-dark bg-brand-accent text-white font-semibold'

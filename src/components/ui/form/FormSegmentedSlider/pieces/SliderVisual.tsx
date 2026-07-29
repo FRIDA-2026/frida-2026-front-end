@@ -14,14 +14,9 @@ export default function SliderVisual({ value, total }: SliderVisualProps) {
   return (
     <div className="relative h-5 w-full">
       <div
-        className="absolute top-1/2 z-2 flex h-11 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm bg-brand transition-all"
+        className="absolute top-1/2 z-2 flex h-6 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm bg-brand transition-all"
         style={{ left: `calc(${progress}% + ${thumbOffsetRem}rem)` }}
-      >
-        <div className="flex gap-1">
-          <div className="bg-brand-dark rounded-full w-1 h-5" />
-          <div className="bg-brand-dark rounded-full w-1 h-5" />
-        </div>
-      </div>
+      />
 
       <div>
         <div className="absolute left-0 top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-brand" />
