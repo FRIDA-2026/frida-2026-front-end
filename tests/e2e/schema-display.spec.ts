@@ -142,7 +142,9 @@ test.describe('Column display', () => {
           .isVisible({ timeout: 3000 })
           .catch(() => false)
       ) {
-        await expect(colCard.locator('.font-medium')).toContainText(col.name);
+        await expect(colCard.locator('.font-medium.truncate')).toContainText(
+          col.name,
+        );
         const badge = colCard.locator('.rounded-full.font-medium');
         await expect(badge).toContainText(col.dtype);
       }

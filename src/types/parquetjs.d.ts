@@ -18,6 +18,27 @@ declare module 'parquetjs' {
 
   type ParquetField = { type: string; optional?: boolean } | string;
 
+  interface ParquetSchemaField {
+    name: string;
+  }
+
+  interface ParquetMetadata {
+    schema: ParquetSchemaField[];
+  }
+
+  interface ParquetEnvelopeReaderInstance {
+    readHeader(): Promise<void>;
+    readFooter(): Promise<ParquetMetadata>;
+  }
+
+  interface ParquetEnvelopeReaderConstructor {
+    new (
+      readFn: (pos: number, len: number) => Promise<Buffer>,
+      closeFn: () => Promise<void>,
+      fileSize: number,
+    ): ParquetEnvelopeReaderInstance;
+  }
+
   interface ParquetStatics {
     ParquetSchema: new (
       schema: Record<string, ParquetField>,
@@ -28,8 +49,13 @@ declare module 'parquetjs' {
         path: string,
       ): Promise<ParquetWriterInstance>;
     };
+    ParquetEnvelopeReader: ParquetEnvelopeReaderConstructor;
     ParquetReader: {
       openBuffer(buffer: Buffer): Promise<ParquetReaderInstance>;
+      new (
+        metadata: ParquetMetadata,
+        envelope: ParquetEnvelopeReaderInstance,
+      ): ParquetReaderInstance;
     };
   }
 

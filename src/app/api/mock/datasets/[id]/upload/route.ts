@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import Papa from 'papaparse';
+import parquet from 'parquetjs';
 import * as XLSX from 'xlsx';
 
 const CSV_EXTS = new Set(['csv', 'tsv']);
@@ -127,8 +128,18 @@ export async function POST(
         rows = parsed as Record<string, unknown>[];
       }
     } else if (ext === 'parquet') {
-      const parquet = await import('parquetjs');
-      const reader = await parquet.default.ParquetReader.openBuffer(buffer);
+      const { ParquetEnvelopeReader, ParquetReader } = parquet;
+      const readFn = (pos: number, len: number) =>
+        Promise.resolve(buffer.slice(pos, pos + len));
+      const envelope = new ParquetEnvelopeReader(
+        readFn,
+        () => Promise.resolve(),
+        buffer.length,
+      );
+      await envelope.readHeader();
+      const metadata = await envelope.readFooter();
+      headers = metadata.schema.slice(1).map((s) => s.name);
+      const reader = new ParquetReader(metadata, envelope);
       const cursor = reader.getCursor();
       const record: Record<string, unknown>[] = [];
       let row: Record<string, unknown> | null;
@@ -137,8 +148,12 @@ export async function POST(
       }
       await reader.close();
       if (record.length > 0) {
-        headers = Object.keys(record[0]);
-        rows = record;
+        rows = record.map((r) => {
+          for (const h of headers) {
+            if (!(h in r)) r[h] = null;
+          }
+          return r;
+        });
       }
     }
   } catch (e) {
