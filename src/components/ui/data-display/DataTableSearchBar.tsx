@@ -25,6 +25,7 @@ export function DataTableSearchBar({
       <input
         ref={inputRef}
         type="text"
+        role="searchbox"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

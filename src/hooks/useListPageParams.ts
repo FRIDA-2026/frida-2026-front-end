@@ -1,42 +1,74 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { asNumber, asString } from '@/services/data-table/params';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export function useListPageParams(defaultPerPage = 10) {
+function buildSortPatch(
+  columnId: string,
+  sortBy: string,
+  sort: string,
+): Record<string, string> {
+  if (sortBy === columnId) {
+    if (sort === '') return { sort: 'asc', sort_by: columnId, page: '1' };
+    if (sort === 'asc') return { sort: 'desc', sort_by: columnId, page: '1' };
+    return { sort: '', sort_by: '' };
+  }
+  return { sort: 'asc', sort_by: columnId, page: '1' };
+}
+
+function readSort(raw: string): string {
+  return raw === 'asc' || raw === 'desc' ? raw : '';
+}
+
+function getString(sp: URLSearchParams, key: string): string {
+  return sp.get(key) ?? '';
+}
+
+function getPositiveNumber(
+  sp: URLSearchParams,
+  key: string,
+  fallback: number,
+): number {
+  const raw = Number(sp.get(key));
+  return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+}
+
+function applyPatchToParams(
+  params: URLSearchParams,
+  patch: Record<string, string>,
+): URLSearchParams {
+  for (const [key, value] of Object.entries(patch)) {
+    if (!value || (key === 'page' && value === '1')) params.delete(key);
+    else params.set(key, value);
+  }
+  return params;
+}
+
+function buildListUrl(params: URLSearchParams): string {
+  const qs = params.toString();
+  return qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+}
+
+function usePushParams() {
   const router = useRouter();
   const sp = useSearchParams();
-
-  const page = asNumber(sp?.get('page') ?? undefined, 1);
-  const perPage = asNumber(sp?.get('per_page') ?? undefined, defaultPerPage);
-  const search = asString(sp?.get('search') ?? undefined);
-  const sortRaw = asString(sp?.get('sort') ?? undefined);
-  const sort = sortRaw === 'asc' || sortRaw === 'desc' ? sortRaw : '';
-  const sortBy = asString(sp?.get('sort_by') ?? undefined);
-
-  const [searchDraft, setSearchDraft] = useState(search);
-
-  useEffect(() => {
-    setSearchDraft(search);
-  }, [search]);
-
-  const pushParams = useCallback(
+  return useCallback(
     (patch: Record<string, string>) => {
-      const params = new URLSearchParams(sp?.toString() ?? '');
-      for (const [key, value] of Object.entries(patch)) {
-        if (!value || (key === 'page' && value === '1')) params.delete(key);
-        else params.set(key, value);
-      }
-      const qs = params.toString();
-      router.replace(
-        qs ? `${window.location.pathname}?${qs}` : window.location.pathname,
-        { scroll: false },
+      const params = applyPatchToParams(
+        new URLSearchParams(sp?.toString() ?? ''),
+        patch,
       );
+      router.replace(buildListUrl(params), { scroll: false });
     },
     [router, sp],
   );
+}
 
+function useDebouncedSearch(
+  searchDraft: string,
+  search: string,
+  pushParams: (patch: Record<string, string>) => void,
+) {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -49,30 +81,66 @@ export function useListPageParams(defaultPerPage = 10) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchDraft]);
+}
 
-  const onToggleSort = useCallback(
-    (columnId: string) => {
-      if (sortBy === columnId) {
-        if (sort === '')
-          pushParams({ sort: 'asc', sort_by: columnId, page: '1' });
-        else if (sort === 'asc')
-          pushParams({ sort: 'desc', sort_by: columnId, page: '1' });
-        else pushParams({ sort: '', sort_by: '' });
-      } else {
-        pushParams({ sort: 'asc', sort_by: columnId, page: '1' });
-      }
-    },
-    [pushParams, sortBy, sort],
-  );
-
+function usePageActions(pushParams: (patch: Record<string, string>) => void) {
   const onPageChange = useCallback(
     (nextPage: number) => pushParams({ page: String(nextPage) }),
     [pushParams],
   );
+
   const onPerPageChange = useCallback(
     (value: number) => pushParams({ page: '1', per_page: String(value) }),
     [pushParams],
   );
+
+  return useMemo(
+    () => ({ onPageChange, onPerPageChange }),
+    [onPageChange, onPerPageChange],
+  );
+}
+
+function useSortAction(
+  sortBy: string,
+  sort: string,
+  pushParams: (patch: Record<string, string>) => void,
+) {
+  return useCallback(
+    (columnId: string) => {
+      pushParams(buildSortPatch(columnId, sortBy, sort));
+    },
+    [pushParams, sortBy, sort],
+  );
+}
+
+function readListParams(sp: URLSearchParams, defaultPerPage: number) {
+  return {
+    page: getPositiveNumber(sp, 'page', 1),
+    perPage: getPositiveNumber(sp, 'per_page', defaultPerPage),
+    search: getString(sp, 'search'),
+    sort: readSort(getString(sp, 'sort')),
+    sortBy: getString(sp, 'sort_by'),
+  };
+}
+
+export function useListPageParams(defaultPerPage = 10) {
+  const sp = useSearchParams() ?? new URLSearchParams();
+  const { page, perPage, search, sort, sortBy } = readListParams(
+    sp,
+    defaultPerPage,
+  );
+
+  const [searchDraft, setSearchDraft] = useState(search);
+
+  useEffect(() => {
+    setSearchDraft(search);
+  }, [search]);
+
+  const pushParams = usePushParams();
+  useDebouncedSearch(searchDraft, search, pushParams);
+
+  const { onPageChange, onPerPageChange } = usePageActions(pushParams);
+  const onToggleSort = useSortAction(sortBy, sort, pushParams);
 
   return {
     page,
