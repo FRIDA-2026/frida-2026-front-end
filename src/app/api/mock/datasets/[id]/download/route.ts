@@ -11,16 +11,21 @@ const MIME_TYPES: Record<string, string> = {
   parquet: 'application/octet-stream',
 };
 
-export async function GET(_request: Request) {
-  const url = new URL(_request.url);
-  const format = url.searchParams.get('format') || 'csv';
+function readFixture(format: string): { buffer: Buffer; mime: string } {
+  const filePath = resolve(FIXTURES_DIR, `sample.${format}`);
+  const buffer = readFileSync(filePath);
   const mime = MIME_TYPES[format] || 'application/octet-stream';
+  return { buffer, mime };
+}
+
+export function GET(request: Request) {
+  const url = new URL(request.url);
+  const format = url.searchParams.get('format') || 'csv';
 
   try {
-    const filePath = resolve(FIXTURES_DIR, `sample.${format}`);
-    const buffer = readFileSync(filePath);
+    const { buffer, mime } = readFixture(format);
 
-    return new NextResponse(buffer, {
+    return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
         'Content-Type': mime,
