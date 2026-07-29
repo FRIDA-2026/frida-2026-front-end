@@ -119,16 +119,18 @@ export function FormPage<TEntity = any>({
 export function FormSubmitButton({
   isPending,
   label,
+  disabled,
   className,
 }: {
   isPending: boolean;
   label?: string;
+  disabled?: boolean;
   className?: string;
 }) {
   return (
     <Button
       type="submit"
-      disabled={isPending}
+      disabled={isPending || disabled}
       className={cn('w-full sm:w-auto hover:cursor-pointer', className)}
     >
       {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

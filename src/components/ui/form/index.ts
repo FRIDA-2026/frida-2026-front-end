@@ -1,7 +1,9 @@
-export { FormField } from './FormField';
-export { FormInput } from './FormInput';
-export { FormTextarea } from './FormTextarea';
-export { FormSelect } from './FormSelect';
-export { FormCheckbox } from './FormCheckbox';
-export { FormRadioGroup } from './FormRadioGroup';
-export { FormPassword } from './FormPassword';
+export { Form } from './container/Form';
+export { FormField } from './input/parts/FormField';
+export { FormInput } from './input/text/FormInput';
+export { FormTextarea } from './input/text/FormTextarea';
+export { FormSelect } from './input/select/FormSelect';
+export { FormCheckbox } from './input/select/FormCheckbox';
+export { FormRadioGroup } from './input/select/FormRadioGroup';
+export { FormPassword } from './input/text/FormPassword';
+export { FormSection } from './layout/FormSection';

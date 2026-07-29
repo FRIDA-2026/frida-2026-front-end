@@ -8,8 +8,9 @@ import {
   type FieldError,
 } from '@/lib/a11y';
 import { cn } from '@/lib/utils';
-import * as React from 'react';
-import { useId } from 'react';
+
+import { useId, useMemo } from 'react';
+import { FormFieldContext } from './FormFieldContext';
 
 export interface FormFieldProps {
   name: string;
@@ -49,6 +50,13 @@ export function FormField({
   const errorMessage =
     typeof error === 'boolean' ? '' : (error?.errors?.[0] ?? '');
 
+  const hasDescription = !!description;
+
+  const contextValue = useMemo<React.ContextType<typeof FormFieldContext>>(
+    () => ({ fieldId, hasError, hasDescription, errId, descId }),
+    [fieldId, hasError, hasDescription, errId, descId],
+  );
+
   return (
     <div
       className={cn(
@@ -80,27 +88,9 @@ export function FormField({
           </p>
         )}
 
-        {React.isValidElement(children)
-          ? React.cloneElement(
-              children as React.ReactElement<{
-                id?: string;
-                'aria-invalid'?: boolean;
-                'aria-describedby'?: string;
-              }>,
-              {
-                id: fieldId,
-                ...(hasError && { 'aria-invalid': true }),
-                ...((hasError || description) && {
-                  'aria-describedby': [
-                    hasError ? errId : '',
-                    description ? descId : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' '),
-                }),
-              },
-            )
-          : children}
+        <FormFieldContext.Provider value={contextValue}>
+          {children}
+        </FormFieldContext.Provider>
 
         {hasError && errorMessage && (
           <p
