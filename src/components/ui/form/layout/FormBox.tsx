@@ -5,7 +5,7 @@ interface FormBoxProps {
   children: ReactNode;
 }
 
-export default function FormBox({ label, children }: FormBoxProps) {
+export function FormBox({ label, children }: FormBoxProps) {
   return (
     <div className="flex flex-col gap-8 bg-card rounded-2xl shadow-xl border border-border p-5 sm:p-8 sm:px-10 text-left w-full pb-10 sm:pb-15">
       {label && (

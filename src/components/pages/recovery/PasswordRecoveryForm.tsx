@@ -1,11 +1,11 @@
 'use client';
 
 import Button from '@/components/ui/buttons/button';
-import FormBox from '@/components/ui/form/FormBox';
 import FormInputField from '@/components/ui/inputFields/FormInputField';
 import handleSendRecoveryEmail from '@/actions/recovery/handleSendRecoveryEmail';
 import { useActionState, useEffect } from 'react';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import { FormBox } from '@/components/ui/form';
 
 export default function PasswordRecoveryForm() {
   // actionState and toast management

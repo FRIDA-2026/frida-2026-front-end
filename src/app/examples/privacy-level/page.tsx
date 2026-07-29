@@ -2,10 +2,10 @@
 
 import { RadioGroup } from '@/components/ui/shadcn/radio-group';
 import { SliderToggleOption } from '@/components/ui/data-display/SliderToggle';
-import FormBox from '@/components/ui/form/FormBox';
 import { useState } from 'react';
 import ProgressBar from '../../../components/ui/progress-bars/ProgressBar';
 import RadioButton from '@/components/ui/buttons/RadioButton';
+import { FormBox } from '@/components/ui/form';
 
 export default function PrivacyLevelExamplePage() {
   // Example for ProgressBar implementation

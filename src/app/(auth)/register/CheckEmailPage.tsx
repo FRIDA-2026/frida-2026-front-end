@@ -6,7 +6,7 @@ interface CheckEmailPageProps {
 
 export default function CheckEmailPage({ resendAction }: CheckEmailPageProps) {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-muted p-4">
+    <main className="min-h-screen flex items-center justify-center p-4">
       <div className="animate-fade-up flex flex-col max-w-3xl items-center [animation-delay:200ms] bg-card rounded-2xl shadow-xl border border-border p-20 gap-5">
         <Image
           className="animate-fade-up [animation-delay:250ms]"
