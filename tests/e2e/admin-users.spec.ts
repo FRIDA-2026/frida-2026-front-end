@@ -18,3 +18,41 @@ test.describe('Sprint 2 — Admin user pages', () => {
     expect(page.url()).not.toContain('/login');
   });
 });
+
+test('admin user list page renders correctly', async ({ page }) => {
+  // Login
+  await page.goto('/login?redirect=/admin/users');
+
+  await page.fill('input[name="email"]', 'admin@admin.com');
+  await page.fill('input[name="password"]', 'admin');
+  await page.click('button[type="submit"]');
+
+  // Espera abrir a página
+  await page.waitForURL(/\/admin\/users/);
+
+  // Cabeçalho
+  await expect(
+    page.getByRole('heading', { name: 'User Management' })
+  ).toBeVisible();
+
+  // Barra de pesquisa
+  await expect(
+    page.getByPlaceholder('Search by email...')
+  ).toBeVisible();
+
+  // Tabela
+  await expect(page.locator('table')).toBeVisible();
+
+  // Colunas
+  await expect(page.getByText('Name')).toBeVisible();
+  await expect(page.getByText('Email')).toBeVisible();
+  await expect(page.getByText('Role')).toBeVisible();
+  await expect(page.getByText('Status')).toBeVisible();
+
+  // Pelo menos um usuário carregado
+  await expect(page.getByText('admin@admin.com')).toBeVisible();
+  await expect(page.getByText('client@client.com')).toBeVisible();
+
+  // Paginação
+  await expect(page.getByText('Items per page:')).toBeVisible();
+});

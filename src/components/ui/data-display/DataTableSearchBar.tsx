@@ -1,8 +1,8 @@
 'use client';
 
-import * as React from 'react';
 import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useRef } from 'react';
 
 interface DataTableSearchBarProps {
   value: string;
@@ -17,14 +17,14 @@ export function DataTableSearchBar({
   placeholder = 'Search...',
   className,
 }: DataTableSearchBarProps) {
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div role="search" className={cn('relative w-full', className)}>
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
       <input
         ref={inputRef}
-        type="search"
+        type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
