@@ -4,10 +4,11 @@ import { RadioGroup } from '@/components/ui/shadcn/radio-group';
 import { SliderToggleOption } from '@/components/ui/data-display/SliderToggle';
 import FormBox from '@/components/ui/form/FormBox';
 import { useState } from 'react';
-import ProgressBar from './ProgressBar';
-import SelectionButton from '@/components/ui/buttons/SelectionButton';
+import ProgressBar from '../../../components/ui/progress-bars/ProgressBar';
+import RadioButton from '@/components/ui/buttons/RadioButton';
 
 export default function PrivacyLevelExamplePage() {
+  // Example for ProgressBar implementation
   const options: Record<string, SliderToggleOption> = {
     high_utility: {
       value: 'high_utility',
@@ -27,7 +28,7 @@ export default function PrivacyLevelExamplePage() {
     },
   };
 
-  const heatLevelRelation: Record<string, number> = {
+  const progressPrivacyRelation: Record<string, number> = {
     high_utility: 10,
     balanced: 50,
     high_privacy: 100,
@@ -36,8 +37,8 @@ export default function PrivacyLevelExamplePage() {
   const [selectedOption, setSelectedOption] = useState<SliderToggleOption>(
     options.balanced,
   );
-  const [heatLevel, setHeatLevel] = useState<number>(
-    heatLevelRelation[selectedOption.value],
+  const [progress, setProgress] = useState<number>(
+    progressPrivacyRelation[selectedOption.value],
   );
 
   return (
@@ -56,12 +57,12 @@ export default function PrivacyLevelExamplePage() {
           value={selectedOption.value}
           onValueChange={(value) => {
             setSelectedOption(options[value]);
-            setHeatLevel(heatLevelRelation[value]);
+            setProgress(progressPrivacyRelation[value]);
           }}
           className="grid w-full grid-flow-col auto-cols-fr gap-10"
         >
           {Object.values(options).map((option) => (
-            <SelectionButton
+            <RadioButton
               key={option.value}
               label={option.label}
               value={option.value}
@@ -70,7 +71,7 @@ export default function PrivacyLevelExamplePage() {
         </RadioGroup>
 
         <ProgressBar
-          heatLevel={heatLevel}
+          heatLevel={progress}
           lowerLimitLabel="<- More Utility"
           upperLimitLabel="More Privacy ->"
           hint={selectedOption.description}

@@ -6,10 +6,7 @@ interface SelectionButtonProps {
   label: string;
   value: string;
 }
-export default function SelectionButton({
-  label,
-  value,
-}: SelectionButtonProps) {
+export default function RadioButton({ label, value }: SelectionButtonProps) {
   return (
     <RadioGroupPrimitive.Item
       value={value}

@@ -3,7 +3,7 @@ import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
-import TaskProgress from '@/components/ui/TaskProgress';
+import TaskProgress from '@/components/ui/progress-bars/TaskProgress';
 import { useEffect, useMemo, useState } from 'react';
 import AlgorithmSelector from './components/AlgorithmSelector';
 import ColumnsSelector from './components/ColumnsSelector';
