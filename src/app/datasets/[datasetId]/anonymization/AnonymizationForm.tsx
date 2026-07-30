@@ -1,10 +1,9 @@
 'use client';
+
 import DatasetUploader from '@/components/dataset/DatasetUploader';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import { apiClientFetch } from '@/lib/apiClientFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import TaskProgress from '@/components/ui/progress-bars/TaskProgress';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import ColumnsSelector from './components/ColumnsSelector';
 import ParametersSection from './components/ParametersSection';
 import { useParameterValidation } from './hooks/useParameterValidation';
@@ -39,7 +38,6 @@ export default function AnonymizationForm({
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
-  const toast = useToast();
 
   const [configurationMode, setConfigurationMode] = useState<string>('guided');
 
@@ -170,17 +168,20 @@ export default function AnonymizationForm({
     });
   }
 
-  useEffect(() => {
-    setParams((current) => {
-      const nextParams: Record<string, string> = {};
+  function handleAlgorithmChange(nextAlgorithm: string) {
+    const nextParams = initialAlgorithms.find(
+      (item) => item.name === nextAlgorithm,
+    )?.params;
 
-      visibleParams.forEach((param) => {
-        nextParams[param.name] = current[param.name] ?? '';
-      });
-
-      return nextParams;
-    });
-  }, [visibleParams]);
+    setAlgorithm(nextAlgorithm);
+    setParams((current) =>
+      Object.fromEntries(
+        (nextParams ?? [])
+          .filter((param) => param.name !== 'bounds')
+          .map((param) => [param.name, current[param.name] ?? '']),
+      ),
+    );
+  }
 
   function handleFileSelected(file: File | null) {
     setCsvFile(file);
@@ -194,45 +195,16 @@ export default function AnonymizationForm({
       return;
     }
 
-    const payload = new FormData();
-    payload.append('dataset_id', initialDatasetId);
-    payload.append('algorithm', algorithm);
-    payload.append('columns', JSON.stringify(selectedColumns));
-
-    if (csvFile) {
-      payload.append('csv_file', csvFile);
-    }
-
-    Object.entries(params).forEach(([key, value]) => {
-      payload.append(key, value);
-    });
-
-    try {
-      setIsPending(true);
-      const res = await apiClientFetch<{
-        ok: boolean;
-        task_id?: string;
-        message?: string;
-      }>('/api/anonymization/submit', {
-        method: 'POST',
-        body: payload,
-        skipContentType: true,
-      });
-
-      toast.success('Dataset sent for anonymization!');
-
-      if (res.task_id) {
-        setSubmittedTaskId(res.task_id);
-      } else {
-        await new Promise((r) => setTimeout(r, 1000));
-        window.location.href = '/datasets?view=all';
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to anonymize dataset.',
+    if (selectedAlgorithm && csvFile) {
+      await handleAnonymizeDataset(
+        initialDatasetId,
+        selectedAlgorithm.name,
+        selectedColumns,
+        csvFile,
+        params,
+        setIsPending,
+        setSubmittedTaskId,
       );
-    } finally {
-      setIsPending(false);
     }
   }
 
@@ -264,7 +236,7 @@ export default function AnonymizationForm({
               value: algorithm.name,
             }))}
             value={algorithm}
-            onValueChange={setAlgorithm}
+            onValueChange={handleAlgorithmChange}
             orientation="horizontal"
           />
         )}
@@ -309,10 +281,7 @@ export default function AnonymizationForm({
             ) : (
               <div className="flex items-center justify-end pt-2">
                 <button
-                    type="button"
-                    onClick={() => {
-                      handleAnonymizeDataset(Number(initialDatasetId), algorithm, columns, csvFile, params)
-                    }}
+                  type="submit"
                   disabled={!canSave || !!submittedTaskId}
                   className={
                     canSave

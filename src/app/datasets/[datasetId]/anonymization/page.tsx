@@ -4,6 +4,7 @@ import { getMe } from '@/services/user/getMe';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
 import { notFound } from 'next/navigation';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import NotFound from '@/app/not-found';
 
 type Params = Promise<{ datasetId: string }>;
 
@@ -20,6 +21,8 @@ export default async function AnonymizationPage(props: { params: Params }) {
 
   const initialAlgorithms: AnonymizationAlgorithm[] =
     await listAnonymizationAlgorithmsRequest();
+
+  if (initialAlgorithms.length <= 0) return NotFound();
 
   return (
     <AnonymizationForm

@@ -1,39 +1,37 @@
-"use server";
+'use server';
 
-import { apiServerFetch } from "@/lib/apiServerFetch";
-import { resolveAnonymizationError } from "./anonymizationError";
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveAnonymizationError } from './anonymizationError';
+import { AnonymizationPayload } from '@/models/anonymization/payloads/AnonymizationPayload';
 
 export async function runAnonymizationRequest(
   datasetId: number,
-  algorithm: string,
-  file: File,
-  columns: string[],
-  params: Record<string, string>
+  payload: AnonymizationPayload,
 ) {
   const formData = new FormData();
 
-  formData.append("file", file);
-  columns.forEach((column) => {
-    formData.append("columns", column);
+  formData.append('file', payload.file);
+  payload.columns.forEach((column) => {
+    formData.append('columns', column);
   });
-  Object.entries(params).forEach(([key, value]) => {
+  Object.entries(payload.params).forEach(([key, value]) => {
     formData.append(key, String(value));
   });
 
   try {
     return await apiServerFetch(
-      `/api/v1/anonymization/${datasetId}/${algorithm}`,
+      `/api/v1/anonymization/${datasetId}/${payload.algorithm}`,
       {
-        method: "POST",
+        method: 'POST',
         body: formData,
-        cache: "no-store",
+        cache: 'no-store',
         signal: AbortSignal.timeout(15000),
-      }
+      },
     );
   } catch (e) {
     resolveAnonymizationError(
       e,
-      `Failed to anonymize dataset with ${algorithm} algorithm.`
+      `Failed to anonymize dataset with ${payload.algorithm} algorithm.`,
     );
   }
 }
