@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
-import parquet from 'parquetjs';
 import * as XLSX from 'xlsx';
+import { parseParquetBuffer } from './parseParquetBuffer';
 
 export function parseCSVBuffer(
   buffer: Buffer,
@@ -43,28 +43,6 @@ export function parseJSONBuffer(
     headers: Object.keys(parsed[0]),
     rows: parsed as Record<string, unknown>[],
   });
-}
-
-export async function parseParquetBuffer(
-  buffer: Buffer,
-): Promise<{ headers: string[]; rows: Record<string, unknown>[] }> {
-  const envelope = new parquet.ParquetEnvelopeReader(
-    async (pos, len) => buffer.subarray(pos, pos + len),
-    async () => {},
-    buffer.length,
-  );
-  await envelope.readHeader();
-  const metadata = await envelope.readFooter();
-  const reader = new parquet.ParquetReader(metadata, envelope);
-  const cursor = reader.getCursor();
-  const rows: Record<string, unknown>[] = [];
-  let row: Record<string, unknown> | null;
-  while ((row = await cursor.next())) {
-    rows.push(row);
-  }
-  const schema = reader.getSchema();
-  const headers = schema.fieldList.map((f) => f.name);
-  return { headers, rows };
 }
 
 export const PARSERS: Record<
