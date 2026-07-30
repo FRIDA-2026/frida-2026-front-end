@@ -62,14 +62,13 @@ export function FormField({
       className={cn(
         'flex flex-col gap-2 ',
         orientation === 'horizontal' &&
-          'sm:grid sm:grid-cols-4 sm:items-start sm:gap-4 sm:space-y-0',
+          'sm:grid sm:grid-cols-4 sm:items-center sm:gap-4 sm:space-y-0',
         className,
       )}
     >
       <Label
         htmlFor={fieldId}
         className={cn(
-          orientation === 'horizontal' && 'sm:pt-1.5',
           hasError && 'text-destructive',
         )}
       >
