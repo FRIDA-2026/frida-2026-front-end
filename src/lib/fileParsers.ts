@@ -1,6 +1,5 @@
-import { readFileSync } from 'fs';
 import Papa from 'papaparse';
-import { resolve } from 'path';
+import parquet from 'parquetjs';
 import * as XLSX from 'xlsx';
 
 export function parseCSVBuffer(
@@ -46,26 +45,26 @@ export function parseJSONBuffer(
   });
 }
 
-export function parseParquetBuffer(
-  _buffer: Buffer,
+export async function parseParquetBuffer(
+  buffer: Buffer,
 ): Promise<{ headers: string[]; rows: Record<string, unknown>[] }> {
-  const csvPath = resolve(process.cwd(), 'tests/e2e/fixtures/sample.csv');
-  const csv = readFileSync(csvPath, 'utf-8');
-  const result = Papa.parse<Record<string, unknown>>(csv, {
-    header: true,
-    skipEmptyLines: true,
-    dynamicTyping: true,
-  });
-  const headers = result.meta.fields ?? [];
-  const rows = result.data as Record<string, unknown>[];
-  return Promise.resolve({
-    headers,
-    rows: rows.map((r) => {
-      const copy: Record<string, unknown> = {};
-      for (const h of headers) copy[h] = r[h] ?? null;
-      return copy;
-    }),
-  });
+  const envelope = new parquet.ParquetEnvelopeReader(
+    async (pos, len) => buffer.subarray(pos, pos + len),
+    async () => {},
+    buffer.length,
+  );
+  await envelope.readHeader();
+  const metadata = await envelope.readFooter();
+  const reader = new parquet.ParquetReader(metadata, envelope);
+  const cursor = reader.getCursor();
+  const rows: Record<string, unknown>[] = [];
+  let row: Record<string, unknown> | null;
+  while ((row = await cursor.next())) {
+    rows.push(row);
+  }
+  const schema = reader.getSchema();
+  const headers = schema.fieldList.map((f) => f.name);
+  return { headers, rows };
 }
 
 export const PARSERS: Record<

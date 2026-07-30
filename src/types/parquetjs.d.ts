@@ -8,6 +8,7 @@ declare module 'parquetjs' {
 
   interface ParquetReaderInstance {
     getCursor(): ParquetCursor;
+    getSchema(): { fieldList: { name: string }[] };
     close(): Promise<void>;
   }
 
@@ -50,13 +51,10 @@ declare module 'parquetjs' {
       ): Promise<ParquetWriterInstance>;
     };
     ParquetEnvelopeReader: ParquetEnvelopeReaderConstructor;
-    ParquetReader: {
-      openBuffer(buffer: Buffer): Promise<ParquetReaderInstance>;
-      new (
-        metadata: ParquetMetadata,
-        envelope: ParquetEnvelopeReaderInstance,
-      ): ParquetReaderInstance;
-    };
+    ParquetReader: new (
+      metadata: ParquetMetadata,
+      envelope: ParquetEnvelopeReaderInstance,
+    ) => ParquetReaderInstance;
   }
 
   const statics: ParquetStatics;
