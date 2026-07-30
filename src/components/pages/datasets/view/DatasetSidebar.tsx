@@ -22,6 +22,14 @@ const initialDeleteState: DeleteState = { type: 'idle' };
 const initialDownloadState: DownloadState = { type: 'idle' };
 
 export default function DatasetSidebar({ dataset, isOwner }: Props) {
+  const FILE_FORMAT_OPTIONS = [
+    { label: 'CSV', value: 'csv' },
+    { label: 'JSON', value: 'json' },
+    { label: 'Excel', value: 'xlsx' },
+    { label: 'PARQUET', value: 'parquet' },
+    { label: 'SQLite', value: 'sqlite' },
+  ];
+
   const displayMethod = resolveDisplayMethod(dataset);
 
   const [downloadState, downloadFormAction, isDownloading] = useActionState(
@@ -35,7 +43,10 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
     initialDeleteState,
   );
 
-  const [fileFormat, setFileFormat] = useState<string>('CSV');
+  const [fileFormat, setFileFormat] = useState<string>('csv');
+  const fileFormatLabel =
+    FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
+    fileFormat;
 
   const toast = useToast();
   const router = useRouter();
@@ -102,13 +113,14 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
           >
             <div className="mt-2 mb-4">
               <FormSelect
-                name="file_format"
+                name="format"
                 label="Format:"
                 options={[
-                  { label: 'CSV', value: 'CSV' },
-                  { label: 'JSON', value: 'JSON' },
-                  { label: 'EXCEL', value: 'EXCEL' },
-                  { label: 'PARQUET', value: 'PARQUET' },
+                  { label: 'CSV', value: 'csv' },
+                  { label: 'JSON', value: 'json' },
+                  { label: 'Excel', value: 'xlsx' },
+                  { label: 'PARQUET', value: 'parquet' },
+                  { label: 'SQLite', value: 'sqlite' },
                 ]}
                 value={fileFormat}
                 onValueChange={(value) => setFileFormat(value)}
@@ -132,7 +144,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
                   Preparing...
                 </span>
               ) : (
-                `Download ${fileFormat}`
+                `Download ${fileFormatLabel}`
               )}
             </button>
           </form>
