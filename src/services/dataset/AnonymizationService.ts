@@ -1,32 +1,28 @@
 "use server";
 
 import { apiServerFetch } from "@/lib/apiServerFetch";
-
-import type {
-  AnonymizationPayload,
-} from "@/models/anonymization/AnonymizationPayload";
-
 import { resolveAnonymizationError } from "./anonymizationError";
 
 export async function runAnonymizationRequest(
   datasetId: number,
-  payload: AnonymizationPayload
+  algorithm: string,
+  file: File,
+  columns: string[],
+  params: Record<string, string>
 ) {
   const formData = new FormData();
 
-  formData.append("file", payload.file);
-
-  payload.columns.forEach((column) => {
+  formData.append("file", file);
+  columns.forEach((column) => {
     formData.append("columns", column);
   });
-
-  Object.entries(payload.params).forEach(([key, value]) => {
+  Object.entries(params).forEach(([key, value]) => {
     formData.append(key, String(value));
   });
 
   try {
     return await apiServerFetch(
-      `/api/v1/anonymization/${datasetId}/${payload.algorithm}`,
+      `/api/v1/anonymization/${datasetId}/${algorithm}`,
       {
         method: "POST",
         body: formData,
@@ -37,7 +33,7 @@ export async function runAnonymizationRequest(
   } catch (e) {
     resolveAnonymizationError(
       e,
-      `Failed to anonymize dataset with ${payload.algorithm} algorithm.`
+      `Failed to anonymize dataset with ${algorithm} algorithm.`
     );
   }
 }

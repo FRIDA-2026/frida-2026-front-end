@@ -17,6 +17,7 @@ import {
 import { RadioGroup } from '@/components/ui/shadcn/radio-group';
 import RadioButton from '@/components/ui/buttons/RadioButton';
 import ProgressBar from '@/components/ui/progress-bars/ProgressBar';
+import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -236,7 +237,6 @@ export default function AnonymizationForm({
   }
 
   // Configuration modes
-
   function ExpertMode() {
     return (
       <>
@@ -309,7 +309,10 @@ export default function AnonymizationForm({
             ) : (
               <div className="flex items-center justify-end pt-2">
                 <button
-                  type="submit"
+                    type="button"
+                    onClick={() => {
+                      handleAnonymizeDataset(Number(initialDatasetId), algorithm, columns, csvFile, params)
+                    }}
                   disabled={!canSave || !!submittedTaskId}
                   className={
                     canSave
