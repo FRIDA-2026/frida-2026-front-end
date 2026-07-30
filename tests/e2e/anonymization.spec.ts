@@ -1,14 +1,22 @@
 import { test, expect } from '@playwright/test';
 
 const smallCsv = Buffer.from(
-  ['name,age,email,phone', 'Alice,30,alice@a.com,111', 'Bob,40,bob@b.com,222', 'Carol,35,carol@c.com,333'].join('\n'),
+  [
+    'name,age,email,phone',
+    'Alice,30,alice@a.com,111',
+    'Bob,40,bob@b.com,222',
+    'Carol,35,carol@c.com,333',
+  ].join('\n'),
 );
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
-async function addKeyword(page: import('@playwright/test').Page, keyword: string) {
+async function addKeyword(
+  page: import('@playwright/test').Page,
+  keyword: string,
+) {
   await page.locator('input[aria-label="Add keyword"]').fill(keyword);
   await page.locator('input[aria-label="Add keyword"]').press('Enter');
   await expect(page.getByText(keyword).first()).toBeVisible({ timeout: 5000 });
@@ -21,17 +29,25 @@ async function add3Keywords(page: import('@playwright/test').Page, t: string) {
   await addKeyword(page, `e2e-${t}`);
 }
 
-async function addOwner(page: import('@playwright/test').Page, firstName: string, lastName: string) {
+async function addOwner(
+  page: import('@playwright/test').Page,
+  firstName: string,
+  lastName: string,
+) {
   await page.locator('button:has-text("+ Add Owner")').click();
   await page.waitForSelector('input[name="first_name"]', { timeout: 5000 });
   await page.fill('input[name="first_name"]', firstName);
   await page.fill('input[name="last_name"]', lastName);
   await page.locator('.fixed button:has-text("Save")').first().click();
-  await expect(page.getByText(firstName).first()).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText(firstName).first()).toBeVisible({
+    timeout: 5000,
+  });
   await page.waitForTimeout(500);
 }
 
-async function createDataset(page: import('@playwright/test').Page): Promise<string> {
+async function createDataset(
+  page: import('@playwright/test').Page,
+): Promise<string> {
   const tag = Date.now().toString(36);
 
   await page.goto('/login?redirect=/datasets/create');
@@ -43,13 +59,18 @@ async function createDataset(page: import('@playwright/test').Page): Promise<str
   await page.waitForSelector('input[name="title"]', { timeout: 25000 });
 
   await page.fill('input[name="title"]', `Anon E2E ${tag}`);
-  await page.fill('textarea[name="abstract"]', 'E2E anonymization test dataset.');
+  await page.fill(
+    'textarea[name="abstract"]',
+    'E2E anonymization test dataset.',
+  );
   await page.fill('textarea[name="description"]', 'Full description.');
   await add3Keywords(page, tag);
   await addOwner(page, 'Test', `Owner-${tag}`);
 
   await page.click('button[type="submit"]');
-  await expect(page.getByText('Dataset Upload')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Dataset Upload')).toBeVisible({
+    timeout: 15000,
+  });
   await page.getByRole('button', { name: /Finish later/ }).click();
   await page.waitForURL(/\/datasets\?view=mine/);
 
@@ -66,16 +87,29 @@ test.describe('Sprint 4 — Algorithm listing', () => {
     await page.goto(`/datasets?view=mine&search=${tag}`);
     await page.waitForTimeout(1500);
 
-    const anonymizeLink = page.locator(`a[aria-label*="Upload dataset for"]`).first();
+    const anonymizeLink = page
+      .locator(`a[aria-label*="Upload dataset for"]`)
+      .first();
     await expect(anonymizeLink).toBeVisible({ timeout: 10000 });
     await anonymizeLink.click();
     await page.waitForURL(/\/anonymization/);
     await page.waitForTimeout(3000);
 
-    // Check algorithm section is rendered on the page
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'test.csv',
+      mimeType: 'text/csv',
+      buffer: smallCsv,
+    });
+    await page.getByRole('checkbox', { name: 'Select all' }).check();
+
+    const algorithmSelect = page.getByRole('combobox', {
+      name: /Anonymization Algorithm/,
+    });
+    await expect(algorithmSelect).toBeVisible();
+    await algorithmSelect.click();
     await expect(
-      page.locator('select[aria-label="Anonymization algorithm"]')
-    ).toBeAttached({ timeout: 10000 });
+      page.getByRole('option', { name: 'Proportional Masking' }),
+    ).toBeVisible();
   });
 });
 
@@ -100,7 +134,7 @@ test.describe('Sprint 3/5 — CSV upload and column extraction', () => {
     });
     await page.waitForTimeout(5000);
 
-    const body = (await page.textContent('body')).toLowerCase();
+    const body = (await page.textContent('body'))?.toLowerCase();
     expect(body).toContain('name');
     expect(body).toContain('age');
   });
@@ -131,10 +165,15 @@ test.describe('Sprint 9 — Differential Privacy', () => {
       await page.waitForTimeout(1000);
     }
 
-    // Verify the DP section exists on the page
-    await expect(
-      page.locator('select[aria-label="Anonymization algorithm"]')
-    ).toBeAttached();
+    const algorithmSelect = page.getByRole('combobox', {
+      name: /Anonymization Algorithm/,
+    });
+    await algorithmSelect.click();
+    await page
+      .getByRole('option', { name: 'Differential Privacy (Laplace)' })
+      .click();
+
+    await expect(page.locator('input[name="epsilon"]')).toBeVisible();
   });
 });
 
@@ -157,6 +196,8 @@ test.describe('Sprint 5 — Anonymization pipeline smoke', () => {
     });
     await page.waitForTimeout(5000);
 
-    expect(await page.locator('input[type="checkbox"]').count()).toBeGreaterThan(0);
+    expect(
+      await page.locator('input[type="checkbox"]').count(),
+    ).toBeGreaterThan(0);
   });
 });
