@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ui/shadcn/input';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 
 type ParamDef = AnonymizationAlgorithm['params'][0];
@@ -42,15 +43,15 @@ export default function ParameterInput({
   );
 
   return (
-    <div className="flex flex-col">
-      <label className="text-sm font-medium text-foreground mb-1">
+    <div className="flex flex-col gap-3">
+      <label className="font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
         {param.name}
         {rangeLabel ? (
           <span className="text-muted-foreground"> ({rangeLabel})</span>
         ) : null}
         {param.required && <span className="text-destructive">*</span>}
       </label>
-      <input
+      <Input
         type={isNumeric ? 'number' : 'text'}
         inputMode={isNumeric ? 'decimal' : undefined}
         pattern={
@@ -58,11 +59,8 @@ export default function ParameterInput({
         }
         name={param.name}
         placeholder={placeholderText}
-        className={`w-full rounded-xl border px-4 py-3 text-foreground outline-none transition focus:border-input disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground ${
-          displayError
-            ? 'border-destructive bg-destructive-bg focus:border-destructive'
-            : 'border-input bg-card focus:border-input'
-        }`}
+        aria-invalid={displayError || undefined}
+        data-error={displayError ? 'true' : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
@@ -77,19 +75,15 @@ export default function ParameterInput({
       />
 
       {displayError ? (
-        <p className="text-xs text-destructive mt-0.5 font-medium">
-          {errorMsg}
-        </p>
+        <p className="text-xs text-destructive mt-0.5">{errorMsg}</p>
       ) : null}
 
       {!displayError && param.description ? (
-        <p className="text-xs text-muted-foreground mt-1">
-          {param.description}
-        </p>
+        <p className="text-sm text-muted-foreground">{param.description}</p>
       ) : null}
 
       {!displayError && (typeof min === 'number' || typeof max === 'number') ? (
-        <p className="text-xs text-muted-foreground/70 mt-1">
+        <p className="text-sm text-muted-foreground">
           {`Example of filling: ${
             typeof min === 'number' && typeof max === 'number'
               ? `${min} to ${max}`

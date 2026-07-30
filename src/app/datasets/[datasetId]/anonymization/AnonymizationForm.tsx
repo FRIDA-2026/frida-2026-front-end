@@ -201,107 +201,116 @@ export default function AnonymizationForm({
         subtitle="Upload and anonymize your dataset with an anonymization algorithm"
       />
 
-      <FormBox>
-        <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
-          <section className="flex flex-col gap-3">
-            <p className="font-semibold">Select CSV File*</p>
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+        <FormBox>
+          <section className="flex flex-col gap-5">
+            <h3 className="text-lg font-semibold">Select Dataset File</h3>
             <DatasetUploader
               inputName="csv_file"
               onColumnsExtracted={handleColumnsExtracted}
               onFileSelected={handleFileSelected}
             />
           </section>
+        </FormBox>
 
-          {csvFile && (
-            <ColumnsSelector
-              columns={columns}
-              selectedColumns={selectedColumns}
-              onToggleColumn={toggleSelectedColumn}
-              onToggleAllColumns={(selectAll) => {
-                setSelectedColumns(selectAll ? columns : []);
-              }}
-              isLoading={isLoadingColumns}
-              errorMessage={algorithmWarning}
-            />
-          )}
+        {csvFile && (
+          <FormBox>
+            <section className="flex flex-col gap-5">
+              <h3 className="text-lg font-semibold">Define Parameters</h3>
+              <ColumnsSelector
+                columns={columns}
+                selectedColumns={selectedColumns}
+                onToggleColumn={toggleSelectedColumn}
+                onToggleAllColumns={(selectAll) => {
+                  setSelectedColumns(selectAll ? columns : []);
+                  if (!selectAll) {
+                    setAlgorithm('');
+                    setParams({});
+                  }
+                }}
+                isLoading={isLoadingColumns}
+                errorMessage={algorithmWarning}
+              />
 
-          {selectedColumns.length > 0 && (
-            <FormSelect
-              name="algorithm"
-              label="Anonymization Algorithm:"
-              options={initialAlgorithms.map((algorithm) => ({
-                label: algorithm.display_name,
-                value: algorithm.name,
-              }))}
-              value={algorithm}
-              onValueChange={setAlgorithm}
-              orientation="horizontal"
-            />
-          )}
+              {selectedColumns.length > 0 && (
+                <FormSelect
+                  name="algorithm"
+                  label="Anonymization Algorithm:"
+                  options={initialAlgorithms.map((algorithm) => ({
+                    label: algorithm.display_name,
+                    value: algorithm.name,
+                  }))}
+                  value={algorithm}
+                  onValueChange={setAlgorithm}
+                  orientation="horizontal"
+                />
+              )}
 
-          {algorithm && (
-            <ParametersSection
-              algorithm={algorithm}
-              visibleParams={visibleParams}
-              params={params}
-              canEditParams={canEditParams}
-              onParamChange={(paramName, value) =>
-                setParams({ ...params, [paramName]: value })
-              }
-              onParamBlur={(paramName) => {
-                const newTouched = new Set(touchedFields);
-                newTouched.add(paramName);
-                setTouchedFields(newTouched);
-              }}
-              isNumericParam={validation.isNumericParam}
-              getParamErrorMessage={validation.getParamErrorMessage}
-              formatConstraintRange={validation.formatConstraintRange}
-              formatParamPlaceholder={validation.formatParamPlaceholder}
-              shouldShowParamError={(paramName) =>
-                validation.shouldShowParamError(
-                  paramName,
-                  touchedFields,
-                  submitAttempted,
-                )
-              }
-            />
-          )}
-
-          {Object.keys(params).length > 0 && (
-            <>
-              {submittedTaskId ? (
-                <TaskProgress
-                  taskId={submittedTaskId}
-                  onComplete={() =>
-                    (window.location.href = '/datasets?view=mine')
+              {algorithm && selectedColumns && (
+                <ParametersSection
+                  algorithm={algorithm}
+                  visibleParams={visibleParams}
+                  params={params}
+                  canEditParams={canEditParams}
+                  onParamChange={(paramName, value) =>
+                    setParams({ ...params, [paramName]: value })
+                  }
+                  onParamBlur={(paramName) => {
+                    const newTouched = new Set(touchedFields);
+                    newTouched.add(paramName);
+                    setTouchedFields(newTouched);
+                  }}
+                  isNumericParam={validation.isNumericParam}
+                  getParamErrorMessage={validation.getParamErrorMessage}
+                  formatConstraintRange={validation.formatConstraintRange}
+                  formatParamPlaceholder={validation.formatParamPlaceholder}
+                  shouldShowParamError={(paramName) =>
+                    validation.shouldShowParamError(
+                      paramName,
+                      touchedFields,
+                      submitAttempted,
+                    )
                   }
                 />
-              ) : (
-                <div className="flex items-center justify-end pt-2">
-                  <button
-                    type="submit"
-                    disabled={!canSave || !!submittedTaskId}
-                    className={
-                      canSave
-                        ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
-                        : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
-                    }
-                  >
-                    {isPending ? (
-                      <span className="flex items-center justify-center w-full gap-2">
-                        <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Preparing Dataset...
-                      </span>
-                    ) : (
-                      'Save'
-                    )}
-                  </button>
-                </div>
               )}
-            </>
-          )}
-        </form>
-      </FormBox>
+
+              {Object.keys(params).length > 0 && (
+                <>
+                  {submittedTaskId ? (
+                    <TaskProgress
+                      taskId={submittedTaskId}
+                      onComplete={() =>
+                        (window.location.href = '/datasets?view=mine')
+                      }
+                    />
+                  ) : (
+                    <div className="flex items-center justify-end pt-2">
+                      <button
+                        type="submit"
+                        disabled={!canSave || !!submittedTaskId}
+                        className={
+                          canSave
+                            ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
+                            : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
+                        }
+                      >
+                        {isPending ? (
+                          <span className="flex items-center justify-center w-full gap-2">
+                            <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            Preparing Dataset...
+                          </span>
+                        ) : (
+                          'Save'
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          </FormBox>
+        )}
+      </form>
     </PageContainer>
   );
 }
