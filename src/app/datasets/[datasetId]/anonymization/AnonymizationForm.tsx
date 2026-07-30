@@ -10,6 +10,13 @@ import ParametersSection from './components/ParametersSection';
 import { useParameterValidation } from './hooks/useParameterValidation';
 import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormBox, FormSelect } from '@/components/ui/form';
+import {
+  SliderToggle,
+  SliderToggleOption,
+} from '@/components/ui/data-display/SliderToggle';
+import { RadioGroup } from '@/components/ui/shadcn/radio-group';
+import RadioButton from '@/components/ui/buttons/RadioButton';
+import ProgressBar from '@/components/ui/progress-bars/ProgressBar';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -32,6 +39,40 @@ export default function AnonymizationForm({
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
   const toast = useToast();
+
+  const [configurationMode, setConfigurationMode] = useState<string>('guided');
+
+  const options: Record<string, SliderToggleOption> = {
+    high_utility: {
+      value: 'high_utility',
+      label: 'High Utility',
+      description: 'High utility, low privacy',
+    },
+    balanced: {
+      value: 'balanced',
+      label: 'Balanced',
+      description: 'Medium utility, medium privacy',
+    },
+
+    high_privacy: {
+      value: 'high_privacy',
+      label: 'High Privacy',
+      description: 'Low utility, high privacy',
+    },
+  };
+
+  const progressPrivacyRelation: Record<string, number> = {
+    high_utility: 10,
+    balanced: 50,
+    high_privacy: 100,
+  };
+
+  const [selectedOption, setSelectedOption] = useState<SliderToggleOption>(
+    options.balanced,
+  );
+  const [progress, setProgress] = useState<number>(
+    progressPrivacyRelation[selectedOption.value],
+  );
 
   const selectedAlgorithm = useMemo(
     () => initialAlgorithms.find((item) => item.name === algorithm),
@@ -194,6 +235,146 @@ export default function AnonymizationForm({
     }
   }
 
+  // Configuration modes
+
+  function ExpertMode() {
+    return (
+      <>
+        <ColumnsSelector
+          columns={columns}
+          selectedColumns={selectedColumns}
+          onToggleColumn={toggleSelectedColumn}
+          onToggleAllColumns={(selectAll) => {
+            setSelectedColumns(selectAll ? columns : []);
+            if (!selectAll) {
+              setAlgorithm('');
+              setParams({});
+            }
+          }}
+          isLoading={isLoadingColumns}
+          errorMessage={algorithmWarning}
+        />
+
+        {selectedColumns.length > 0 && (
+          <FormSelect
+            name="algorithm"
+            label="Anonymization Algorithm:"
+            options={initialAlgorithms.map((algorithm) => ({
+              label: algorithm.display_name,
+              value: algorithm.name,
+            }))}
+            value={algorithm}
+            onValueChange={setAlgorithm}
+            orientation="horizontal"
+          />
+        )}
+
+        {algorithm && selectedColumns && (
+          <ParametersSection
+            algorithm={algorithm}
+            visibleParams={visibleParams}
+            params={params}
+            canEditParams={canEditParams}
+            onParamChange={(paramName, value) =>
+              setParams({ ...params, [paramName]: value })
+            }
+            onParamBlur={(paramName) => {
+              const newTouched = new Set(touchedFields);
+              newTouched.add(paramName);
+              setTouchedFields(newTouched);
+            }}
+            isNumericParam={validation.isNumericParam}
+            getParamErrorMessage={validation.getParamErrorMessage}
+            formatConstraintRange={validation.formatConstraintRange}
+            formatParamPlaceholder={validation.formatParamPlaceholder}
+            shouldShowParamError={(paramName) =>
+              validation.shouldShowParamError(
+                paramName,
+                touchedFields,
+                submitAttempted,
+              )
+            }
+          />
+        )}
+
+        {Object.keys(params).length > 0 && (
+          <>
+            {submittedTaskId ? (
+              <TaskProgress
+                taskId={submittedTaskId}
+                onComplete={() =>
+                  (window.location.href = '/datasets?view=mine')
+                }
+              />
+            ) : (
+              <div className="flex items-center justify-end pt-2">
+                <button
+                  type="submit"
+                  disabled={!canSave || !!submittedTaskId}
+                  className={
+                    canSave
+                      ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
+                      : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
+                  }
+                >
+                  {isPending ? (
+                    <span className="flex items-center justify-center w-full gap-2">
+                      <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Preparing Dataset...
+                    </span>
+                  ) : (
+                    'Save'
+                  )}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </>
+    );
+  }
+
+  function GuidedMode() {
+    return (
+      <>
+        <div className="flex flex-col gap-7">
+          <div className="flex flex-col">
+            <h3 className="text-lg font-semibold">Privacy Level</h3>
+            <p className="text-sm text-gray-500">
+              Adjust the privacy level to your preference.
+            </p>
+          </div>
+
+          <RadioGroup
+            aria-label="Privacy level"
+            orientation="horizontal"
+            value={selectedOption.value}
+            onValueChange={(value) => {
+              setSelectedOption(options[value]);
+              setProgress(progressPrivacyRelation[value]);
+            }}
+            className="grid w-full grid-flow-col auto-cols-fr gap-10"
+          >
+            {Object.values(options).map((option) => (
+              <RadioButton
+                key={option.value}
+                label={option.label}
+                value={option.value}
+              />
+            ))}
+          </RadioGroup>
+
+          <ProgressBar
+            heatLevel={progress}
+            lowerLimitLabel="<- More Utility"
+            upperLimitLabel="More Privacy ->"
+            hint={selectedOption.description}
+          />
+        </div>
+      </>
+    );
+  }
+
   return (
     <PageContainer>
       <PageHeader
@@ -216,97 +397,24 @@ export default function AnonymizationForm({
         {csvFile && (
           <FormBox>
             <section className="flex flex-col gap-5">
-              <h3 className="text-lg font-semibold">Define Parameters</h3>
-              <ColumnsSelector
-                columns={columns}
-                selectedColumns={selectedColumns}
-                onToggleColumn={toggleSelectedColumn}
-                onToggleAllColumns={(selectAll) => {
-                  setSelectedColumns(selectAll ? columns : []);
-                  if (!selectAll) {
-                    setAlgorithm('');
-                    setParams({});
-                  }
-                }}
-                isLoading={isLoadingColumns}
-                errorMessage={algorithmWarning}
-              />
+              <div className="flex items-center">
+                <h3 className="text-lg font-semibold">Define Parameters</h3>
+                <div className="ml-auto flex items-center gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    Configuration Mode:
+                  </p>
+                  <SliderToggle
+                    options={[
+                      { label: 'Guided', value: 'guided' },
+                      { label: 'Expert', value: 'expert' },
+                    ]}
+                    active={configurationMode}
+                    onChange={(value) => setConfigurationMode(value)}
+                  />
+                </div>
+              </div>
 
-              {selectedColumns.length > 0 && (
-                <FormSelect
-                  name="algorithm"
-                  label="Anonymization Algorithm:"
-                  options={initialAlgorithms.map((algorithm) => ({
-                    label: algorithm.display_name,
-                    value: algorithm.name,
-                  }))}
-                  value={algorithm}
-                  onValueChange={setAlgorithm}
-                  orientation="horizontal"
-                />
-              )}
-
-              {algorithm && selectedColumns && (
-                <ParametersSection
-                  algorithm={algorithm}
-                  visibleParams={visibleParams}
-                  params={params}
-                  canEditParams={canEditParams}
-                  onParamChange={(paramName, value) =>
-                    setParams({ ...params, [paramName]: value })
-                  }
-                  onParamBlur={(paramName) => {
-                    const newTouched = new Set(touchedFields);
-                    newTouched.add(paramName);
-                    setTouchedFields(newTouched);
-                  }}
-                  isNumericParam={validation.isNumericParam}
-                  getParamErrorMessage={validation.getParamErrorMessage}
-                  formatConstraintRange={validation.formatConstraintRange}
-                  formatParamPlaceholder={validation.formatParamPlaceholder}
-                  shouldShowParamError={(paramName) =>
-                    validation.shouldShowParamError(
-                      paramName,
-                      touchedFields,
-                      submitAttempted,
-                    )
-                  }
-                />
-              )}
-
-              {Object.keys(params).length > 0 && (
-                <>
-                  {submittedTaskId ? (
-                    <TaskProgress
-                      taskId={submittedTaskId}
-                      onComplete={() =>
-                        (window.location.href = '/datasets?view=mine')
-                      }
-                    />
-                  ) : (
-                    <div className="flex items-center justify-end pt-2">
-                      <button
-                        type="submit"
-                        disabled={!canSave || !!submittedTaskId}
-                        className={
-                          canSave
-                            ? 'w-full rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-md transition hover:bg-brand-dark hover:shadow-lg hover:cursor-pointer'
-                            : 'w-full cursor-not-allowed rounded-xl bg-muted px-6 py-3 font-semibold text-muted-foreground'
-                        }
-                      >
-                        {isPending ? (
-                          <span className="flex items-center justify-center w-full gap-2">
-                            <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                            Preparing Dataset...
-                          </span>
-                        ) : (
-                          'Save'
-                        )}
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
+              {configurationMode === 'expert' ? ExpertMode() : GuidedMode()}
             </section>
           </FormBox>
         )}
