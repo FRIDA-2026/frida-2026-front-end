@@ -4,13 +4,14 @@ import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import { resolveDisplayMethod } from '@/lib/utils';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
-import { startTransition, useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
 import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset';
 import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
+import { FormSelect } from '@/components/ui/form';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -33,6 +34,8 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
       deleteDatasetAction(dataset.id, state, payload),
     initialDeleteState,
   );
+
+  const [fileFormat, setFileFormat] = useState<string>('CSV');
 
   const toast = useToast();
   const router = useRouter();
@@ -97,6 +100,23 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
             action={downloadFormAction}
             className="space-y-3 pt-2 border-t border-border"
           >
+            <div className="mt-2 mb-4">
+              <FormSelect
+                name="file_format"
+                label="Format:"
+                options={[
+                  { label: 'CSV', value: 'CSV' },
+                  { label: 'JSON', value: 'JSON' },
+                  { label: 'EXCEL', value: 'EXCEL' },
+                  { label: 'PARQUET', value: 'PARQUET' },
+                ]}
+                value={fileFormat}
+                onValueChange={(value) => setFileFormat(value)}
+                placeholder="CSV"
+                orientation="horizontal"
+              />
+            </div>
+
             <button
               type="submit"
               disabled={isDownloading}
@@ -112,7 +132,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
                   Preparing...
                 </span>
               ) : (
-                'Download CSV'
+                `Download ${fileFormat}`
               )}
             </button>
           </form>
