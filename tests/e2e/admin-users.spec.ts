@@ -3,12 +3,16 @@ import { test, expect } from '@playwright/test';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('Sprint 2 — Admin user pages', () => {
-  test('unauthenticated user redirected from /admin/users', async ({ page }) => {
+  test('unauthenticated user redirected from /admin/users', async ({
+    page,
+  }) => {
     await page.goto('/admin/users');
     await page.waitForURL(/\/login/);
   });
 
-  test('admin login succeeds (not on login page after submit)', async ({ page }) => {
+  test('admin login succeeds (not on login page after submit)', async ({
+    page,
+  }) => {
     await page.goto('/login?redirect=/datasets');
     await page.fill('input[name="email"]', 'admin@admin.com');
     await page.fill('input[name="password"]', 'admin');
@@ -32,13 +36,11 @@ test('admin user list page renders correctly', async ({ page }) => {
 
   // Cabeçalho
   await expect(
-    page.getByRole('heading', { name: 'User Management' })
+    page.getByRole('heading', { name: 'User Management' }),
   ).toBeVisible();
 
   // Barra de pesquisa
-  await expect(
-    page.getByPlaceholder('Search by email...')
-  ).toBeVisible();
+  await expect(page.getByPlaceholder('Search by email...')).toBeVisible();
 
   // Tabela
   await expect(page.locator('table')).toBeVisible();

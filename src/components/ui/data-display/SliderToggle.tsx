@@ -1,10 +1,16 @@
 'use client';
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/shadcn/tooltip';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface SliderToggleOption {
   label: string;
   value: string;
+  description?: string;
 }
 
 interface SliderToggleProps {
@@ -44,7 +50,7 @@ export function SliderToggle({ options, active, onChange }: SliderToggleProps) {
       />
       {options.map((opt) => {
         const isActive = active === opt.value;
-        return (
+        const optionButton = (
           <button
             key={opt.value}
             ref={setTabRef(opt.value)}
@@ -59,6 +65,14 @@ export function SliderToggle({ options, active, onChange }: SliderToggleProps) {
           >
             {opt.label}
           </button>
+        );
+        return opt.description ? (
+          <Tooltip key={opt.value}>
+            <TooltipTrigger asChild>{optionButton}</TooltipTrigger>
+            <TooltipContent>{opt.description}</TooltipContent>
+          </Tooltip>
+        ) : (
+          optionButton
         );
       })}
     </div>

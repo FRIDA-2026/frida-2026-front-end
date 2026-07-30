@@ -7,3 +7,5 @@ export { FormCheckbox } from './input/select/FormCheckbox';
 export { FormRadioGroup } from './input/select/FormRadioGroup';
 export { FormPassword } from './input/text/FormPassword';
 export { FormSection } from './layout/FormSection';
+export { FormBox } from './layout/FormBox';
+export { FormSegmentedSlider } from './input/select/FormSegmentedSlider/FormSegmentedSlider';

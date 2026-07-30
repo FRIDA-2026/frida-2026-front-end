@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import TaskProgress from '@/components/ui/TaskProgress';
+import TaskProgress from '@/components/ui/progress-bars/TaskProgress';
 
 export default function DatasetProgress({ datasetId }: { datasetId: number }) {
   const [taskId, setTaskId] = useState<string | null>(null);
