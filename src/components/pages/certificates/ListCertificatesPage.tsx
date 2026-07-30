@@ -219,7 +219,9 @@ export default function ListCertificatesPage({
             ))}
           </>
         ) : (
-          <NoCertificatesWarning />
+          <div className="col-span-3">
+            <NoCertificatesWarning />
+          </div>
         )}
       </div>
 
