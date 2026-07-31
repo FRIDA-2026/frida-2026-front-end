@@ -22,26 +22,25 @@ export default function ColumnsSelector({
 
   return (
     <section
-      className={`flex flex-col rounded-2xl border p-6 gap-5 shadow-sm ${
+      className={`flex flex-col rounded-2xl gap-5 ${
         errorMessage
           ? 'border-destructive bg-destructive-bg'
           : 'border-input bg-card'
       }`}
     >
-      <p className="font-semibold bg-muted rounded-t-2xl -mx-6 -mt-6 px-6 py-5 text-foreground">
-        Columns for Anonymization{' '}
-      </p>
-
-      <div className="flex w-full justify-between items-center">
+      <div className="flex flex-col gap-1">
+        <p className="font-medium text-foreground">Dataset Columns</p>
         <p className="text-sm text-muted-foreground">
-          Select the columns that should be included in the anonymization.
+          Select the columns that should be included in the anonymization
+          process.
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+
+      <div className="flex flex-col border border-border p-4 rounded-md gap-3">
         {!isLoading && hasColumns && (
           <label
             title="Select all"
-            className={`flex items-center gap-3 cursor-pointer text-sm text-foreground p-3 rounded-md transition  ${
+            className={`flex items-center gap-3 cursor-pointer text-sm text-foreground p-3 mb-3 rounded-md transition  ${
               isAllSelected
                 ? 'bg-accent text-foreground'
                 : 'bg-muted text-foreground hover:bg-accent'
