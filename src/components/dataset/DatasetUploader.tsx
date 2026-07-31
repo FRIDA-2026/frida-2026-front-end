@@ -7,10 +7,7 @@ type Props = {
   inputName?: string;
 };
 
-export default function DatasetUploader({
-  onFileSelected,
-  inputName,
-}: Props) {
+export default function DatasetUploader({ onFileSelected, inputName }: Props) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -35,33 +32,31 @@ export default function DatasetUploader({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-1">
-      <div className="flex items-center gap-3">
-        <label className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-3 py-1 cursor-pointer">
-          <span className="text-sm text-foreground">Upload dataset</span>
+    <div>
+      <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-1">
+        <div className="flex items-center gap-3">
+          <label className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-3 py-1 cursor-pointer">
+            <span className="text-sm text-foreground">Upload dataset</span>
 
-          <input
-            type="file"
-            name={inputName}
-            multiple
-            onChange={handleFileChange}
-            className="hidden"
-          />
-        </label>
+            <input
+              type="file"
+              name={inputName}
+              multiple
+              onChange={handleFileChange}
+              className="hidden"
+            />
+          </label>
 
-        <span className="text-sm text-muted-foreground truncate">
-          {selectedFiles.length > 0
-            ? selectedFiles
-                .map(
-                  (file) =>
-                    `${file.name} (${formatFileSize(file.size)})`,
-                )
-                .join(', ')
-            : 'No file selected'}
-        </span>
+          <span className="text-sm text-muted-foreground truncate">
+            {selectedFiles.length > 0
+              ? selectedFiles
+                  .map((file) => `${file.name} (${formatFileSize(file.size)})`)
+                  .join(', ')
+              : 'No file selected'}
+          </span>
+        </div>
       </div>
-
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground pl-1 pt-1">
         Supported formats: CSV, Excel, JSON, Parquet, SQLite
       </p>
     </div>
