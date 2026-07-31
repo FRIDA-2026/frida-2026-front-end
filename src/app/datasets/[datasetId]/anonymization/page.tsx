@@ -1,11 +1,10 @@
-import AnonymizationForm from './AnonymizationForm';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import AnonymizationForm from '../../../../components/pages/datasets/anonymize/AnonymizationForm';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { getMe } from '@/services/user/getMe';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
-import { notFound, redirect } from 'next/navigation';
-import type { User } from '@/models/user';
-import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
+import { notFound } from 'next/navigation';
+import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import NotFound from '@/app/not-found';
 
 type Params = Promise<{ datasetId: string }>;
 
@@ -13,44 +12,17 @@ export default async function AnonymizationPage(props: { params: Params }) {
   const params = await props.params;
   const datasetId = Number(params.datasetId);
 
-  if (!Number.isInteger(datasetId) || datasetId <= 0) {
-    notFound();
-  }
+  if (!Number.isInteger(datasetId) || datasetId <= 0) return notFound();
 
-  let currentUser: Pick<User, 'id'>;
-  let dataset: GetDatasetResponse | null;
+  const user = await getMe();
+  const dataset = await getDatasetById(datasetId);
 
-  try {
-    [currentUser, dataset] = await Promise.all([
-      getMe(),
-      getDatasetById(datasetId),
-    ]);
-  } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'auth') {
-      redirect('/login');
-    }
+  if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
 
-    throw e;
-  }
+  const initialAlgorithms: AnonymizationAlgorithm[] =
+    await listAnonymizationAlgorithmsRequest();
 
-  if (!dataset || dataset.uploaded_by.id !== currentUser.id) {
-    notFound();
-  }
-
-  let initialAlgorithms: AnonymizationAlgorithm[] = [];
-
-  try {
-    initialAlgorithms = await apiServerFetch<AnonymizationAlgorithm[]>(
-      '/api/v1/anonymization/algorithms',
-      {
-        method: 'GET',
-        cache: 'no-store',
-        signal: AbortSignal.timeout(8000),
-      },
-    );
-  } catch {
-    initialAlgorithms = [];
-  }
+  if (initialAlgorithms.length <= 0) return NotFound();
 
   return (
     <AnonymizationForm

@@ -1,15 +1,13 @@
 'use client';
 
-import { FormCheckbox } from '@/components/ui/form/FormCheckbox';
-import { FormInput } from '@/components/ui/form/FormInput';
-import { FormPassword } from '@/components/ui/form/FormPassword';
-import { FormRadioGroup } from '@/components/ui/form/FormRadioGroup';
-import { FormSelect } from '@/components/ui/form/FormSelect';
-import { FormTextarea } from '@/components/ui/form/FormTextarea';
+import { FormCheckbox } from '@/components/ui/form/input/select/FormCheckbox';
+import { FormInput } from '@/components/ui/form/input/text/FormInput';
+import { FormRadioGroup } from '@/components/ui/form/input/select/FormRadioGroup';
 import { PageContainer } from '@/components/ui/layout/PageContainer';
 import { FormPage, FormSubmitButton } from '@/components/ui/pages/FormPage';
 import { Button } from '@/components/ui/shadcn/button';
 import { handleExampleForm } from '../actions';
+import { FormPassword, FormSelect, FormTextarea } from '@/components/ui/form';
 
 const roleOptions = [
   { label: 'Administrator', value: 'admin' },
@@ -77,6 +75,7 @@ export default function FormExamplePage() {
                 placeholder="Tell us a bit about yourself..."
                 description="Optional description displayed on the user profile."
                 error={fieldError('bio')}
+                orientation={'vertical'}
               />
             </div>
 

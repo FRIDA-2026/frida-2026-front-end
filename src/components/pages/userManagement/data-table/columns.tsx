@@ -1,45 +1,16 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { MoreHorizontal, Pencil, UserX, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, UserX } from 'lucide-react';
 import type { User } from '@/models/user';
-import { Button } from '@/components/ui/shadcn/button';
 import { Badge } from '@/components/ui/shadcn/badge';
+import { Button } from '@/components/ui/shadcn/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/pages/userManagement/data-table/dropdown-menu';
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/shadcn/tooltip';
 
-const STATUS_CONFIG: Record<
-  string,
-  { label: string; dot: string; text: string }
-> = {
-  ACTIVE: {
-    label: 'Active',
-    dot: 'bg-success',
-    text: 'text-success-text',
-  },
-  DISABLED: {
-    label: 'Disabled',
-    dot: 'bg-warning',
-    text: 'text-warning-text',
-  },
-  DELETED: {
-    label: 'Deleted',
-    dot: 'bg-destructive',
-    text: 'text-destructive-text',
-  },
-  PENDING: {
-    label: 'Pending',
-    dot: 'bg-info',
-    text: 'text-info-text',
-  },
-};
-
-// Header
 function makeHeader(label: string) {
   return () => label;
 }
@@ -55,84 +26,99 @@ export function buildUserColumns(opts: {
       header: makeHeader('Name'),
       enableSorting: true,
       cell: ({ row }) => {
-        const u = row.original;
-        const fullName = [u.first_name, u.middle_name, u.last_name]
+        const user = row.original;
+
+        const fullName = [user.first_name, user.middle_name, user.last_name]
           .filter(Boolean)
           .join(' ');
+
         return <div className="font-medium">{fullName}</div>;
       },
     },
+
     {
       accessorKey: 'email',
       header: makeHeader('Email'),
       enableSorting: true,
     },
+
     {
       accessorKey: 'role',
       header: makeHeader('Role'),
       enableSorting: true,
       cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
     },
+
     {
       accessorKey: 'status',
       header: makeHeader('Status'),
       enableSorting: true,
       cell: ({ row }) => {
         const status = row.original.status;
-        const cfg = STATUS_CONFIG[status] ?? {
-          label: status,
-          dot: 'bg-muted-foreground',
-          text: 'text-muted-foreground',
-        };
 
         return (
-          <div className="flex items-center gap-2 px-1">
-            <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
-            <span className={`text-sm font-medium ${cfg.text}`}>
-              {cfg.label}
-            </span>
-          </div>
+          <Badge variant={status === 'ACTIVE' ? 'default' : 'outline'}>
+            {{
+              ACTIVE: 'Active',
+              DISABLED: 'Disabled',
+              DELETED: 'Deleted',
+              PENDING: 'Pending',
+            }[status] ?? status}
+          </Badge>
         );
       },
     },
 
     {
       id: 'actions',
-      header: 'Actions',
+      header: '',
+      meta: {
+        className: 'w-[1px]',
+      },
       cell: ({ row }) => {
         const user = row.original;
 
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
+          <div className="flex justify-end gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => opts.onEdit(user)}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Edit user</TooltipContent>
+            </Tooltip>
 
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => opts.onEdit(user)}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Edit
-              </DropdownMenuItem>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => opts.onSoftDelete(user)}
+                >
+                  <UserX className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Disable user</TooltipContent>
+            </Tooltip>
 
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem onClick={() => opts.onSoftDelete(user)}>
-                <UserX className="mr-2 h-4 w-4" />
-                Soft delete
-              </DropdownMenuItem>
-
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => opts.onHardDelete(user)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Hard delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => opts.onHardDelete(user)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Permanently delete</TooltipContent>
+            </Tooltip>
+          </div>
         );
       },
     },

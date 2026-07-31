@@ -35,7 +35,7 @@ export default function DatasetUploader({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-3">
+    <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-1">
       <div className="flex items-center gap-3">
         <label className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-3 py-1 cursor-pointer">
           <span className="text-sm text-foreground">Upload dataset</span>

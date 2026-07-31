@@ -1,8 +1,8 @@
-import { notFound, redirect } from "next/navigation";
-import { ApiServerError } from "@/lib/apiServerFetch";
-import { getUserById } from "@/services/user/getUserById";
-import EditUserForm from "../../../../../components/pages/edit/editUser/EditUserForm";
-import { getMe } from "@/services/user/getMe";
+import { notFound, redirect } from 'next/navigation';
+import { ApiServerError } from '@/lib/apiServerFetch';
+import { getUserById } from '@/services/user/getUserById';
+import EditUserForm from '../../../../../components/pages/edit/editUser/EditUserForm';
+import { getMe } from '@/services/user/getMe';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -16,8 +16,8 @@ export default async function EditUserPage({ params }: Props) {
     try {
       return await getUserById(id);
     } catch (e) {
-      if (e instanceof ApiServerError && e.kind === "auth") {
-        redirect("/login");
+      if (e instanceof ApiServerError && e.kind === 'auth') {
+        redirect('/login');
       }
       throw e;
     }
@@ -26,6 +26,6 @@ export default async function EditUserPage({ params }: Props) {
   if (!user) notFound();
 
   return (
-    <EditUserForm user={user} isSelf={me.id === +id} />
+    <EditUserForm user={user} isSelf={me.id === +id} backHref="/admin/users" />
   );
 }

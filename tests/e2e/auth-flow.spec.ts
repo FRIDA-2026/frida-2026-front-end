@@ -29,7 +29,9 @@ test.describe('Sprint 1 — Login', () => {
     await page.goto('/login');
     await page.locator('button:has-text("Forgot your password?")').click();
     await page.waitForURL(/\/recovery/);
-    await expect(page.getByRole('heading', { name: /Password Recovery/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Password Recovery/i }),
+    ).toBeVisible();
   });
 });
 
@@ -38,13 +40,17 @@ test.describe('Sprint 1 — Login', () => {
 test.describe('Sprint 1 — Register', () => {
   test('register form shows all required fields', async ({ page }) => {
     await page.goto('/register');
-    await expect(page.getByRole('heading', { name: 'Create an Account' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Create an Account' }),
+    ).toBeVisible();
 
     await expect(page.locator('input[name="first_name"]')).toBeVisible();
     await expect(page.locator('input[name="last_name"]')).toBeVisible();
     await expect(page.locator('input[name="email"]')).toBeVisible();
     await expect(page.locator('input[name="password"]')).toBeVisible();
-    await expect(page.locator('input[name="password_confirmation"]')).toBeVisible();
+    await expect(
+      page.locator('input[name="password_confirmation"]'),
+    ).toBeVisible();
     await expect(page.locator('input[name="security_question"]')).toBeVisible();
     await expect(page.locator('input[name="security_answer"]')).toBeVisible();
   });
@@ -62,7 +68,9 @@ test.describe('Sprint 1 — Register', () => {
     await page.fill('input[name="security_answer"]', 'Doggo');
     await page.click('button[type="submit"]');
 
-    await expect(page.getByText('Check your Inbox')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Check your Inbox')).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test('duplicate email stays on register page', async ({ page }) => {
@@ -84,7 +92,9 @@ test.describe('Sprint 1 — Register', () => {
 // ── Sprint 8: Profile edit ───────────────────────────────────────────
 
 test.describe('Sprint 8 — Profile edit', () => {
-  async function loginAndGoToProfile(page: import('@playwright/test').Page) {
+  async function loginAsClientAndGoToProfile(
+    page: import('@playwright/test').Page,
+  ) {
     await page.context().clearCookies();
     await page.goto('/login?redirect=/account/edit');
     await page.fill('input[name="email"]', 'client@client.com');
@@ -94,35 +104,154 @@ test.describe('Sprint 8 — Profile edit', () => {
     await page.waitForTimeout(1000);
   }
 
-  test('profile page loads with current user info', async ({ page }) => {
-    await loginAndGoToProfile(page);
-    await expect(page.getByText('Edit Profile')).toBeVisible();
-    await expect(page.locator('input[name="first_name"]')).toHaveValue('Client');
+  async function loginAsAdminAndGoToProfile(
+    page: import('@playwright/test').Page,
+  ) {
+    await page.context().clearCookies();
+    await page.goto('/login?redirect=/account/edit');
+    await page.fill('input[name="email"]', 'admin@admin.com');
+    await page.fill('input[name="password"]', 'admin');
+    await page.click('button[type="submit"]');
+    await page.waitForURL(/\/account\/edit/);
+    await page.waitForTimeout(1000);
+  }
+
+  test('profile page shows correct title and subtitle', async ({ page }) => {
+    await loginAsClientAndGoToProfile(page);
+    await expect(
+      page.getByRole('heading', { name: 'Profile', level: 1 }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('View and update your account information.'),
+    ).toBeVisible();
+  });
+
+  test('profile loads with current user info pre-filled', async ({ page }) => {
+    await loginAsClientAndGoToProfile(page);
+    await expect(page.locator('input[name="first_name"]')).toHaveValue(
+      'Client',
+    );
+    await expect(page.locator('input[name="middle_name"]')).toHaveValue('');
     await expect(page.locator('input[name="last_name"]')).toHaveValue('User');
   });
 
   test('save button is disabled when no changes made', async ({ page }) => {
-    await loginAndGoToProfile(page);
-    await expect(page.getByRole('button', { name: 'Save Changes' })).toBeDisabled();
+    await loginAsClientAndGoToProfile(page);
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeDisabled();
   });
 
-  test('change first name saves and reverts', async ({ page }) => {
-    await loginAndGoToProfile(page);
+  test('save button becomes enabled after typing a change', async ({
+    page,
+  }) => {
+    await loginAsClientAndGoToProfile(page);
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeDisabled();
+    await page.fill('input[name="first_name"]', 'Changed');
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeEnabled();
+  });
 
-    await page.fill('input[name="first_name"]', 'E2E-Updated');
-    await page.getByRole('button', { name: 'Save Changes' }).click();
-    await page.waitForTimeout(3000);
+  test('client profile hides account details section', async ({ page }) => {
+    await loginAsClientAndGoToProfile(page);
+    await expect(
+      page.locator('h3:has-text("Account Details")'),
+    ).not.toBeVisible();
+    await expect(page.locator('input[name="role_display"]')).not.toBeVisible();
+    await expect(
+      page.locator('input[name="status_display"]'),
+    ).not.toBeVisible();
+    await expect(page.locator('input[name="email_display"]')).toBeVisible();
+    await expect(page.locator('input[name="email_display"]')).toBeDisabled();
+  });
 
-    // Revert
-    await page.fill('input[name="first_name"]', 'Client');
+  test('admin self-profile shows account details section', async ({ page }) => {
+    await loginAsAdminAndGoToProfile(page);
+    await expect(page.locator('h3:has-text("Account Details")')).toBeVisible();
+    await expect(page.locator('input[name="role_display"]')).toHaveValue(
+      'Admin',
+    );
+    await expect(page.locator('input[name="status_display"]')).not.toBeEmpty();
+  });
+
+  test('read-only fields are disabled', async ({ page }) => {
+    await loginAsAdminAndGoToProfile(page);
+    await expect(page.locator('input[name="email_display"]')).toBeDisabled();
+    await expect(page.locator('input[name="role_display"]')).toBeDisabled();
+    await expect(page.locator('input[name="status_display"]')).toBeDisabled();
+  });
+
+  test('edit first name and save persists change', async ({ page }) => {
+    await loginAsClientAndGoToProfile(page);
+
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeDisabled();
+
+    const current = await page.locator('input[name="first_name"]').inputValue();
+    const newValue = current === 'Client' ? 'E2E-Updated' : 'Client';
+
+    await page.fill('input[name="first_name"]', newValue);
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeEnabled();
     await page.getByRole('button', { name: 'Save Changes' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeDisabled({ timeout: 10000 });
+
+    await expect(page.getByText('Profile updated.').first()).toBeVisible();
+    await page.reload();
+
+    const nameInput = page.locator('input[name="first_name"]');
+    await expect(nameInput).toHaveValue(newValue, { timeout: 10000 });
+
+    await nameInput.click();
+    await nameInput.clear();
+    await nameInput.fill('Client');
+
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeEnabled();
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Save Changes' }),
+    ).toBeDisabled({ timeout: 10000 });
+    await expect(page.locator('input[name="first_name"]')).toHaveValue(
+      'Client',
+      {
+        timeout: 10000,
+      },
+    );
+  });
+
+  test('back link navigates to /datasets', async ({ page }) => {
+    await loginAsClientAndGoToProfile(page);
+    await page.locator('a:has-text("Back")').click();
+    await page.waitForURL(/\/datasets/);
+  });
+
+  test('form sections are rendered from FormSection component', async ({
+    page,
+  }) => {
+    await loginAsClientAndGoToProfile(page);
+    await expect(
+      page.locator('h3:has-text("Personal Information")'),
+    ).toBeVisible();
   });
 });
 
 // ── Sprint 5: Sidebar navigation ─────────────────────────────────────
 
 test.describe('Sprint 5 — Sidebar navigation', () => {
-  test('admin sidebar shows Home, Datasets, Users, Profile', async ({ page }) => {
+  test('admin sidebar shows Home, Datasets, Users, Profile', async ({
+    page,
+  }) => {
     await page.context().clearCookies();
     await page.goto('/login?redirect=/');
     await page.fill('input[name="email"]', 'admin@admin.com');
@@ -181,9 +310,13 @@ test.describe('Sprint 7 — Logout', () => {
 test.describe('Sprint 9 — Password recovery', () => {
   test('recovery page shows email form', async ({ page }) => {
     await page.goto('/recovery');
-    await expect(page.getByRole('heading', { name: /Password Recovery/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Password Recovery/i }),
+    ).toBeVisible();
     await expect(page.locator('input[name="email"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Send E-mail' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Send E-mail' }),
+    ).toBeVisible();
   });
 
   test('submit recovery email does not error', async ({ page }) => {

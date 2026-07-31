@@ -8,13 +8,12 @@ import {
 } from '@/components/ui/shadcn/tooltip';
 import { Pencil, Trash2, UserX, Users } from 'lucide-react';
 import Link from 'next/link';
-import * as React from 'react';
 
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { ListPage } from '@/components/ui/pages/ListPage';
 import { Badge } from '@/components/ui/shadcn/badge';
 import { Button } from '@/components/ui/shadcn/button';
-import { Suspense, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 interface ExampleUser {
   id: number;
@@ -65,7 +64,7 @@ export default function TableExamplePage() {
     [toast],
   );
 
-  const columns: ColumnDef<ExampleUser>[] = React.useMemo(
+  const columns: ColumnDef<ExampleUser>[] = useMemo(
     () => [
       {
         accessorKey: 'name',
@@ -147,45 +146,43 @@ export default function TableExamplePage() {
   );
 
   return (
-    <Suspense fallback={<div>Loading list...</div>}>
-      <ListPage
-        title="Users"
-        subtitle="Paginated list with TanStack Table — search, sorting, filters and pagination."
-        backHref="/examples"
-        columns={columns}
-        data={items}
-        total={total}
-        searchable
-        searchPlaceholder="Search by name or email..."
-        filters={[
-          {
-            id: 'role',
-            label: 'Role',
-            type: 'select',
-            options: [
-              { label: 'Admin', value: 'admin' },
-              { label: 'Editor', value: 'editor' },
-              { label: 'Viewer', value: 'viewer' },
-            ],
-          },
-          {
-            id: 'status',
-            label: 'Status',
-            type: 'checkbox',
-            options: [
-              { label: 'Active', value: 'active' },
-              { label: 'Inactive', value: 'inactive' },
-            ],
-          },
-        ]}
-        newItemHref="#"
-        newItemLabel="New User"
-        emptyState={{
-          icon: Users,
-          title: 'No users found',
-          description: 'No users match your search.',
-        }}
-      />
-    </Suspense>
+    <ListPage<ExampleUser>
+      title="Users"
+      subtitle="Paginated list with TanStack Table — search, sorting, filters and pagination."
+      backHref="/examples"
+      columns={columns}
+      data={items}
+      total={total}
+      searchable
+      searchPlaceholder="Search by name or email..."
+      filters={[
+        {
+          id: 'role',
+          label: 'Role',
+          type: 'select',
+          options: [
+            { label: 'Admin', value: 'admin' },
+            { label: 'Editor', value: 'editor' },
+            { label: 'Viewer', value: 'viewer' },
+          ],
+        },
+        {
+          id: 'status',
+          label: 'Status',
+          type: 'checkbox',
+          options: [
+            { label: 'Active', value: 'active' },
+            { label: 'Inactive', value: 'inactive' },
+          ],
+        },
+      ]}
+      newItemHref="#"
+      newItemLabel="New User"
+      emptyState={{
+        icon: Users,
+        title: 'No users found',
+        description: 'No users match your search.',
+      }}
+    />
   );
 }
