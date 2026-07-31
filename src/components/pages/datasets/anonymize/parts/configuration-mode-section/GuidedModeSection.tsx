@@ -4,7 +4,17 @@ import ProgressBar from '@/components/ui/progress-bars/ProgressBar';
 import { RadioGroup } from '@/components/ui/shadcn/radio-group';
 import { useState } from 'react';
 
-export default function GuidedModeSection({ visible }: { visible: boolean }) {
+interface GuidedModeSectionProps {
+  visible: boolean;
+  privacyLevel: string;
+  setPrivacyLevel: (privacyLevel: string) => void;
+}
+
+export default function GuidedModeSection({
+  visible,
+  privacyLevel,
+  setPrivacyLevel,
+}: GuidedModeSectionProps) {
   const options: Record<string, SliderToggleOption> = {
     high_utility: {
       value: 'high_utility',
@@ -31,7 +41,7 @@ export default function GuidedModeSection({ visible }: { visible: boolean }) {
   };
 
   const [selectedOption, setSelectedOption] = useState<SliderToggleOption>(
-    options.balanced,
+    options[privacyLevel],
   );
 
   const [progress, setProgress] = useState<number>(
@@ -53,6 +63,7 @@ export default function GuidedModeSection({ visible }: { visible: boolean }) {
           orientation="horizontal"
           value={selectedOption.value}
           onValueChange={(value) => {
+            setPrivacyLevel(value);
             setSelectedOption(options[value]);
             setProgress(progressPrivacyRelation[value]);
           }}

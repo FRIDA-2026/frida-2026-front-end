@@ -31,19 +31,24 @@ export default function AnonymizationForm({
   initialAlgorithms,
   initialDatasetId,
 }: Props) {
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [configurationMode, setConfigurationMode] = useState<string>('guided');
+
+  // guided mode requirements
+  const [privacyLevel, setPrivacyLevel] = useState<string>('balanced');
+
+  // expert mode requirements
   const [columns, setColumns] = useState<string[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [isLoadingColumns, setIsLoadingColumns] = useState(false);
-  const [csvFile, setCsvFile] = useState<File | null>(null);
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
-  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
 
-  const [configurationMode, setConfigurationMode] = useState<string>('guided');
-  const toast = useToast();
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
+  const toast = useToast();
   const [state, formAction, isPending] = useActionState(
     // defining payload for action
     async (_previousResult: AnonymizationResult | null, payload: FormData) => {
@@ -303,7 +308,11 @@ export default function AnonymizationForm({
                 }
               />
 
-              <GuidedModeSection visible={configurationMode === 'guided'} />
+              <GuidedModeSection
+                visible={configurationMode === 'guided'}
+                privacyLevel={privacyLevel}
+                setPrivacyLevel={setPrivacyLevel}
+              />
             </section>
 
             {submittedTaskId ? (
