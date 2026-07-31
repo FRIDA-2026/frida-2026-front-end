@@ -1,4 +1,4 @@
-import AnonymizationForm from './AnonymizationForm';
+import AnonymizationForm from '../../../../components/pages/datasets/anonymize/AnonymizationForm';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { getMe } from '@/services/user/getMe';
 import { getDatasetById } from '@/services/dataset/getDatasetById';

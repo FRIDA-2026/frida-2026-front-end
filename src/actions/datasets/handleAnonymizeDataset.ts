@@ -1,44 +1,30 @@
 import { apiClientFetch } from '@/lib/apiClientFetch';
 
+export type AnonymizationResult =
+  | { type: 'success'; taskId?: string }
+  | { type: 'fail'; error: string };
+
 export default async function handleAnonymizeDataset(
-  dataset_id: string,
-  algorithm: string,
-  columns: string[],
-  file: File,
-  params: Record<string, string>,
-  setIsPending: (isPending: boolean) => void,
-  setSubmittedTaskId: (taskId: string | null) => void,
-) {
-  const payload = new FormData();
-  payload.append('dataset_id', dataset_id);
-  payload.append('algorithm', algorithm);
-  payload.append('columns', JSON.stringify(columns));
-  payload.append('csv_file', file);
-  Object.entries(params).forEach(([key, value]) => {
-    payload.append(key, value);
-  });
-
+  payload: FormData,
+): Promise<AnonymizationResult> {
   try {
-    setIsPending(true);
-    const res = await apiClientFetch<{
-      ok: boolean;
-      task_id?: string;
-      message?: string;
-    }>('/api/anonymization/submit', {
-      method: 'POST',
-      body: payload,
-      skipContentType: true,
-    });
+    const res = await apiClientFetch<{ task_id?: string }>(
+      '/api/anonymization/submit',
+      {
+        method: 'POST',
+        body: payload,
+        skipContentType: true,
+      },
+    );
 
-    if (res.task_id) {
-      setSubmittedTaskId(res.task_id);
-    } else {
-      await new Promise((r) => setTimeout(r, 1000));
-      window.location.href = '/datasets?view=all';
-    }
-  } catch (error) {
-    console.log(error);
-  } finally {
-    setIsPending(false);
+    return { type: 'success', taskId: res.task_id };
+  } catch (e) {
+    return {
+      type: 'fail',
+      error:
+        e instanceof Error
+          ? e.message
+          : 'An unexpected error occurred. Please try again.',
+    };
   }
 }
