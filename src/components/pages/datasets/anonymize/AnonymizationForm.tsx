@@ -52,14 +52,20 @@ export default function AnonymizationForm({
   const [state, formAction, isPending] = useActionState(
     // defining payload for action
     async (_previousResult: AnonymizationResult | null, payload: FormData) => {
-      payload.set('dataset_id', initialDatasetId);
-      payload.set('algorithm', algorithm);
-      payload.set('columns', JSON.stringify(selectedColumns));
       if (csvFile) payload.set('csv_file', csvFile);
-      Object.entries(params).forEach(([name, value]) => {
-        payload.set(name, value);
-      });
-      return handleAnonymizeDataset(payload);
+
+      if (configurationMode === 'guided') {
+        payload.set('privacy_level', privacyLevel);
+        return handleAnonymizeDataset(payload, 'guided');
+      } else {
+        payload.set('dataset_id', initialDatasetId);
+        payload.set('algorithm', algorithm);
+        payload.set('columns', JSON.stringify(selectedColumns));
+        Object.entries(params).forEach(([name, value]) => {
+          payload.set(name, value);
+        });
+        return handleAnonymizeDataset(payload, 'expert');
+      }
     },
     null,
   );
