@@ -102,32 +102,43 @@ export default function AnonymizationForm({
 
   const canSave = useMemo(() => {
     // Check basic requirements
-    if (
-      !initialDatasetId.trim().length ||
-      !csvFile ||
-      !columns.length ||
-      !selectedColumns.length ||
-      !algorithm.length
-    ) {
-      return false;
+
+    switch (configurationMode) {
+      case 'expert':
+        if (
+          !initialDatasetId.trim().length ||
+          !csvFile ||
+          !columns.length ||
+          !selectedColumns.length ||
+          !algorithm.length
+        ) {
+          return false;
+        }
+
+        // Check all required params have values
+        if (!requiredParamKeys.every((key) => params[key]?.trim())) {
+          return false;
+        }
+
+        // Check ALL params with values are within constraints (not just required)
+        for (const param of visibleParams) {
+          const value = params[param.name];
+
+          if (
+            value?.trim() &&
+            !validation.isParamWithinConstraints(param.name)
+          ) {
+            return false;
+          }
+        }
+
+        return true;
+
+      case 'guided':
+        return true;
     }
-
-    // Check all required params have values
-    if (!requiredParamKeys.every((key) => params[key]?.trim())) {
-      return false;
-    }
-
-    // Check ALL params with values are within constraints (not just required)
-    for (const param of visibleParams) {
-      const value = params[param.name];
-
-      if (value?.trim() && !validation.isParamWithinConstraints(param.name)) {
-        return false;
-      }
-    }
-
-    return true;
   }, [
+    configurationMode,
     initialDatasetId,
     csvFile,
     columns,
@@ -303,7 +314,7 @@ export default function AnonymizationForm({
                 }
               />
             ) : (
-              canSave && <SubmitButton isPending={isPending} />
+              <SubmitButton disabled={!canSave || isPending} />
             )}
           </FormSection>
         )}
