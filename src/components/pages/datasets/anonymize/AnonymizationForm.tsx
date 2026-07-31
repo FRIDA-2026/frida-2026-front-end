@@ -20,7 +20,7 @@ import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import GuidedModeSection from './parts/configuration-mode-section/GuidedModeSection';
 import ExpertModeSection from './parts/configuration-mode-section/ExpertModeSection';
 import { useParameterValidation } from './parts/hooks/useParameterValidation';
-import SubmitButton from './parts/submit-section/SubmitButton';
+import { FormSubmitButton } from '@/components/ui/pages';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -146,7 +146,8 @@ export default function AnonymizationForm({
         return true;
 
       case 'guided':
-        return true;
+        if (csvFile) return true;
+        else return false;
     }
   }, [
     configurationMode,
@@ -320,7 +321,11 @@ export default function AnonymizationForm({
                 setPrivacyLevel={setPrivacyLevel}
               />
             </section>
+          </FormSection>
+        )}
 
+        {canSave && (
+          <>
             {submittedTaskId ? (
               <TaskProgress
                 taskId={submittedTaskId}
@@ -329,9 +334,13 @@ export default function AnonymizationForm({
                 }
               />
             ) : (
-              <SubmitButton disabled={!canSave || isPending} />
+              <FormSubmitButton
+                isPending={isPending}
+                disabled={!canSave}
+                label="Anonymize Dataset"
+              />
             )}
-          </FormSection>
+          </>
         )}
       </form>
     </PageContainer>
