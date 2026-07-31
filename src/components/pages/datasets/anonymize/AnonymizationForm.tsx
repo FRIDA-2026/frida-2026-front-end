@@ -12,7 +12,7 @@ import {
 } from 'react';
 import handleAnonymizeDataset, {
   type AnonymizationResult,
-} from '@/actions/datasets/handleAnonymizeDataset';
+} from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
 import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormSection } from '@/components/ui/form';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';

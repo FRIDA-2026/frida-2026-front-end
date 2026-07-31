@@ -1,20 +1,16 @@
-import { apiClientFetch } from '@/lib/apiClientFetch';
+import { submitAnonymization } from './submitAnonymization';
 
 export type AnonymizationResult =
   | { type: 'success'; taskId?: string }
   | { type: 'fail'; error: string };
 
-export default async function handleAnonymizeDataset(
+export default function handleAnonymizeDataset(
   payload: FormData,
   configuration_mode: string,
 ): Promise<AnonymizationResult> {
   if (configuration_mode === 'guided')
     return Promise.resolve({ type: 'success' });
-  return apiClientFetch<{ task_id?: string }>('/api/anonymization/submit', {
-    method: 'POST',
-    body: payload,
-    skipContentType: true,
-  })
+  return submitAnonymization(payload)
     .then((res) => ({ type: 'success', taskId: res.task_id }) as const)
     .catch((e) => ({
       type: 'fail',
