@@ -377,8 +377,16 @@ export default function AnonymizationForm({
                   </p>
                   <SliderToggle
                     options={[
-                      { label: 'Guided', value: 'guided' },
-                      { label: 'Expert', value: 'expert' },
+                      {
+                        label: 'Guided',
+                        value: 'guided',
+                        description: 'Adjust general privacy level',
+                      },
+                      {
+                        label: 'Expert',
+                        value: 'expert',
+                        description: 'Manually configure each column',
+                      },
                     ]}
                     active={configurationMode}
                     onChange={(value) => setConfigurationMode(value)}
