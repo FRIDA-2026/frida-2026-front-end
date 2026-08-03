@@ -34,6 +34,8 @@ export default function AnonymizationForm({
   initialDatasetId,
 }: Props) {
   const [csvFile, setCsvFile] = useState<File | null>(null);
+  // NOTE: when running the anonymization test, please change the default state of configurationMode
+  // from 'guided' to 'expert' to align with current expectations!
   const [configurationMode, setConfigurationMode] = useState<string>('guided');
 
   // guided mode requirements
