@@ -8,6 +8,7 @@ import {
   useActionState,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import handleAnonymizeDataset, {
@@ -17,10 +18,11 @@ import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormSection } from '@/components/ui/form';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import GuidedModeSection from './parts/configuration-mode-section/GuidedModeSection';
-import ExpertModeSection from './parts/configuration-mode-section/ExpertModeSection';
+import GuidedModeSection from './parts/sections/GuidedModeSection';
+import ExpertModeSection from './parts/sections/ExpertModeSection';
 import { useParameterValidation } from './parts/hooks/useParameterValidation';
 import { FormSubmitButton } from '@/components/ui/pages';
+import ColumnsSelector from './parts/inputs/ColumnsSelector';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -146,7 +148,7 @@ export default function AnonymizationForm({
         return true;
 
       case 'guided':
-        if (csvFile) return true;
+        if (csvFile && selectedColumns.length > 0) return true;
         else return false;
     }
   }, [
@@ -161,6 +163,15 @@ export default function AnonymizationForm({
     validation,
     visibleParams,
   ]);
+
+  const saveButtonRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (canSave) {
+      saveButtonRef?.current?.scrollIntoView({
+        behavior: 'smooth',
+      });
+    }
+  }, [canSave]);
 
   const canEditParams = selectedColumns.length > 0 && algorithm.length > 0;
 
@@ -218,6 +229,10 @@ export default function AnonymizationForm({
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    if (isPending) {
+      return;
+    }
+
     if (!canSave) {
       setSubmitAttempted(true);
       return;
@@ -230,22 +245,43 @@ export default function AnonymizationForm({
     <PageContainer>
       <PageHeader
         title="Anonymize Dataset"
-        subtitle="Upload and anonymize your dataset with an anonymization algorithm"
+        subtitle="Upload and anonymize your dataset with an anonymization algorithm."
       />
 
       <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
         <FormSection>
           <section className="flex flex-col gap-5">
-            <h3 className="text-lg font-semibold">Select Dataset File</h3>
-            <DatasetUploader
-              inputName="csv_file"
-              onColumnsExtracted={handleColumnsExtracted}
-              onFileSelected={handleFileSelected}
-            />
+            <h3 className="text-lg font-semibold">Dataset</h3>
+
+            <div className="flex flex-col gap-3">
+              <p className="font-medium text-foreground">Dataset File</p>
+              <DatasetUploader
+                inputName="csv_file"
+                onColumnsExtracted={handleColumnsExtracted}
+                onFileSelected={handleFileSelected}
+              />
+            </div>
+
+            {csvFile && (
+              <ColumnsSelector
+                columns={columns}
+                selectedColumns={selectedColumns}
+                onToggleColumn={toggleSelectedColumn}
+                onToggleAllColumns={(selectAll) => {
+                  setSelectedColumns(selectAll ? columns : []);
+                  if (!selectAll) {
+                    setAlgorithm('');
+                    setParams({});
+                  }
+                }}
+                isLoading={isLoadingColumns}
+                errorMessage={algorithmWarning}
+              />
+            )}
           </section>
         </FormSection>
 
-        {csvFile && (
+        {csvFile && selectedColumns.length > 0 && (
           <FormSection>
             <section className="flex flex-col gap-5">
               <div className="flex items-center">
@@ -276,22 +312,11 @@ export default function AnonymizationForm({
               <ExpertModeSection
                 visible={configurationMode === 'expert'}
                 algorithms={initialAlgorithms}
-                columns={columns}
                 selectedColumns={selectedColumns}
-                isLoadingColumns={isLoadingColumns}
-                algorithmWarning={algorithmWarning}
                 algorithm={algorithm}
                 visibleParams={visibleParams}
                 params={params}
                 canEditParams={canEditParams}
-                onToggleColumn={toggleSelectedColumn}
-                onToggleAllColumns={(selectAll) => {
-                  setSelectedColumns(selectAll ? columns : []);
-                  if (!selectAll) {
-                    setAlgorithm('');
-                    setParams({});
-                  }
-                }}
                 onAlgorithmChange={handleAlgorithmChange}
                 onParamChange={(paramName, value) =>
                   setParams((current) => ({
@@ -325,7 +350,7 @@ export default function AnonymizationForm({
         )}
 
         {canSave && (
-          <>
+          <div ref={saveButtonRef}>
             {submittedTaskId ? (
               <TaskProgress
                 taskId={submittedTaskId}
@@ -338,9 +363,10 @@ export default function AnonymizationForm({
                 isPending={isPending}
                 disabled={!canSave}
                 label="Anonymize Dataset"
+                className="sm:w-full"
               />
             )}
-          </>
+          </div>
         )}
       </form>
     </PageContainer>

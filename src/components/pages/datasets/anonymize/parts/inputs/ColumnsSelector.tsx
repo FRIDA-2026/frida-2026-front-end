@@ -29,7 +29,7 @@ export default function ColumnsSelector({
       }`}
     >
       <div className="flex flex-col gap-1">
-        <p className="font-medium text-foreground">Dataset Columns</p>
+        <p className="font-medium text-foreground">Columns</p>
         <p className="text-sm text-muted-foreground">
           Select the columns that should be included in the anonymization
           process.
