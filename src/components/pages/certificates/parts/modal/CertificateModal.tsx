@@ -15,6 +15,8 @@ interface CertificateModalProps {
   className?: string;
 }
 
+type CertificateFileState = 'loading' | 'ok' | 'error';
+
 export default function CertificateModal({
   certificate,
   isOpen,
@@ -23,7 +25,11 @@ export default function CertificateModal({
   className,
 }: CertificateModalProps) {
   const [shouldAnimate, setShouldAnimate] = useState(false);
-  const [iframeError, setIframeError] = useState(false);
+  const [fileState, setFileState] = useState<CertificateFileState>('loading');
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [loadedCertificateId, setLoadedCertificateId] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -34,6 +40,42 @@ export default function CertificateModal({
     const timerId = setTimeout(() => setShouldAnimate(false), 0);
     return () => clearTimeout(timerId);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || certificate === null) return;
+
+    let cancelled = false;
+
+    // Iframe onError does not fire on HTTP errors, so check the file before
+    // feeding it to the PDF viewer, otherwise the raw error body renders in it
+    fetch(getCertificateFileUrl(certificate.id))
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Certificate file unavailable.');
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('pdf')) throw new Error('Not a PDF.');
+        const blob = await response.blob();
+        if (cancelled) return;
+        setPdfUrl(URL.createObjectURL(blob));
+        setFileState('ok');
+        setLoadedCertificateId(certificate.id);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFileState('error');
+          setLoadedCertificateId(certificate.id);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, certificate]);
+
+  useEffect(() => {
+    return () => {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    };
+  }, [pdfUrl]);
 
   useEffect(() => {
     if (!isOpen || certificate === null) return;
@@ -53,6 +95,10 @@ export default function CertificateModal({
     'en-US',
     { year: 'numeric', month: 'long', day: 'numeric' },
   );
+
+  const isCurrentCertificate = loadedCertificateId === certificate.id;
+  const state = isCurrentCertificate ? fileState : 'loading';
+  const src = isCurrentCertificate ? pdfUrl : null;
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
@@ -86,27 +132,30 @@ export default function CertificateModal({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-          <div className="w-full aspect-210/297">
-            {iframeError ? (
-              <div className="flex h-full w-full items-center justify-center rounded-lg border border-border bg-muted/30 text-muted-foreground text-sm">
-                Failed to load the certificate. Please try again.
-              </div>
-            ) : (
+          {state === 'error' ? (
+            <div className="flex h-40 w-full items-center justify-center rounded-lg border border-border bg-muted/30 text-muted-foreground text-sm">
+              Failed to load the certificate. The file is not available.
+            </div>
+          ) : state === 'loading' ? (
+            <div className="flex h-40 w-full items-center justify-center rounded-lg border border-border bg-muted/30 text-muted-foreground text-sm">
+              Loading certificate...
+            </div>
+          ) : (
+            <div className="w-full aspect-210/297">
               <iframe
-                src={getCertificateFileUrl(certificate.id)}
+                src={src ?? undefined}
                 title={`${certificate.certificate_type} certificate for ${certificate.dataset_name}`}
                 className="h-full w-full rounded-lg border border-border bg-background shadow-sm"
-                onError={() => setIframeError(true)}
               />
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="shrink-0 border-t border-border px-6 py-4">
           <Button
             label="Download Certificate"
             onClick={primaryAction}
-            disabled={iframeError}
+            disabled={state !== 'ok'}
           />
         </div>
       </div>
