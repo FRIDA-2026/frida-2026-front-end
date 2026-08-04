@@ -11,18 +11,18 @@ import {
   useRef,
   useState,
 } from 'react';
-import handleAnonymizeDataset, {
-  type AnonymizationResult,
-} from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
+import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
 import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormSection } from '@/components/ui/form';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import GuidedModeSection from './parts/sections/GuidedModeSection';
-import ExpertModeSection from './parts/sections/ExpertModeSection';
-import { useParameterValidation } from './parts/hooks/useParameterValidation';
+import GuidedModeSection from './GuidedModeSection';
+import ExpertModeSection from './ExpertModeSection';
+import { useParameterValidation } from './useParameterValidation';
 import { FormSubmitButton } from '@/components/ui/pages';
-import ColumnsSelector from './parts/inputs/ColumnsSelector';
+import ColumnsSelector from './ColumnsSelector';
+import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
+import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -34,9 +34,9 @@ export default function AnonymizationForm({
   initialDatasetId,
 }: Props) {
   const [csvFile, setCsvFile] = useState<File | null>(null);
-  // NOTE: when running the anonymization test, please change the default state of configurationMode
-  // from 'guided' to 'expert' to align with current expectations!
-  const [configurationMode, setConfigurationMode] = useState<string>('guided');
+  const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
+    ConfigurationMode.GUIDED,
+  );
 
   // guided mode requirements
   const [privacyLevel, setPrivacyLevel] = useState<string>('balanced');
@@ -55,10 +55,13 @@ export default function AnonymizationForm({
   const toast = useToast();
   const [state, formAction, isPending] = useActionState(
     // defining payload for action
-    async (_previousResult: AnonymizationResult | null, payload: FormData) => {
+    async (
+      _previousResult: AnonymizationResultState | null,
+      payload: FormData,
+    ) => {
       if (csvFile) payload.set('csv_file', csvFile);
 
-      if (configurationMode === 'guided') {
+      if (configurationMode === ConfigurationMode.GUIDED) {
         payload.set('privacy_level', privacyLevel);
         return handleAnonymizeDataset(payload, 'guided');
       } else {
@@ -68,7 +71,7 @@ export default function AnonymizationForm({
         Object.entries(params).forEach(([name, value]) => {
           payload.set(name, value);
         });
-        return handleAnonymizeDataset(payload, 'expert');
+        return handleAnonymizeDataset(payload, ConfigurationMode.EXPERT);
       }
     },
     null,
@@ -82,7 +85,10 @@ export default function AnonymizationForm({
       toast.error(state.error);
       return;
     }
-    toast.success('Dataset sent for anonymization!');
+
+    if (state.configurationMode === ConfigurationMode.GUIDED)
+      toast.success('[SIMULATED] Dataset sent for anonymization!');
+    else toast.success('Dataset sent for anonymization!');
 
     if (!state.taskId) {
       const timer = window.setTimeout(() => {
@@ -119,7 +125,7 @@ export default function AnonymizationForm({
     // Check basic requirements
 
     switch (configurationMode) {
-      case 'expert':
+      case ConfigurationMode.EXPERT:
         if (
           !initialDatasetId.trim().length ||
           !csvFile ||
@@ -149,7 +155,7 @@ export default function AnonymizationForm({
 
         return true;
 
-      case 'guided':
+      case ConfigurationMode.GUIDED:
         if (csvFile && selectedColumns.length > 0) return true;
         else return false;
     }
@@ -306,13 +312,15 @@ export default function AnonymizationForm({
                       },
                     ]}
                     active={configurationMode}
-                    onChange={(value) => setConfigurationMode(value)}
+                    onChange={(value) =>
+                      setConfigurationMode(value as ConfigurationMode)
+                    }
                   />
                 </div>
               </div>
 
               <ExpertModeSection
-                visible={configurationMode === 'expert'}
+                visible={configurationMode === ConfigurationMode.EXPERT}
                 algorithms={initialAlgorithms}
                 selectedColumns={selectedColumns}
                 algorithm={algorithm}
@@ -343,7 +351,7 @@ export default function AnonymizationForm({
               />
 
               <GuidedModeSection
-                visible={configurationMode === 'guided'}
+                visible={configurationMode === ConfigurationMode.GUIDED}
                 privacyLevel={privacyLevel}
                 setPrivacyLevel={setPrivacyLevel}
               />

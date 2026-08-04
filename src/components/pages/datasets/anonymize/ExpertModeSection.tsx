@@ -1,6 +1,6 @@
 import { FormSelect } from '@/components/ui/form';
 import type { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
-import ParametersSection from '../inputs/ParametersSection';
+import ParametersSection from './ParametersSection';
 import { useEffect, useRef } from 'react';
 
 type Props = {
