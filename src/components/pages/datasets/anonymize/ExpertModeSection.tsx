@@ -38,32 +38,24 @@ export default function ExpertModeSection({
   formatParamPlaceholder,
   shouldShowParamError,
 }: Props) {
-  const algorithmSelectRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const showAlgorithmSelect = visible && selectedColumns.length > 0;
-
-  const parametersSectionRef = useRef<HTMLDivElement>(null);
   const showParametersSection = visible && showAlgorithmSelect && algorithm;
 
   useEffect(() => {
-    if (showAlgorithmSelect) {
-      algorithmSelectRef.current?.scrollIntoView({
+    if (showAlgorithmSelect || showParametersSection) {
+      const scrollContainer = sectionRef.current?.closest('main');
+      scrollContainer?.scrollTo({
+        top: scrollContainer.scrollHeight,
         behavior: 'smooth',
-        block: 'nearest',
-      });
-    }
-
-    if (showParametersSection) {
-      parametersSectionRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
       });
     }
   }, [showAlgorithmSelect, showParametersSection]);
 
   return (
-    <div className="flex flex-col gap-5" hidden={!visible}>
+    <div ref={sectionRef} className="flex flex-col gap-5" hidden={!visible}>
       {showAlgorithmSelect && (
-        <div ref={algorithmSelectRef}>
+        <div>
           <FormSelect
             name="algorithm"
             label="Anonymization Algorithm:"
@@ -80,7 +72,7 @@ export default function ExpertModeSection({
       )}
 
       {showParametersSection && (
-        <div ref={parametersSectionRef}>
+        <div>
           <ParametersSection
             algorithm={algorithm}
             visibleParams={visibleParams}
