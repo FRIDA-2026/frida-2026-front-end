@@ -8,6 +8,7 @@ import {
   useActionState,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
@@ -239,130 +240,145 @@ export default function AnonymizationForm({
     startTransition(() => formAction(new FormData(e.currentTarget)));
   }
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectedColumns.length > 0 || canSave) {
+      const scrollContainer = containerRef.current?.closest('main');
+      scrollContainer?.scrollTo({
+        top: scrollContainer.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [selectedColumns, canSave]);
+
   return (
     <PageContainer>
-      <PageHeader
-        title="Anonymize Dataset"
-        subtitle="Upload and anonymize your dataset with an anonymization algorithm."
-      />
+      <div ref={containerRef}>
+        <PageHeader
+          title="Anonymize Dataset"
+          subtitle="Upload and anonymize your dataset with an anonymization algorithm."
+        />
 
-      <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-        <FormSection>
-          <section className="flex flex-col gap-5">
-            <h3 className="text-lg font-semibold">Dataset</h3>
-
-            <div className="flex flex-col gap-3">
-              <p className="font-medium text-foreground">Dataset File</p>
-              <DatasetUploader
-                inputName="csv_file"
-                onColumnsExtracted={handleColumnsExtracted}
-                onFileSelected={handleFileSelected}
-              />
-            </div>
-
-            {csvFile && (
-              <ColumnsSelector
-                columns={columns}
-                selectedColumns={selectedColumns}
-                onToggleColumn={toggleSelectedColumn}
-                onToggleAllColumns={(selectAll) => {
-                  setSelectedColumns(selectAll ? columns : []);
-                  if (!selectAll) {
-                    setAlgorithm('');
-                    setParams({});
-                  }
-                }}
-                isLoading={isLoadingColumns}
-                errorMessage={algorithmWarning}
-              />
-            )}
-          </section>
-        </FormSection>
-
-        {csvFile && selectedColumns.length > 0 && (
+        <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
           <FormSection>
             <section className="flex flex-col gap-5">
-              <div className="flex items-center">
-                <h3 className="text-lg font-semibold">Define Parameters</h3>
-                <div className="ml-auto flex items-center gap-3">
-                  <p className="text-sm text-muted-foreground">
-                    Configuration Mode:
-                  </p>
-                  <SliderToggle
-                    options={[
-                      {
-                        label: 'Guided',
-                        value: 'guided',
-                        description: 'Adjust general privacy level',
-                      },
-                      {
-                        label: 'Expert',
-                        value: 'expert',
-                        description: 'Manually configure each column',
-                      },
-                    ]}
-                    active={configurationMode}
-                    onChange={(value) =>
-                      setConfigurationMode(value as ConfigurationMode)
-                    }
-                  />
-                </div>
+              <h3 className="text-lg font-semibold">Dataset</h3>
+
+              <div className="flex flex-col gap-3">
+                <p className="font-medium text-foreground">Dataset File</p>
+                <DatasetUploader
+                  inputName="csv_file"
+                  onColumnsExtracted={handleColumnsExtracted}
+                  onFileSelected={handleFileSelected}
+                />
               </div>
 
-              <ExpertModeSection
-                visible={configurationMode === ConfigurationMode.EXPERT}
-                algorithms={initialAlgorithms}
-                selectedColumns={selectedColumns}
-                algorithm={algorithm}
-                visibleParams={visibleParams}
-                params={params}
-                canEditParams={canEditParams}
-                onAlgorithmChange={handleAlgorithmChange}
-                onParamChange={(paramName, value) =>
-                  setParams((current) => ({
-                    ...current,
-                    [paramName]: value,
-                  }))
-                }
-                onParamBlur={(paramName) =>
-                  setTouchedFields((current) => new Set(current).add(paramName))
-                }
-                isNumericParam={validation.isNumericParam}
-                getParamErrorMessage={validation.getParamErrorMessage}
-                formatConstraintRange={validation.formatConstraintRange}
-                formatParamPlaceholder={validation.formatParamPlaceholder}
-                shouldShowParamError={(paramName) =>
-                  validation.shouldShowParamError(
-                    paramName,
-                    touchedFields,
-                    submitAttempted,
-                  )
-                }
-              />
-
-              <GuidedModeSection
-                visible={configurationMode === ConfigurationMode.GUIDED}
-                privacyLevel={privacyLevel}
-                setPrivacyLevel={setPrivacyLevel}
-              />
+              {csvFile && (
+                <ColumnsSelector
+                  columns={columns}
+                  selectedColumns={selectedColumns}
+                  onToggleColumn={toggleSelectedColumn}
+                  onToggleAllColumns={(selectAll) => {
+                    setSelectedColumns(selectAll ? columns : []);
+                    if (!selectAll) {
+                      setAlgorithm('');
+                      setParams({});
+                    }
+                  }}
+                  isLoading={isLoadingColumns}
+                  errorMessage={algorithmWarning}
+                />
+              )}
             </section>
           </FormSection>
-        )}
 
-        {submittedTaskId ? (
-          <TaskProgress
-            taskId={submittedTaskId}
-            onComplete={() => (window.location.href = '/datasets?view=mine')}
-          />
-        ) : (
-          <FormSubmitButton
-            isPending={isPending}
-            disabled={!canSave}
-            label="Anonymize Dataset"
-            className="sm:w-full"
-          />
-        )}
-      </form>
+          {csvFile && selectedColumns.length > 0 && (
+            <FormSection>
+              <section className="flex flex-col gap-5">
+                <div className="flex items-center">
+                  <h3 className="text-lg font-semibold">Define Parameters</h3>
+                  <div className="ml-auto flex items-center gap-3">
+                    <p className="text-sm text-muted-foreground">
+                      Configuration Mode:
+                    </p>
+                    <SliderToggle
+                      options={[
+                        {
+                          label: 'Guided',
+                          value: 'guided',
+                          description: 'Adjust general privacy level',
+                        },
+                        {
+                          label: 'Expert',
+                          value: 'expert',
+                          description: 'Manually configure each column',
+                        },
+                      ]}
+                      active={configurationMode}
+                      onChange={(value) =>
+                        setConfigurationMode(value as ConfigurationMode)
+                      }
+                    />
+                  </div>
+                </div>
+
+                <ExpertModeSection
+                  visible={configurationMode === ConfigurationMode.EXPERT}
+                  algorithms={initialAlgorithms}
+                  selectedColumns={selectedColumns}
+                  algorithm={algorithm}
+                  visibleParams={visibleParams}
+                  params={params}
+                  canEditParams={canEditParams}
+                  onAlgorithmChange={handleAlgorithmChange}
+                  onParamChange={(paramName, value) =>
+                    setParams((current) => ({
+                      ...current,
+                      [paramName]: value,
+                    }))
+                  }
+                  onParamBlur={(paramName) =>
+                    setTouchedFields((current) =>
+                      new Set(current).add(paramName),
+                    )
+                  }
+                  isNumericParam={validation.isNumericParam}
+                  getParamErrorMessage={validation.getParamErrorMessage}
+                  formatConstraintRange={validation.formatConstraintRange}
+                  formatParamPlaceholder={validation.formatParamPlaceholder}
+                  shouldShowParamError={(paramName) =>
+                    validation.shouldShowParamError(
+                      paramName,
+                      touchedFields,
+                      submitAttempted,
+                    )
+                  }
+                />
+
+                <GuidedModeSection
+                  visible={configurationMode === ConfigurationMode.GUIDED}
+                  privacyLevel={privacyLevel}
+                  setPrivacyLevel={setPrivacyLevel}
+                />
+              </section>
+            </FormSection>
+          )}
+
+          {submittedTaskId ? (
+            <TaskProgress
+              taskId={submittedTaskId}
+              onComplete={() => (window.location.href = '/datasets?view=mine')}
+            />
+          ) : (
+            <FormSubmitButton
+              isPending={isPending}
+              disabled={!canSave}
+              label="Anonymize Dataset"
+              className="sm:w-full"
+            />
+          )}
+        </form>
+      </div>
     </PageContainer>
   );
 }
