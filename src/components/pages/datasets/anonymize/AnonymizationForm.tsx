@@ -8,7 +8,6 @@ import {
   useActionState,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
@@ -171,15 +170,6 @@ export default function AnonymizationForm({
     validation,
     visibleParams,
   ]);
-
-  const saveButtonRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (canSave) {
-      saveButtonRef?.current?.scrollIntoView({
-        behavior: 'smooth',
-      });
-    }
-  }, [canSave]);
 
   const canEditParams = selectedColumns.length > 0 && algorithm.length > 0;
 
@@ -359,24 +349,18 @@ export default function AnonymizationForm({
           </FormSection>
         )}
 
-        {canSave && (
-          <div ref={saveButtonRef}>
-            {submittedTaskId ? (
-              <TaskProgress
-                taskId={submittedTaskId}
-                onComplete={() =>
-                  (window.location.href = '/datasets?view=mine')
-                }
-              />
-            ) : (
-              <FormSubmitButton
-                isPending={isPending}
-                disabled={!canSave}
-                label="Anonymize Dataset"
-                className="sm:w-full"
-              />
-            )}
-          </div>
+        {submittedTaskId ? (
+          <TaskProgress
+            taskId={submittedTaskId}
+            onComplete={() => (window.location.href = '/datasets?view=mine')}
+          />
+        ) : (
+          <FormSubmitButton
+            isPending={isPending}
+            disabled={!canSave}
+            label="Anonymize Dataset"
+            className="sm:w-full"
+          />
         )}
       </form>
     </PageContainer>

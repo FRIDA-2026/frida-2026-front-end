@@ -36,7 +36,7 @@ export default function ColumnsSelector({
         </p>
       </div>
 
-      <div className="flex flex-col border border-border p-4 rounded-md gap-3">
+      <div className="flex flex-col border border-border shadow-sm p-4 rounded-md gap-3">
         {!isLoading && hasColumns && (
           <label
             title="Select all"
