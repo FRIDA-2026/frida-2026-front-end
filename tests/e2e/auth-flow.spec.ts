@@ -327,3 +327,29 @@ test.describe('Sprint 9 — Password recovery', () => {
     expect(page.url()).toContain('/recovery');
   });
 });
+
+// ── Sidebar session persistence ──────────────────────────────────────
+
+test.describe('Sidebar session persistence', () => {
+  test('keeps the sidebar user visible after a spurious auth:expire event', async ({
+    page,
+  }) => {
+    await page.goto('/login?redirect=/datasets');
+    await page.fill('input[name="email"]', 'admin@admin.com');
+    await page.fill('input[name="password"]', 'admin');
+    await page.click('button[type="submit"]');
+    // Strict match: /login?redirect=/datasets also contains "/datasets" as a query value.
+    await page.waitForURL((url) => url.pathname === '/datasets');
+
+    // The user is re-fetched on navigation, so the sidebar shows it right after
+    // the client-side login redirect, without a full reload.
+    const profileButton = page.getByTitle('Profile');
+    await expect(profileButton).toBeVisible();
+
+    // Simulate a stale 401 from an unrelated request while the session is valid.
+    await page.evaluate(() => window.dispatchEvent(new Event('auth:expire')));
+
+    // The client re-verifies with /api/me instead of blanking the sidebar.
+    await expect(profileButton).toBeVisible();
+  });
+});
