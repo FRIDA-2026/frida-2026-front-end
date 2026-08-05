@@ -2,6 +2,7 @@
 import DatasetUploader from '@/components/dataset/DatasetUploader';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { apiClientFetch } from '@/lib/apiClientFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import TaskProgress from '@/components/ui/progress-bars/TaskProgress';
 import { useEffect, useMemo, useState } from 'react';
@@ -187,7 +188,7 @@ export default function AnonymizationForm({
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Failed to anonymize dataset.',
+        resolveApiErrorMessage(error, 'Failed to anonymize dataset.'),
       );
     } finally {
       setIsPending(false);

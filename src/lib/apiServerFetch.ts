@@ -1,32 +1,17 @@
 import { getCookie } from '@/lib/auth/getCookie';
 import { parseBody } from '@/lib/http/parseBody';
 import { StoredCookies } from '@/models/auth/StoredCookies';
+import { CONNECTION_ERROR_MESSAGE } from '@/lib/http/messages';
+import { ApiServerError } from '@/lib/http/errors';
 import 'server-only';
+
+export { ApiServerError } from '@/lib/http/errors';
 
 export type ApiServerFetchOptions = RequestInit & {
   skipAuth?: boolean;
   token?: string;
   skipContentType?: boolean;
 };
-
-export class ApiServerError extends Error {
-  kind: 'http' | 'network' | 'auth';
-  status?: number;
-  data?: unknown;
-
-  constructor(args: {
-    message: string;
-    kind: 'http' | 'network' | 'auth';
-    status?: number;
-    data?: unknown;
-  }) {
-    super(args.message);
-    this.name = 'ApiServerError';
-    this.kind = args.kind;
-    this.status = args.status;
-    this.data = args.data;
-  }
-}
 
 function getBaseUrl(): string {
   const baseURL = process.env.BACKEND_URL;
@@ -95,7 +80,7 @@ export async function apiServerFetch<T>(
   } catch {
     throw new ApiServerError({
       kind: 'network',
-      message: 'Unable to connect to the server. Please try again later.',
+      message: CONNECTION_ERROR_MESSAGE,
     });
   }
 
@@ -127,7 +112,7 @@ export async function apiServerFetch<T>(
     }
 
     throw new ApiServerError({
-      kind: 'http',
+      kind: res.status === 401 ? 'auth' : 'http',
       status: res.status,
       data: body,
       message: errorMessage,

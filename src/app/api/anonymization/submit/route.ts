@@ -1,5 +1,5 @@
-import { ApiServerError } from '@/lib/apiServerFetch';
 import { NextResponse } from 'next/server';
+import { apiErrorResponse } from '@/lib/http/apiErrorResponse';
 import { getHandler } from './algorithms/registry';
 import { parseParams } from './helpers/parseParams';
 import { parseAnonymizationRequest } from './utils/parseAnonymizationRequest';
@@ -76,26 +76,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, task_id: result?.task_id, result });
   } catch (error) {
-    if (error instanceof ApiServerError) {
-      if (error.kind === 'auth') {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      }
-
-      if (error.kind === 'http') {
-        return NextResponse.json(
-          { error: 'Request failed. Please try again.' },
-          { status: error.status ?? 500 },
-        );
-      }
-
-      if (error.kind === 'network') {
-        return NextResponse.json(
-          { error: 'Service unavailable' },
-          { status: 503 },
-        );
-      }
-    }
-
     if (error instanceof SyntaxError) {
       return NextResponse.json(
         { error: 'Invalid columns payload.' },
@@ -103,14 +83,6 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : 'An unexpected error occurred. Please try again.',
-      },
-      { status: 500 },
-    );
+    return apiErrorResponse(error);
   }
 }

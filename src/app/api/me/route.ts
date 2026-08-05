@@ -1,7 +1,8 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { apiErrorResponse } from '@/lib/http/apiErrorResponse';
 import { z } from 'zod';
 
 const meResponseSchema = z.object({
@@ -43,29 +44,6 @@ export async function GET() {
 
     return NextResponse.json(safeUser);
   } catch (e) {
-    if (e instanceof ApiServerError) {
-      if (e.kind === 'auth') {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      }
-
-      if (e.kind === 'http') {
-        return NextResponse.json(
-          { error: 'Request failed. Please try again.' },
-          { status: e.status ?? 500 },
-        );
-      }
-
-      if (e.kind === 'network') {
-        return NextResponse.json(
-          { error: 'Service unavailable' },
-          { status: 503 },
-        );
-      }
-    }
-
-    return NextResponse.json(
-      { error: 'An unexpected error occurred. Please try again.' },
-      { status: 500 },
-    );
+    return apiErrorResponse(e);
   }
 }

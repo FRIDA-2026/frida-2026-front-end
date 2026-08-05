@@ -1,4 +1,5 @@
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 
 export async function deleteDatasetService(
   datasetId: number,
@@ -29,10 +30,8 @@ export async function deleteDatasetService(
         throw new Error('Session expired. Please log in again.');
       }
 
-      if (error?.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
+      if (isNetworkError(error)) {
+        throw new Error(CONNECTION_ERROR_MESSAGE);
       }
 
       if (error?.kind === 'http' && error?.status === 404) {

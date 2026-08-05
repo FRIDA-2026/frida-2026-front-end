@@ -1,6 +1,7 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 
 export default async function UploadDatasetImage(
   datasetId: number,
@@ -21,10 +22,8 @@ export default async function UploadDatasetImage(
       throw new Error('You must be logged in to perform this action.');
     }
 
-    if (e instanceof ApiServerError && e.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
+    if (isNetworkError(e)) {
+      throw new Error(CONNECTION_ERROR_MESSAGE);
     }
 
     throw new Error('Dataset creation failed. Please try again later.');

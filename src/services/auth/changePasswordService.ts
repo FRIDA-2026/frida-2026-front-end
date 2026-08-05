@@ -2,6 +2,7 @@
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
 import { changePasswordSchema } from '@/schemas/auth/changePasswordSchema';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 import z from 'zod';
 
 export async function changePasswordRequest(
@@ -15,12 +16,10 @@ export async function changePasswordRequest(
     });
   } catch (e) {
     if (e instanceof ApiServerError) {
-      if (e.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
+      if (isNetworkError(e)) {
+        throw new Error(CONNECTION_ERROR_MESSAGE);
       }
-      if (e.kind === 'http' && e.status === 401) {
+      if (e.status === 401) {
         throw new Error('Authentication failed. Please try again.');
       }
     }

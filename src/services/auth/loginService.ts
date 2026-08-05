@@ -3,6 +3,7 @@
 import { loginSchema } from '@/schemas/auth/loginSchema';
 import type { LoginResponse } from '@/models/LoginResponse';
 import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 import type { z } from 'zod';
 
 export async function loginRequest(
@@ -17,12 +18,10 @@ export async function loginRequest(
     });
   } catch (e) {
     if (e instanceof ApiServerError) {
-      if (e.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
+      if (isNetworkError(e)) {
+        throw new Error(CONNECTION_ERROR_MESSAGE);
       }
-      if (e.kind === 'http' && e.status === 401) {
+      if (e.status === 401) {
         throw new Error('Authentication failed. Please try again.');
       }
     }

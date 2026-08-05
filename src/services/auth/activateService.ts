@@ -1,6 +1,7 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 
 export async function activateRequest(token: string): Promise<void> {
   try {
@@ -13,10 +14,8 @@ export async function activateRequest(token: string): Promise<void> {
     });
   } catch (error) {
     if (error instanceof ApiServerError) {
-      if (error.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
+      if (isNetworkError(error)) {
+        throw new Error(CONNECTION_ERROR_MESSAGE);
       }
       if (
         error.kind === 'http' &&

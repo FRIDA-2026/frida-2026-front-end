@@ -2,6 +2,7 @@
 
 import { updateUserSchema } from '@/schemas/auth/updateUserSchema';
 import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 import type { z } from 'zod';
 
 export async function updateUserRequest(
@@ -19,10 +20,8 @@ export async function updateUserRequest(
     if (e instanceof ApiServerError && e.kind === 'auth') {
       throw new Error('You must be logged in to perform this action.');
     }
-    if (e instanceof ApiServerError && e.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
+    if (isNetworkError(e)) {
+      throw new Error(CONNECTION_ERROR_MESSAGE);
     }
     throw new Error('User update failed. Please try again later.');
   }

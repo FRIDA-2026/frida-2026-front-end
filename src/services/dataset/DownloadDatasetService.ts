@@ -1,10 +1,12 @@
+import { CONNECTION_ERROR_MESSAGE } from '@/lib/http/messages';
+
 export async function downloadDatasetService(datasetId: number) {
   let response: Response;
 
   try {
     response = await fetch(`/api/datasets/${datasetId}/download`);
   } catch {
-    throw new Error('Unable to connect to the server. Please try again later.');
+    throw new Error(CONNECTION_ERROR_MESSAGE);
   }
 
   if (!response.ok) {

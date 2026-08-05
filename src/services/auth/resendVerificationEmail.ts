@@ -1,6 +1,7 @@
 'use server';
 
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 
 export async function resendVerificationEmail(email: string) {
   try {
@@ -12,10 +13,8 @@ export async function resendVerificationEmail(email: string) {
     });
     return true;
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
+    if (isNetworkError(e)) {
+      throw new Error(CONNECTION_ERROR_MESSAGE);
     }
     throw new Error('Unable to resend the email. Please try again later.');
   }

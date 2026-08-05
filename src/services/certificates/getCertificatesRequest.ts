@@ -1,6 +1,7 @@
 'use server';
 
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { CertificateFilters } from '@/schemas/certificates/certificateFilterSchema';
 
@@ -38,12 +39,8 @@ export async function getCertificatesByDatasetRequest(
     );
     return response;
   } catch (error) {
-    if (error instanceof ApiServerError) {
-      if (error.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
-      }
+    if (isNetworkError(error)) {
+      throw new Error(CONNECTION_ERROR_MESSAGE);
     }
     throw new Error('Failed to fetch certificates. Please try again later.');
   }
