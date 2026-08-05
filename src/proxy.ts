@@ -1,25 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clearSessionAndRedirect } from './lib/auth/proxyHelper';
+import { getAllowedRoles, isPublicRoute } from './lib/auth/routeAccess';
 import { StoredCookies } from './models/auth/StoredCookies';
 import { refreshTokens } from './services/auth/refreshTokenService';
 
-const PROTECTED_ROUTES = {
-  '/admin': ['ADMIN'],
-  '/account': ['CLIENT', 'ADMIN'],
-  '/datasets': ['CLIENT', 'ADMIN'],
-  '/certificates': ['CLIENT', 'ADMIN'],
-};
-
-const NON_SESSIONED_ROUTES = [
-  '/login',
-  '/register',
-  '/activate',
-  '/recovery',
-  '/recovery/reset-password',
-];
+// JWT payloads are base64url-encoded; decode the exp claim to detect expiry
+// without verifying the signature (the backend remains the source of truth)
+function isAccessTokenExpired(token: string | undefined): boolean {
+  if (!token) return false;
+  try {
+    const payloadBase64 = (token.split('.')[1] ?? '')
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+    const payload = JSON.parse(atob(payloadBase64)) as { exp?: number };
+    return (
+      typeof payload.exp === 'number' &&
+      payload.exp * 1000 <= Date.now() + 10_000
+    );
+  } catch {
+    // Undecodable token: force the refresh flow so the session recovers or ends
+    return true;
+  }
+}
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+
+  // Public assets (public/ folder) are served without a session
+  if (
+    /\.(?:svg|png|jpe?g|gif|webp|ico|txt|xml|webmanifest|woff2?)$/.test(path)
+  ) {
+    return NextResponse.next();
+  }
 
   // Extract current auth state from cookies
   const initialAccessToken = request.cookies.get(
@@ -28,19 +40,22 @@ export async function proxy(request: NextRequest) {
   const refreshToken = request.cookies.get(StoredCookies.refresh_token)?.value;
   const initialRole = request.cookies.get(StoredCookies.role)?.value;
 
-  const isNonSessionedRoute = NON_SESSIONED_ROUTES.includes(path);
-  const allowedRoles = Object.entries(PROTECTED_ROUTES).find(([route]) =>
-    path.startsWith(route),
-  )?.[1];
+  const isPublic = isPublicRoute(path);
+  const allowedRoles = getAllowedRoles(path);
 
-  // Prevent logged-in users from accessing auth pages
-  if (initialAccessToken && isNonSessionedRoute) {
+  // Logged-in users don't see auth pages
+  if (initialAccessToken && isPublic) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
-  // Trigger token refresh if access token expired but refresh token is valid
-  const needsRefresh = !initialAccessToken && !!refreshToken;
+  // Trigger token refresh when the access token is missing or expired
+  const needsRefresh =
+    !!refreshToken &&
+    (!initialAccessToken || isAccessTokenExpired(initialAccessToken));
   const refreshData = needsRefresh ? await refreshTokens(refreshToken) : null;
+
+  // A refresh attempt that failed means the session is no longer valid
+  const sessionValid = !needsRefresh || !!refreshData;
 
   // Resolve the actual tokens to be used in this request
   const finalAccessToken = refreshData
@@ -48,14 +63,15 @@ export async function proxy(request: NextRequest) {
     : initialAccessToken;
   const finalRole = refreshData ? refreshData.role : initialRole;
 
-  // Enforce route protection and role validation
-  if (allowedRoles) {
-    if (!finalAccessToken) {
+  // Every non-public route requires a valid session
+  if (!isPublic) {
+    if (!sessionValid || !finalAccessToken) {
       return clearSessionAndRedirect(request, path);
     }
 
-    if (!finalRole || !allowedRoles.includes(finalRole)) {
-      return NextResponse.redirect(new URL('/', request.url));
+    // Role-restricted routes: hide existence from users without access
+    if (allowedRoles && (!finalRole || !allowedRoles.includes(finalRole))) {
+      return NextResponse.rewrite(new URL('/404', request.url));
     }
   }
 

@@ -1,9 +1,10 @@
 import AnonymizationForm from './AnonymizationForm';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
 import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { getMe } from '@/services/user/getMe';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
-import { notFound, redirect } from 'next/navigation';
+import { guardAuthError } from '@/lib/nav/guardAuthError';
+import { notFound } from 'next/navigation';
 import type { User } from '@/models/user';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
@@ -26,11 +27,7 @@ export default async function AnonymizationPage(props: { params: Params }) {
       getDatasetById(datasetId),
     ]);
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'auth') {
-      redirect('/login');
-    }
-
-    throw e;
+    guardAuthError(e);
   }
 
   if (!dataset || dataset.uploaded_by.id !== currentUser.id) {

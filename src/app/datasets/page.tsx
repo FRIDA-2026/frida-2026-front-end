@@ -2,6 +2,7 @@ import { DatasetCard } from '@/components/pages/datasets/list/DatasetCard';
 import { DatasetControls } from '@/components/pages/datasets/list/DatasetControls';
 import { Button } from '@/components/ui/shadcn/button';
 import { getDatasetsService } from '@/services/dataset/getDatasetsService';
+import { guardAuthError } from '@/lib/nav/guardAuthError';
 import { ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -23,13 +24,19 @@ export default async function DatasetsPage({
 
   const targetStatus = currentView === 'all' ? 'processed' : undefined;
 
-  const data = await getDatasetsService(
-    limit,
-    offset,
-    currentSearch,
-    currentView,
-    targetStatus,
-  );
+  let data: Awaited<ReturnType<typeof getDatasetsService>>;
+
+  try {
+    data = await getDatasetsService(
+      limit,
+      offset,
+      currentSearch,
+      currentView,
+      targetStatus,
+    );
+  } catch (error) {
+    guardAuthError(error);
+  }
   const datasets = data.items || [];
   const total = data.total || 0;
   const totalPages = Math.ceil(total / limit);

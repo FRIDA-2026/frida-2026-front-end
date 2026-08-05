@@ -1,10 +1,9 @@
 import { listUsers } from '@/services/data-table/usersService';
 import type { User } from '@/models/user';
 import { TableWrapper } from '@/components/pages/userManagement/data-table/table-wrapper';
-import { redirect } from 'next/navigation';
 import type { UserListPageProps } from '@/models/UserListPageProps';
 import { asString, asNumber } from '@/services/data-table/params';
-import { ApiServerError } from '@/lib/apiServerFetch';
+import { guardAuthError } from '@/lib/nav/guardAuthError';
 import { Suspense } from 'react';
 
 export default async function UserListPage({
@@ -33,10 +32,7 @@ export default async function UserListPage({
       order: sort === 'asc' || sort === 'desc' ? sort : undefined,
     });
   } catch (error) {
-    if (error instanceof ApiServerError && error.kind === 'auth') {
-      redirect('/login');
-    }
-    throw error;
+    guardAuthError(error);
   }
 
   return (

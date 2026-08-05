@@ -1,11 +1,12 @@
 'use client';
 
-import { flushSync } from "react-dom";
+import { flushSync } from 'react-dom';
 
 import { handleLogout } from '@/actions/auth/handleLogout';
 import { apiClientFetch } from '@/lib/apiClientFetch';
 import type { User } from '@/models/user';
 import { usePathname, useRouter } from 'next/navigation';
+import { PUBLIC_ROUTES } from '@/lib/auth/routeAccess';
 import {
   createContext,
   useCallback,
@@ -27,7 +28,13 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({ children, initialAuthenticated = false }: { children: ReactNode; initialAuthenticated?: boolean }) {
+export function AuthProvider({
+  children,
+  initialAuthenticated = false,
+}: {
+  children: ReactNode;
+  initialAuthenticated?: boolean;
+}) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialAuthenticated);
   const [authResolved, setAuthResolved] = useState<boolean>(false);
@@ -36,6 +43,8 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
   const pathname = usePathname();
 
   const fetchUser = useCallback(async () => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     try {
       const data = await apiClientFetch<User | null>('/api/me', {
         method: 'GET',
@@ -51,6 +60,8 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
     } finally {
       setIsLoading(false);
       setAuthResolved(true);
+      authResolvedRef.current = true;
+      fetchingRef.current = false;
     }
   }, []);
 
@@ -60,16 +71,29 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
   }, []);
 
   useEffect(() => {
-    const publicRoutes = ['/login', '/register', '/activate'];
-
-    if (publicRoutes.includes(pathname) && user !== null) {
-      setUser(null);
-      router.refresh();
+    if (PUBLIC_ROUTES.includes(pathname as (typeof PUBLIC_ROUTES)[number])) {
+      if (userRef.current !== null) {
+        setUser(null);
+        router.refresh();
+      }
+      return;
     }
-  }, [pathname, user, router]);
+
+    // Retry a failed user fetch on the next navigation, recovering the UI
+    // without requiring a full reload (F5)
+    if (
+      userRef.current === null &&
+      authResolvedRef.current &&
+      !fetchingRef.current
+    ) {
+      fetchUser();
+    }
+  }, [pathname, fetchUser, router]);
 
   const userRef = useRef(user);
   userRef.current = user;
+  const fetchingRef = useRef(false);
+  const authResolvedRef = useRef(false);
 
   useEffect(() => {
     fetchUser();
