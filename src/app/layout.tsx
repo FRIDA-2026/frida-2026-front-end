@@ -44,7 +44,7 @@ export default async function RootLayout({
               <div className="h-screen flex overflow-hidden">
                 <SideBar />
 
-                <main className="flex flex-col items-center flex-1 overflow-y-auto my-8">
+                <main className="flex flex-col items-center flex-1 overflow-y-auto py-8">
                   <div className="w-full min-h-full max-w-7xl px-5 pb-5 shrink-0">
                     {children}
                   </div>
