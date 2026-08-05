@@ -33,29 +33,8 @@ export type Strategy =
   | 'k_anonymity'
   | 'differential_privacy';
 
-/** Confidence of a heuristic recommendation. */
-export type Confidence = 'high' | 'medium' | 'low';
-
 /** Parameter values of a strategy. */
 export type StrategyParams = Record<string, number>;
-
-/** Lifecycle status of a background task. */
-export type TaskStatus =
-  | 'PENDING'
-  | 'STARTED'
-  | 'SUCCESS'
-  | 'FAILURE'
-  | 'RETRY'
-  | 'REVOKED';
-
-/** Pipeline stage of a background task, reported through the task metadata. */
-export type TaskStage =
-  | 'queued'
-  | 'validating'
-  | 'processing'
-  | 'anonymizing'
-  | 'saving'
-  | 'complete';
 
 /** Multipart form data for POST /datasets/{id}/upload. The file is sent under the field name "file". */
 export type UploadDatasetRequest = FormData;
@@ -94,34 +73,6 @@ export type DownloadDatasetRequest = {
 
 /** Binary file response of GET /datasets/{id}/download. The file name comes from the Content-Disposition header. */
 export type DownloadDatasetResponse = Blob;
-
-/** Request body of POST /datasets/{id}/recommend. */
-export interface RecommendRequest {
-  /** Columns the user selected for anonymization. */
-  columns: string[];
-  /** Profile that supplies the parameter mapping for the recommendations. */
-  profile_id: number;
-}
-
-/** Recommendation for a single column. */
-export interface ColumnRecommendation {
-  /** Column the recommendation applies to. */
-  column: string;
-  /** Recommended strategy, or null when the column could not be classified. */
-  suggested_strategy: Strategy | null;
-  /** Confidence of the classification, or null for unclassified columns. */
-  confidence: Confidence | null;
-  /** Strategy parameters derived from the profile, or null for unclassified columns. */
-  params: StrategyParams | null;
-  /** Human-readable reason, present only when suggested_strategy is null. */
-  reason?: string;
-}
-
-/** Response of POST /datasets/{id}/recommend. */
-export interface RecommendResponse {
-  /** One entry per requested column, in the same order as the request. */
-  recommendations: ColumnRecommendation[];
-}
 
 /** Manual strategy assignment for one column, replacing the recommendation. */
 export interface ColumnOverride {
@@ -171,116 +122,8 @@ export interface PrivacyProfile {
   is_active: boolean;
 }
 
-/** Request body of POST /profiles. */
-export interface CreateProfileRequest {
-  /** Human-readable name. */
-  name: string;
-  /** Privacy level; required for regular profiles. */
-  level: PrivacyLevel;
-  /** Default parameters per strategy. */
-  strategy_params: Partial<Record<Strategy, StrategyParams>>;
-  /** Admin only; marks the profile as a system profile when true. */
-  is_builtin?: boolean;
-}
-
-/** Request body of PUT /profiles/{id}. */
-export type UpdateProfileRequest = CreateProfileRequest;
-
-/** Response of GET /profiles and GET /profiles/builtin. */
+/** Response of GET /profiles. */
 export type ProfileListResponse = PrivacyProfile[];
 
 /** Response of GET /profiles/{id}. */
 export type ProfileResponse = PrivacyProfile;
-
-/** Response of POST /profiles. */
-export type CreateProfileResponse = PrivacyProfile;
-
-/** Response of PUT /profiles/{id}. */
-export type UpdateProfileResponse = PrivacyProfile;
-
-/** Response of DELETE /profiles/{id}. The endpoint responds with 204 No Content. */
-export type DeleteProfileResponse = void;
-
-/** Request body of POST /profiles/expert. */
-export interface ExpertProfileRequest {
-  /** Human-readable name of the expert profile. */
-  name: string;
-  /** Per-strategy parameters; expert profiles have no level. */
-  strategy_params: Partial<Record<Strategy, StrategyParams>>;
-}
-
-/** Response of POST /profiles/expert. */
-export interface ExpertProfileResponse {
-  /** Identifier of the created expert profile. */
-  profile_id: number;
-}
-
-/** Definition of a privacy level shown in the segmented control. */
-export interface ProfileLevel {
-  /** Identifier of the privacy level. */
-  level: PrivacyLevel;
-  /** Display label for the segmented control. */
-  label: string;
-  /** Short description of the trade-off for this level. */
-  description: string;
-  /** Parameters per strategy for this level. */
-  strategy_params: Partial<Record<Strategy, StrategyParams>>;
-}
-
-/** Response of GET /profiles/levels. */
-export type ProfileLevelsResponse = ProfileLevel[];
-
-/** Parameter schema of a strategy, used to build the override form. */
-export interface StrategyParamSchema {
-  /** Parameter name as accepted by the backend. */
-  name: string;
-  /** Expected value type of the parameter (for example number). */
-  type: string;
-  /** Whether the parameter must be provided. */
-  required: boolean;
-  /** Human-readable description shown in the override panel. */
-  description: string;
-  /** Optional numeric bounds for validation (for example { min: 0, max: 1 }). */
-  constraints?: Record<string, number>;
-}
-
-/** Description of an available strategy. */
-export interface StrategySchema {
-  /** Strategy identifier in snake_case. */
-  name: Strategy;
-  /** Human-readable label. */
-  display_name: string;
-  /** Short description of what the strategy does. */
-  description: string;
-  /** Parameter schemas used to build the override form. */
-  params: StrategyParamSchema[];
-}
-
-/** Response of GET /anonymization/algorithms. */
-export type StrategiesResponse = StrategySchema[];
-
-/** Progress metadata of a background task. */
-export interface TaskMetaData {
-  /** Progress percentage, 0 to 100. */
-  progress?: number;
-  /** Current pipeline stage. */
-  stage?: TaskStage;
-  /** Dataset being processed. */
-  dataset_id?: number;
-  /** Size of the file in megabytes. */
-  file_size_mb?: number;
-}
-
-/** Response of GET /tasks/{id}. */
-export interface TaskResponse {
-  /** Identifier of the background task. */
-  task_id: string;
-  /** Type of the background task (for example process_dataset). */
-  task_type: string;
-  /** Lifecycle status of the task. */
-  status: TaskStatus;
-  /** Progress metadata populated while the task runs. */
-  meta_data?: TaskMetaData;
-  /** Failure message, present only when status is FAILURE. */
-  error_message?: string | null;
-}
