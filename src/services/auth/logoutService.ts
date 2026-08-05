@@ -1,7 +1,11 @@
 'use server';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  LOGOUT_FAILED_MESSAGE,
+} from '@/lib/http/messages';
 
 export async function logoutRequest(_refreshToken: string): Promise<void> {
   try {
@@ -14,6 +18,6 @@ export async function logoutRequest(_refreshToken: string): Promise<void> {
     if (isNetworkError(error)) {
       throw new Error(CONNECTION_ERROR_MESSAGE);
     }
-    throw new Error('Logout failed. Please try again later.');
+    throw new Error(LOGOUT_FAILED_MESSAGE);
   }
 }

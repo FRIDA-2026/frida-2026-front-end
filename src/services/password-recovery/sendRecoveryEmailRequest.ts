@@ -1,7 +1,11 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  EMAIL_SEND_FAILED_MESSAGE,
+} from '@/lib/http/messages';
 
 export async function sendRecoveryEmailRequest(email: string): Promise<void> {
   try {
@@ -18,6 +22,6 @@ export async function sendRecoveryEmailRequest(email: string): Promise<void> {
         throw new Error(CONNECTION_ERROR_MESSAGE);
       }
     }
-    throw new Error('Unable to send the email. Please try again later.');
+    throw new Error(EMAIL_SEND_FAILED_MESSAGE);
   }
 }

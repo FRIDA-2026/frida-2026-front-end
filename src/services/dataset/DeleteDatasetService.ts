@@ -1,5 +1,39 @@
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  DATASET_DELETE_FAILED_MESSAGE,
+  DATASET_DELETE_INVALID_PASSWORD_MESSAGE,
+  DATASET_DELETE_PASSWORD_REQUIRED_MESSAGE,
+  DATASET_NOT_FOUND_OR_DELETED_MESSAGE,
+  SESSION_EXPIRED_SHORT_MESSAGE,
+} from '@/lib/http/messages';
+import { isNetworkError } from '@/lib/http/errors';
+
+function mapDeleteDatasetError(error: unknown): Error {
+  if (error instanceof ApiServerError) {
+    if (error.status === 422) {
+      return new Error(DATASET_DELETE_PASSWORD_REQUIRED_MESSAGE);
+    }
+
+    if (error.status === 401) {
+      return new Error(DATASET_DELETE_INVALID_PASSWORD_MESSAGE);
+    }
+
+    if (error.kind === 'auth') {
+      return new Error(SESSION_EXPIRED_SHORT_MESSAGE);
+    }
+
+    if (isNetworkError(error)) {
+      return new Error(CONNECTION_ERROR_MESSAGE);
+    }
+
+    if (error.kind === 'http' && error.status === 404) {
+      return new Error(DATASET_NOT_FOUND_OR_DELETED_MESSAGE);
+    }
+  }
+
+  return new Error(DATASET_DELETE_FAILED_MESSAGE);
+}
 
 export async function deleteDatasetService(
   datasetId: number,
@@ -17,28 +51,6 @@ export async function deleteDatasetService(
 
     return response;
   } catch (error: unknown) {
-    if (error instanceof ApiServerError) {
-      if (error?.status === 422) {
-        throw new Error('Verify your password and try again.');
-      }
-
-      if (error?.status === 401) {
-        throw new Error('Incorrect password.');
-      }
-
-      if (error?.kind === 'auth') {
-        throw new Error('Session expired. Please log in again.');
-      }
-
-      if (isNetworkError(error)) {
-        throw new Error(CONNECTION_ERROR_MESSAGE);
-      }
-
-      if (error?.kind === 'http' && error?.status === 404) {
-        throw new Error('Dataset not found or already deleted.');
-      }
-    }
-
-    throw new Error('Failed to delete the dataset. Please try again later.');
+    throw mapDeleteDatasetError(error);
   }
 }

@@ -1,13 +1,15 @@
 'use server';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  CERTIFICATES_FETCH_FAILED_MESSAGE,
+} from '@/lib/http/messages';
+import { isNetworkError } from '@/lib/http/errors';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { CertificateFilters } from '@/schemas/certificates/certificateFilterSchema';
 
-export async function getCertificatesByDatasetRequest(
-  filters: CertificateFilters,
-): Promise<GetCertificatesByDatasetResponse> {
+function buildCertificatesQuery(filters: CertificateFilters): string {
   const searchParams = new URLSearchParams({
     limit: String(filters.per_page),
     page: String(filters.page),
@@ -26,7 +28,13 @@ export async function getCertificatesByDatasetRequest(
     searchParams.set('algorithm', filters.algorithm);
   }
 
-  const endpoint = `/api/v1/certificates/by-dataset?${searchParams.toString()}`;
+  return searchParams.toString();
+}
+
+export async function getCertificatesByDatasetRequest(
+  filters: CertificateFilters,
+): Promise<GetCertificatesByDatasetResponse> {
+  const endpoint = `/api/v1/certificates/by-dataset?${buildCertificatesQuery(filters)}`;
 
   try {
     const response: GetCertificatesByDatasetResponse = await apiServerFetch(
@@ -42,6 +50,6 @@ export async function getCertificatesByDatasetRequest(
     if (isNetworkError(error)) {
       throw new Error(CONNECTION_ERROR_MESSAGE);
     }
-    throw new Error('Failed to fetch certificates. Please try again later.');
+    throw new Error(CERTIFICATES_FETCH_FAILED_MESSAGE);
   }
 }

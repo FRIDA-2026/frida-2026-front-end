@@ -1,6 +1,6 @@
-import { CONNECTION_ERROR_MESSAGE } from './messages';
+import { CONNECTION_ERROR_MESSAGE, SESSION_EXPIRED_MESSAGE } from './messages';
 
-export { CONNECTION_ERROR_MESSAGE } from './messages';
+export { CONNECTION_ERROR_MESSAGE, SESSION_EXPIRED_MESSAGE } from './messages';
 
 export class ApiServerError extends Error {
   kind: 'http' | 'network' | 'auth';
@@ -50,29 +50,49 @@ type ApiErrorLike = {
   message?: unknown;
 };
 
+function apiErrorFromUnknown(error: unknown): ApiErrorLike | null {
+  if (error && typeof error === 'object') {
+    const e = error as ApiErrorLike;
+    if (
+      e.kind === 'network' ||
+      e.kind === 'http' ||
+      e.kind === 'auth' ||
+      typeof e.status === 'number'
+    ) {
+      return e;
+    }
+  }
+  return null;
+}
+
+function overrideOrMessage(
+  e: ApiErrorLike,
+  overrides: { byStatus?: Record<number, string> },
+  fallback: string,
+): string {
+  if (typeof e.status === 'number' && overrides.byStatus?.[e.status]) {
+    return overrides.byStatus[e.status];
+  }
+  if (typeof e.message === 'string' && e.message) {
+    return e.message;
+  }
+  return fallback;
+}
+
 export function resolveApiErrorMessage(
   error: unknown,
   fallback: string,
   overrides: { byStatus?: Record<number, string> } = {},
 ): string {
-  if (error && typeof error === 'object') {
-    const e = error as ApiErrorLike;
-    const isApiError =
-      e.kind === 'network' ||
-      e.kind === 'http' ||
-      e.kind === 'auth' ||
-      typeof e.status === 'number';
-
-    if (isApiError) {
-      if (e.kind === 'network') return CONNECTION_ERROR_MESSAGE;
-      if (e.kind === 'auth') {
-        return 'Your session has expired. Please log in again.';
-      }
-      if (typeof e.status === 'number' && overrides.byStatus?.[e.status]) {
-        return overrides.byStatus[e.status];
-      }
-      if (typeof e.message === 'string' && e.message) return e.message;
-    }
+  const e = apiErrorFromUnknown(error);
+  if (!e) {
+    return fallback;
   }
-  return fallback;
+  if (e.kind === 'network') {
+    return CONNECTION_ERROR_MESSAGE;
+  }
+  if (e.kind === 'auth') {
+    return SESSION_EXPIRED_MESSAGE;
+  }
+  return overrideOrMessage(e, overrides, fallback);
 }

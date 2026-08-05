@@ -1,7 +1,12 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { isNetworkError } from '@/lib/http/errors';
+import {
+  ACCOUNT_ACTIVATION_FAILED_MESSAGE,
+  ACCOUNT_ALREADY_ACTIVATED_MESSAGE,
+  CONNECTION_ERROR_MESSAGE,
+} from '@/lib/http/messages';
 
 export async function activateRequest(token: string): Promise<void> {
   try {
@@ -21,11 +26,9 @@ export async function activateRequest(token: string): Promise<void> {
         error.kind === 'http' &&
         (error.status === 400 || error.status === 404)
       ) {
-        throw new Error(
-          'Your account is already activated or the token is invalid.',
-        );
+        throw new Error(ACCOUNT_ALREADY_ACTIVATED_MESSAGE);
       }
     }
-    throw new Error('Account activation failed. Please try again later.');
+    throw new Error(ACCOUNT_ACTIVATION_FAILED_MESSAGE);
   }
 }

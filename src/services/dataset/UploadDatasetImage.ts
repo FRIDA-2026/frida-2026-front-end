@@ -1,7 +1,12 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  DATASET_CREATION_FAILED_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+} from '@/lib/http/messages';
 
 export default async function UploadDatasetImage(
   datasetId: number,
@@ -19,13 +24,13 @@ export default async function UploadDatasetImage(
     });
   } catch (e) {
     if (e instanceof ApiServerError && e.kind === 'auth') {
-      throw new Error('You must be logged in to perform this action.');
+      throw new Error(UNAUTHENTICATED_MESSAGE);
     }
 
     if (isNetworkError(e)) {
       throw new Error(CONNECTION_ERROR_MESSAGE);
     }
 
-    throw new Error('Dataset creation failed. Please try again later.');
+    throw new Error(DATASET_CREATION_FAILED_MESSAGE);
   }
 }

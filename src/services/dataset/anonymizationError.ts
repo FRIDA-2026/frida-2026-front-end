@@ -1,13 +1,16 @@
 import { ApiServerError } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+} from '@/lib/http/messages';
 
 export function resolveAnonymizationError(
   e: unknown,
   fallbackMessage: string,
 ): never {
   if (e instanceof ApiServerError) {
-    if (e.kind === 'auth')
-      throw new Error('You must be logged in to perform this action.');
+    if (e.kind === 'auth') throw new Error(UNAUTHENTICATED_MESSAGE);
 
     if (isNetworkError(e)) {
       throw new Error(CONNECTION_ERROR_MESSAGE);

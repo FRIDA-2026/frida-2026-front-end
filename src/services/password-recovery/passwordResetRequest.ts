@@ -1,7 +1,11 @@
 'use server';
 
 import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { isNetworkError } from '@/lib/http/errors';
+import {
+  CONNECTION_ERROR_MESSAGE,
+  PASSWORD_UPDATE_FAILED_MESSAGE,
+} from '@/lib/http/messages';
 
 export async function passwordResetRequest(
   token: string,
@@ -26,6 +30,6 @@ export async function passwordResetRequest(
         throw new Error(CONNECTION_ERROR_MESSAGE);
       }
     }
-    throw new Error('Password update failed. Please try again later.');
+    throw new Error(PASSWORD_UPDATE_FAILED_MESSAGE);
   }
 }
