@@ -82,13 +82,16 @@ export interface ColumnOverride {
   params: StrategyParams;
 }
 
-/** Request body of POST /datasets/{id}/anonymize-with-profile. */
+/**
+ * Request body of POST /datasets/{id}/anonymize-with-profile.
+ * Used by guided mode only; expert mode keeps the existing manual submit flow.
+ */
 export interface AnonymizeWithProfileRequest {
   /** Columns to anonymize; every column must resolve to a strategy. */
   columns: string[];
-  /** Profile to apply, built-in or expert. */
+  /** Built-in profile of the selected level; the backend applies its pre-defined params. */
   profile_id: number;
-  /** Manual per-column overrides keyed by column name. */
+  /** Optional per-column tweaks on top of the profile params. */
   overrides: Record<string, ColumnOverride>;
 }
 
