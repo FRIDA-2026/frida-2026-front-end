@@ -1,9 +1,9 @@
 'use client';
 
-import { flushSync } from "react-dom";
+import { flushSync } from 'react-dom';
 
 import { handleLogout } from '@/actions/auth/handleLogout';
-import { apiClientFetch } from '@/lib/apiClientFetch';
+import { apiClientFetch, ApiClientError } from '@/lib/apiClientFetch';
 import type { User } from '@/models/user';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -21,13 +21,19 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<User | null>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({ children, initialAuthenticated = false }: { children: ReactNode; initialAuthenticated?: boolean }) {
+export function AuthProvider({
+  children,
+  initialAuthenticated = false,
+}: {
+  children: ReactNode;
+  initialAuthenticated?: boolean;
+}) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialAuthenticated);
   const [authResolved, setAuthResolved] = useState<boolean>(false);
@@ -35,7 +41,7 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
   const router = useRouter();
   const pathname = usePathname();
 
-  const fetchUser = useCallback(async () => {
+  const fetchUser = useCallback(async (): Promise<User | null> => {
     try {
       const data = await apiClientFetch<User | null>('/api/me', {
         method: 'GET',
@@ -46,8 +52,14 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
         },
       });
       setUser(data);
-    } catch {
-      setUser(null);
+      return data;
+    } catch (error) {
+      // /api/me only answers 401 when the refresh token is also invalid; a
+      // network/5xx failure must not blank a still-valid session.
+      if (error instanceof ApiClientError && error.status === 401) {
+        setUser(null);
+      }
+      return null;
     } finally {
       setIsLoading(false);
       setAuthResolved(true);
@@ -71,19 +83,38 @@ export function AuthProvider({ children, initialAuthenticated = false }: { child
   const userRef = useRef(user);
   userRef.current = user;
 
+  // Re-entrancy guard: /api/me can itself answer 401 and dispatch auth:expire
+  // again while we are already verifying. Without this, a dead session loops.
+  const verifyingRef = useRef(false);
+
   useEffect(() => {
+    // Re-fetch on every navigation: AuthProvider mounts once at app load (often
+    // logged out), so without this the sidebar user stays empty after a
+    // client-side login/logout redirect until a full reload.
     fetchUser();
-    const handleAuthExpire = () => {
-      // Only refresh if a user session existed — without this guard,
-      // a 401 from /api/me on a logged-out 404 page triggers an infinite refresh loop
+    const handleAuthExpire = async () => {
+      // Only act if a user session existed: without this guard, a 401 from
+      // /api/me on a logged-out 404 page would loop forever.
       if (!userRef.current) return;
-      setUser(null);
-      router.refresh();
+      if (verifyingRef.current) return;
+
+      verifyingRef.current = true;
+      try {
+        // A stale 401 (e.g. token rotated mid-flight) does not mean the session
+        // is dead; /api/me recovers it. Blank the sidebar only when /api/me
+        // confirms the session is gone, then re-render so guarded pages redirect.
+        const confirmed = await fetchUser();
+        if (!confirmed) {
+          router.refresh();
+        }
+      } finally {
+        verifyingRef.current = false;
+      }
     };
 
     window.addEventListener('auth:expire', handleAuthExpire);
     return () => window.removeEventListener('auth:expire', handleAuthExpire);
-  }, [fetchUser, router]);
+  }, [fetchUser, router, pathname]);
 
   const contextValue = useMemo(
     () => ({
