@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
-import SideBarBase from './pieces/SideBarBase';
-import SideBarItem from './pieces/SideBarItem';
+import SideBarBase from './SideBarBase';
+import SideBarItem from './SideBarItem';
+import SideBarUser from './SideBarUser';
 import { getCookie } from '@/lib/auth/getCookie';
 import { StoredCookies } from '@/models/auth/StoredCookies';
 
@@ -12,7 +13,7 @@ function SideBarContent({ role }: { role: string | null }) {
   const usersIcon = '/navbar/user-svgrepo-com.svg';
 
   return (
-    <SideBarBase>
+    <SideBarBase footer={<SideBarUser />}>
       <SideBarItem label="Home" altText="home" iconPath={homeIcon} route="/" />
       <SideBarItem
         label="Datasets"
