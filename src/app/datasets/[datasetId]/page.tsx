@@ -6,13 +6,16 @@ import { notFound } from 'next/navigation';
 
 type Params = Promise<{ datasetId: string }>;
 
-export default async function DatasetPage(props: { params: Params }) {
-  const params = await props.params;
-  const datasetId = Number(params.datasetId);
-
+function validateDatasetId(datasetId: number): number {
   if (!Number.isInteger(datasetId) || datasetId <= 0) {
     notFound();
   }
+  return datasetId;
+}
+
+export default async function DatasetPage(props: { params: Params }) {
+  const params = await props.params;
+  const datasetId = validateDatasetId(Number(params.datasetId));
 
   let dataset: GetDatasetResponse | null;
 
@@ -26,5 +29,5 @@ export default async function DatasetPage(props: { params: Params }) {
     notFound();
   }
 
-  return <DatasetView dataset={dataset as GetDatasetResponse} />;
+  return <DatasetView dataset={dataset} />;
 }

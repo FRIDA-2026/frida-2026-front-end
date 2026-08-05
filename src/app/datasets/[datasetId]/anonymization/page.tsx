@@ -10,34 +10,36 @@ import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
-export default async function AnonymizationPage(props: { params: Params }) {
-  const params = await props.params;
-  const datasetId = Number(params.datasetId);
-
+function validateDatasetId(datasetId: number): number {
   if (!Number.isInteger(datasetId) || datasetId <= 0) {
     notFound();
   }
+  return datasetId;
+}
 
-  let currentUser: Pick<User, 'id'>;
-  let dataset: GetDatasetResponse | null;
+async function loadAnonymizationContext(datasetId: number) {
+  const [currentUser, dataset] = await Promise.all([
+    getMe(),
+    getDatasetById(datasetId),
+  ]);
+  return { currentUser, dataset };
+}
 
-  try {
-    [currentUser, dataset] = await Promise.all([
-      getMe(),
-      getDatasetById(datasetId),
-    ]);
-  } catch (e) {
-    guardAuthError(e);
-  }
-
-  if (!dataset || dataset.uploaded_by.id !== currentUser.id) {
+function assertOwnership(context: {
+  currentUser: Pick<User, 'id'>;
+  dataset: GetDatasetResponse | null;
+}) {
+  if (
+    !context.dataset ||
+    context.dataset.uploaded_by.id !== context.currentUser.id
+  ) {
     notFound();
   }
+}
 
-  let initialAlgorithms: AnonymizationAlgorithm[] = [];
-
+async function fetchAnonymizationAlgorithms() {
   try {
-    initialAlgorithms = await apiServerFetch<AnonymizationAlgorithm[]>(
+    return await apiServerFetch<AnonymizationAlgorithm[]>(
       '/api/v1/anonymization/algorithms',
       {
         method: 'GET',
@@ -46,8 +48,28 @@ export default async function AnonymizationPage(props: { params: Params }) {
       },
     );
   } catch {
-    initialAlgorithms = [];
+    return [];
   }
+}
+
+export default async function AnonymizationPage(props: { params: Params }) {
+  const params = await props.params;
+  const datasetId = validateDatasetId(Number(params.datasetId));
+
+  let context: {
+    currentUser: Pick<User, 'id'>;
+    dataset: GetDatasetResponse | null;
+  };
+
+  try {
+    context = await loadAnonymizationContext(datasetId);
+  } catch (error) {
+    guardAuthError(error);
+  }
+
+  assertOwnership(context);
+
+  const initialAlgorithms = await fetchAnonymizationAlgorithms();
 
   return (
     <AnonymizationForm

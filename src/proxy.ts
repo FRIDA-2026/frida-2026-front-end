@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { clearSessionAndRedirect } from './lib/auth/proxyHelper';
 import { getAllowedRoles, isPublicRoute } from './lib/auth/routeAccess';
 import { StoredCookies } from './models/auth/StoredCookies';
+import type { LoginResponse } from './models/LoginResponse';
 import { refreshTokens } from './services/auth/refreshTokenService';
 
 // JWT payloads are base64url-encoded; decode the exp claim to detect expiry
@@ -23,64 +24,63 @@ function isAccessTokenExpired(token: string | undefined): boolean {
   }
 }
 
-export async function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname;
+function isStaticAssetPath(path: string): boolean {
+  return /\.(?:svg|png|jpe?g|gif|webp|ico|txt|xml|webmanifest|woff2?)$/.test(
+    path,
+  );
+}
 
-  // Public assets (public/ folder) are served without a session
-  if (
-    /\.(?:svg|png|jpe?g|gif|webp|ico|txt|xml|webmanifest|woff2?)$/.test(path)
-  ) {
-    return NextResponse.next();
-  }
+function readSessionCookies(request: NextRequest) {
+  return {
+    initialAccessToken: request.cookies.get(StoredCookies.access_token)?.value,
+    refreshToken: request.cookies.get(StoredCookies.refresh_token)?.value,
+    initialRole: request.cookies.get(StoredCookies.role)?.value,
+  };
+}
 
-  // Extract current auth state from cookies
-  const initialAccessToken = request.cookies.get(
-    StoredCookies.access_token,
-  )?.value;
-  const refreshToken = request.cookies.get(StoredCookies.refresh_token)?.value;
-  const initialRole = request.cookies.get(StoredCookies.role)?.value;
-
-  const isPublic = isPublicRoute(path);
-  const allowedRoles = getAllowedRoles(path);
-
-  // Logged-in users don't see auth pages
-  if (initialAccessToken && isPublic) {
-    return NextResponse.redirect(new URL('/', request.url));
-  }
-
-  // Trigger token refresh when the access token is missing or expired
-  const needsRefresh =
+function shouldRefresh(
+  refreshToken: string | undefined,
+  initialAccessToken: string | undefined,
+): refreshToken is string {
+  return (
     !!refreshToken &&
-    (!initialAccessToken || isAccessTokenExpired(initialAccessToken));
-  const refreshData = needsRefresh ? await refreshTokens(refreshToken) : null;
+    (!initialAccessToken || isAccessTokenExpired(initialAccessToken))
+  );
+}
 
-  // A refresh attempt that failed means the session is no longer valid
-  const sessionValid = !needsRefresh || !!refreshData;
+interface SessionAccess {
+  isPublic: boolean;
+  allowedRoles: readonly string[] | undefined;
+  sessionValid: boolean;
+  finalAccessToken: string | undefined;
+  finalRole: string | undefined;
+}
 
-  // Resolve the actual tokens to be used in this request
-  const finalAccessToken = refreshData
-    ? refreshData.access_token
-    : initialAccessToken;
-  const finalRole = refreshData ? refreshData.role : initialRole;
-
-  // Every non-public route requires a valid session
-  if (!isPublic) {
-    if (!sessionValid || !finalAccessToken) {
-      return clearSessionAndRedirect(request, path);
-    }
-
-    // Role-restricted routes: hide existence from users without access
-    if (allowedRoles && (!finalRole || !allowedRoles.includes(finalRole))) {
-      return NextResponse.rewrite(new URL('/404', request.url));
-    }
+// Returns null when the request may proceed; otherwise the blocking response.
+function enforceAccess(
+  request: NextRequest,
+  path: string,
+  access: SessionAccess,
+): NextResponse | null {
+  if (access.isPublic) {
+    return null;
   }
-
-  // Fast path: If no refresh was needed, proceed normally
-  if (!refreshData) {
-    return NextResponse.next();
+  if (!access.sessionValid || !access.finalAccessToken) {
+    return clearSessionAndRedirect(request, path);
   }
+  if (
+    access.allowedRoles &&
+    (!access.finalRole || !access.allowedRoles.includes(access.finalRole))
+  ) {
+    return NextResponse.rewrite(new URL('/404', request.url));
+  }
+  return null;
+}
 
-  // Forward new tokens to downstream Server Components via request headers
+function forwardRefreshedTokens(
+  request: NextRequest,
+  refreshData: LoginResponse,
+): NextResponse {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(
     'Cookie',
@@ -117,6 +117,66 @@ export async function proxy(request: NextRequest) {
   });
 
   return response;
+}
+
+export function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  // Public assets (public/ folder) are served without a session
+  if (isStaticAssetPath(path)) {
+    return NextResponse.next();
+  }
+
+  // Extract current auth state from cookies
+  const { initialAccessToken, refreshToken, initialRole } =
+    readSessionCookies(request);
+
+  const isPublic = isPublicRoute(path);
+  const allowedRoles = getAllowedRoles(path);
+
+  // Logged-in users don't see auth pages
+  if (initialAccessToken && isPublic) {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
+  // Trigger token refresh when the access token is missing or expired
+  if (!shouldRefresh(refreshToken, initialAccessToken)) {
+    const enforced = enforceAccess(request, path, {
+      isPublic,
+      allowedRoles,
+      sessionValid: true,
+      finalAccessToken: initialAccessToken,
+      finalRole: initialRole,
+    });
+    return enforced ?? NextResponse.next();
+  }
+
+  return refreshTokens(refreshToken).then((refreshData) => {
+    if (!refreshData) {
+      // A failed refresh means the session is no longer valid
+      const enforced = enforceAccess(request, path, {
+        isPublic,
+        allowedRoles,
+        sessionValid: false,
+        finalAccessToken: undefined,
+        finalRole: undefined,
+      });
+      return enforced ?? NextResponse.next();
+    }
+
+    const enforced = enforceAccess(request, path, {
+      isPublic,
+      allowedRoles,
+      sessionValid: true,
+      finalAccessToken: refreshData.access_token,
+      finalRole: refreshData.role,
+    });
+    if (enforced) {
+      return enforced;
+    }
+
+    return forwardRefreshedTokens(request, refreshData);
+  });
 }
 
 export const config = {
