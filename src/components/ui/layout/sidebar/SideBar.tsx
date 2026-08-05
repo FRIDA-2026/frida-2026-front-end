@@ -9,7 +9,6 @@ function SideBarContent({ role }: { role: string | null }) {
   const homeIcon = '/navbar/home-svgrepo-com.svg';
   const datasetIcon = '/navbar/database-svgrepo-com.svg';
   const certificatesIcon = '/navbar/certificate-svgrepo-com.svg';
-  const editIcon = '/navbar/pencil-svgrepo-com.svg';
   const usersIcon = '/navbar/user-svgrepo-com.svg';
 
   return (
@@ -35,12 +34,6 @@ function SideBarContent({ role }: { role: string | null }) {
           route="/admin/users"
         />
       )}
-      <SideBarItem
-        label="Profile"
-        altText="profile"
-        iconPath={editIcon}
-        route="/account/edit"
-      />
     </SideBarBase>
   );
 }

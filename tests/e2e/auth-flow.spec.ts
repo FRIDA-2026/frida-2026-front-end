@@ -249,9 +249,7 @@ test.describe('Sprint 8 — Profile edit', () => {
 // ── Sprint 5: Sidebar navigation ─────────────────────────────────────
 
 test.describe('Sprint 5 — Sidebar navigation', () => {
-  test('admin sidebar shows Home, Datasets, Users, Profile', async ({
-    page,
-  }) => {
+  test('admin sidebar shows Home, Datasets and Users', async ({ page }) => {
     await page.context().clearCookies();
     await page.goto('/login?redirect=/');
     await page.fill('input[name="email"]', 'admin@admin.com');
@@ -263,7 +261,6 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
     await expect(page.locator('nav img[alt="home"]')).toBeVisible();
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
     await expect(page.locator('nav img[alt="users"]')).toBeVisible();
-    await expect(page.locator('nav img[alt="profile"]')).toBeVisible();
   });
 
   test('client sidebar has no Users link', async ({ page }) => {
