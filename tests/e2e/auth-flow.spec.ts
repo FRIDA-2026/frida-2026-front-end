@@ -156,7 +156,7 @@ test.describe('Sprint 8 — Profile edit', () => {
   });
 
   test('client profile hides account details section', async ({ page }) => {
-    await loginA; // Refresh the AuthContext user so the sidebar name updates without a reload.sClientAndGoToProfile(page);
+    await loginAsClientAndGoToProfile(page);
     await expect(
       page.locator('h3:has-text("Account Details")'),
     ).not.toBeVisible();
@@ -253,18 +253,20 @@ test.describe('Sprint 8 — Profile edit', () => {
 // ── Sprint 5: Sidebar navigation ─────────────────────────────────────
 
 test.describe('Sprint 5 — Sidebar navigation', () => {
-  test('admin sidebar shows Home, Datasets and Users', async ({ page }) => {
+  test('admin sidebar shows Datasets, Users and profile footer', async ({
+    page,
+  }) => {
     await page.context().clearCookies();
     await page.goto('/login?redirect=/');
     await page.fill('input[name="email"]', 'admin@admin.com');
     await page.fill('input[name="password"]', 'admin');
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/$/);
+    await page.waitForURL((url) => url.pathname === '/datasets');
     await page.waitForTimeout(1500);
 
-    await expect(page.locator('nav img[alt="home"]')).toBeVisible();
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
     await expect(page.locator('nav img[alt="users"]')).toBeVisible();
+    await expect(page.locator('nav button[title="Profile"]')).toBeVisible();
   });
 
   test('client sidebar has no Users link', async ({ page }) => {
@@ -273,11 +275,12 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
     await page.fill('input[name="email"]', 'client@client.com');
     await page.fill('input[name="password"]', 'client');
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/$/);
+    await page.waitForURL((url) => url.pathname === '/datasets');
     await page.waitForTimeout(1500);
 
     await expect(page.locator('nav img[alt="users"]')).not.toBeVisible();
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
+    await expect(page.locator('nav button[title="Profile"]')).toBeVisible();
   });
 });
 
