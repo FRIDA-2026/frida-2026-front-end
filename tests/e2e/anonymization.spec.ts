@@ -101,6 +101,7 @@ test.describe('Sprint 4 — Algorithm listing', () => {
       buffer: smallCsv,
     });
     await page.getByRole('checkbox', { name: 'Select all' }).check();
+    await page.getByRole('tab', { name: 'Expert', exact: true }).click();
 
     const algorithmSelect = page.getByRole('combobox', {
       name: /Anonymization Algorithm/,
@@ -165,6 +166,8 @@ test.describe('Sprint 9 — Differential Privacy', () => {
       await page.waitForTimeout(1000);
     }
 
+    await page.getByRole('tab', { name: 'Expert', exact: true }).click();
+
     const algorithmSelect = page.getByRole('combobox', {
       name: /Anonymization Algorithm/,
     });
@@ -174,6 +177,40 @@ test.describe('Sprint 9 — Differential Privacy', () => {
       .click();
 
     await expect(page.locator('input[name="epsilon"]')).toBeVisible();
+  });
+});
+
+// ── Guided anonymization ─────────────────────────────────────────────
+
+test.describe('Guided anonymization', () => {
+  test('can anonymize a CSV using a guided privacy level', async ({ page }) => {
+    const tag = await createDataset(page);
+
+    await page.goto(`/datasets?view=mine&search=${tag}`);
+    await page.waitForTimeout(1500);
+    await page.locator(`a[aria-label*="Upload dataset for"]`).first().click();
+    await page.waitForURL(/\/anonymization/);
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'test.csv',
+      mimeType: 'text/csv',
+      buffer: smallCsv,
+    });
+    await page.getByRole('checkbox', { name: 'Select all' }).check();
+
+    const guidedTab = page.getByRole('tab', { name: 'Guided', exact: true });
+    await guidedTab.click();
+    await expect(guidedTab).toHaveAttribute('aria-selected', 'true');
+
+    const highPrivacy = page.getByRole('radio', { name: 'High Privacy' });
+    await highPrivacy.click();
+    await expect(highPrivacy).toBeChecked();
+
+    await page.getByRole('button', { name: 'Anonymize Dataset' }).click();
+    await expect(
+      page.getByText('[SIMULATED] Dataset sent for anonymization!'),
+    ).toBeVisible();
+    await page.waitForURL(/\/datasets\?view=all/);
   });
 });
 

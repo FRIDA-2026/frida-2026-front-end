@@ -68,9 +68,16 @@ export default function DatasetPreview({ datasetId }: { datasetId: number }) {
   }
 
   if (error) {
+    // DatasetPreview only renders when the dataset status is PROCESSED, so a
+    // backend "has not been processed" error means the file itself is missing
+    // (e.g. seeded fixtures without a canonical file).
+    const message = error.includes('has not been processed')
+      ? 'The dataset file is not available. It may have been deleted or corrupted.'
+      : error;
+
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">
-        {error}
+        {message}
       </div>
     );
   }

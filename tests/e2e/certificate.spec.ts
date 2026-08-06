@@ -24,10 +24,7 @@ async function expectQueryParam(page: Page, name: string, value: string) {
 }
 
 function certificateCard(page: Page, datasetName: string) {
-  return page
-    .getByText(datasetName)
-    .first()
-    .locator('..');
+  return page.getByText(datasetName).first().locator('..');
 }
 
 function formSelect(page: Page, name: 'algorithm' | 'order') {
@@ -71,9 +68,9 @@ test.describe('Certificates', () => {
     await expect(formSelect(page, 'algorithm')).toBeVisible();
 
     // Cards sorted by dataset_name desc — "Complete Test Dataset" is on page 2
-    await expect(
-      page.getByText('School Mapping').first(),
-    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('School Mapping').first()).toBeVisible({
+      timeout: 15000,
+    });
     await expect(page.getByText('Admin Secret Financials')).not.toBeVisible();
     await expect(page.getByText('1–6 de 7', { exact: true })).toBeVisible();
   });
@@ -88,12 +85,8 @@ test.describe('Certificates', () => {
       .fill('Health Survey');
 
     await expectQueryParam(page, 'dataset_name', 'Health Survey');
-    await expect(
-      page.getByText('Health Survey').first(),
-    ).toBeVisible();
-    await expect(
-      page.getByText('School Mapping').first(),
-    ).not.toBeVisible();
+    await expect(page.getByText('Health Survey').first()).toBeVisible();
+    await expect(page.getByText('School Mapping').first()).not.toBeVisible();
     await expect(page.getByText('1–1 de 1', { exact: true })).toBeVisible();
   });
 
@@ -179,14 +172,16 @@ test.describe('Certificates', () => {
     });
     await expect(modalTitle).toBeVisible();
 
-    const certificateFrame = page.getByTitle(
-      'ANONYMIZATION certificate for School Mapping',
-    );
-    await expect(certificateFrame).toBeVisible();
-    await expect(certificateFrame).toHaveAttribute(
-      'src',
-      /\/api\/certificates\/\d+\/file$/,
-    );
+    // Seeded certificates have no PDF file, the modal must show an error
+    // instead of a broken PDF viewer, and disable the download button.
+    await expect(
+      page.getByText(
+        'Failed to load the certificate. The file is not available.',
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Download Certificate' }),
+    ).toBeDisabled();
 
     await page.getByRole('button', { name: 'Close modal' }).click();
     await expect(modalTitle).not.toBeVisible();

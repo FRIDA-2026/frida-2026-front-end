@@ -19,18 +19,21 @@ export default function GuidedModeSection({
     high_utility: {
       value: 'high_utility',
       label: 'High Utility',
-      description: 'High utility, low privacy',
+      description:
+        'Retains the most detail for accurate analysis, with greater re-identification risk.',
     },
     balanced: {
       value: 'balanced',
       label: 'Balanced',
-      description: 'Medium utility, medium privacy',
+      description:
+        'Reduces identifying detail while keeping the dataset broadly useful.',
     },
 
     high_privacy: {
       value: 'high_privacy',
       label: 'High Privacy',
-      description: 'Low utility, high privacy',
+      description:
+        'Minimizes re-identification risk by sacrificing more analytical detail.',
     },
   };
 

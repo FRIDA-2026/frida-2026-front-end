@@ -1,17 +1,27 @@
-import { submitAnonymization } from './submitAnonymization';
-
-export type AnonymizationResult =
-  | { type: 'success'; taskId?: string }
-  | { type: 'fail'; error: string };
+import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
+import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
+import { requestAnonymizationService } from '@/services/dataset/RequestAnonymizationService';
 
 export default function handleAnonymizeDataset(
   payload: FormData,
-  configuration_mode: string,
-): Promise<AnonymizationResult> {
-  if (configuration_mode === 'guided')
-    return Promise.resolve({ type: 'success' });
-  return submitAnonymization(payload)
-    .then((res) => ({ type: 'success', taskId: res.task_id }) as const)
+  configuration_mode: ConfigurationMode,
+): Promise<AnonymizationResultState> {
+  // TODO: implement real integration with backend
+  if (configuration_mode === ConfigurationMode.GUIDED)
+    return Promise.resolve({
+      type: 'success',
+      configurationMode: configuration_mode,
+    });
+
+  return requestAnonymizationService(payload)
+    .then(
+      (res) =>
+        ({
+          type: 'success',
+          taskId: res.task_id,
+          configurationMode: configuration_mode,
+        }) as const,
+    )
     .catch((e) => ({
       type: 'fail',
       error:
