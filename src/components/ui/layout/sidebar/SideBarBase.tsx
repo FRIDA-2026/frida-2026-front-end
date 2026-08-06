@@ -51,7 +51,7 @@ export default function SideBarBase({ children, footer }: SideBarProps) {
       <div className="p-4 my-2 flex justify-between items-center w-full">
         <SideLogo expanded={expanded} />
         <button
-          className="p-1.5 rounded-lg bg-muted hover:bg-accent 
+          className="p-2 rounded-lg bg-muted
           hover:cursor-pointer shrink-0"
           onClick={toggleSidebar}
           aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
