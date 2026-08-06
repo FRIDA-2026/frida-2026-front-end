@@ -45,7 +45,7 @@ export default function SideBarBase({ children, footer }: SideBarProps) {
     <nav
       className={`h-full shrink-0 z-10 flex flex-col bg-card border-r
       shadow-sm transition-all duration-300 overflow-hidden ${
-        expanded ? 'w-68' : 'w-16'
+        expanded ? 'w-68' : 'w-19'
       }`}
     >
       <div className="p-4 my-2 flex justify-between items-center w-full">
