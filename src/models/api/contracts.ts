@@ -115,14 +115,6 @@ export interface PrivacyProfile {
   name: string;
   /** Privacy level, or null for expert profiles. */
   level: PrivacyLevel | null;
-  /** Default parameters per strategy; only configured strategies are present. */
-  strategy_params: Partial<Record<Strategy, StrategyParams>>;
-  /** True for the three seeded profiles; protected from deletion. */
-  is_builtin: boolean;
-  /** Owner user id, or null for built-in profiles. */
-  owner_id: number | null;
-  /** Whether the profile is active and selectable. */
-  is_active: boolean;
 }
 
 /** Response of GET /profiles. */
