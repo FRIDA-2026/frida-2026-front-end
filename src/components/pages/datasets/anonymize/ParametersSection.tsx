@@ -31,9 +31,11 @@ export default function ParametersSection({
 }: ParametersSectionProps) {
   return (
     <section
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-1"
       title={!canEditParams ? 'Select columns and an algorithm to edit' : ''}
     >
+      <p className="font-medium text-foreground">Parameters</p>
+
       {algorithm ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {visibleParams?.map((param) => (
