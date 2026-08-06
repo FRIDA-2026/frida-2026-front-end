@@ -43,13 +43,12 @@ export default function SideBarBase({ children, footer }: SideBarProps) {
 
   return (
     <nav
-      className="h-full min-w-16 shrink-0 z-10 flex flex-col bg-card border-r
-      shadow-sm transition-all duration-300 overflow-hidden"
+      className={`h-full shrink-0 z-10 flex flex-col bg-card border-r
+      shadow-sm transition-all duration-300 overflow-hidden ${
+        expanded ? 'w-68' : 'w-16'
+      }`}
     >
-      <div
-        className={`p-4 my-2 flex justify-between items-center 
-        ${expanded ? 'w-68' : 'w-16'}`}
-      >
+      <div className="p-4 my-2 flex justify-between items-center w-full">
         <SideLogo expanded={expanded} />
         <button
           className="p-1.5 rounded-lg bg-muted hover:bg-accent 

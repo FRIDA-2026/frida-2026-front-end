@@ -8,6 +8,7 @@ import { FormSection } from '@/components/ui/form/layout/FormSection';
 import { PageContainer } from '@/components/ui/layout/PageContainer';
 import { FormPage, FormSubmitButton } from '@/components/ui/pages/FormPage';
 import type { GetUserResponse } from '@/models/GetUserResponse';
+import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
@@ -28,6 +29,7 @@ export default function EditUserForm({
 }: EditUserFormProps) {
   const router = useRouter();
   const toast = useToast();
+  const { refresh } = useAuth();
   const backHref = backHrefProp ?? (isSelf ? '/datasets' : '/admin/users');
   const showAccountDetails = !isSelf || user.role === 'ADMIN';
   const pageTitle = isSelf ? 'Profile' : 'Edit User';
@@ -48,9 +50,11 @@ export default function EditUserForm({
   const action = handleUpdate.bind(null, user.id) as any;
 
   const onSuccess = useCallback(() => {
+    // Refresh the AuthContext user so the sidebar name updates without a reload
+    void refresh();
     toast.success('Profile updated.');
     router.refresh();
-  }, [router, toast]);
+  }, [router, toast, refresh]);
 
   return (
     <PageContainer>

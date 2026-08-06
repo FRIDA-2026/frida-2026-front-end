@@ -6,14 +6,14 @@ import { getCookie } from '@/lib/auth/getCookie';
 import { StoredCookies } from '@/models/auth/StoredCookies';
 
 function SideBarContent({ role }: { role: string | null }) {
-  const homeIcon = '/navbar/home-svgrepo-com.svg';
+  // const homeIcon = '/navbar/home-svgrepo-com.svg';
   const datasetIcon = '/navbar/database-svgrepo-com.svg';
   const certificatesIcon = '/navbar/certificate-svgrepo-com.svg';
   const usersIcon = '/navbar/user-svgrepo-com.svg';
 
   return (
     <SideBarBase footer={<SideBarUser />}>
-      <SideBarItem label="Home" altText="home" iconPath={homeIcon} route="/" />
+      {/* <SideBarItem label="Home" altText="home" iconPath={homeIcon} route="/" /> */}
       <SideBarItem
         label="Datasets"
         altText="datasets"

@@ -156,7 +156,7 @@ test.describe('Sprint 8 — Profile edit', () => {
   });
 
   test('client profile hides account details section', async ({ page }) => {
-    await loginAsClientAndGoToProfile(page);
+    await loginA; // Refresh the AuthContext user so the sidebar name updates without a reload.sClientAndGoToProfile(page);
     await expect(
       page.locator('h3:has-text("Account Details")'),
     ).not.toBeVisible();
@@ -205,6 +205,10 @@ test.describe('Sprint 8 — Profile edit', () => {
     ).toBeDisabled({ timeout: 10000 });
 
     await expect(page.getByText('Profile updated.').first()).toBeVisible();
+
+    await expect(page.locator('nav button[title="Profile"]')).toContainText(
+      newValue,
+    );
     await page.reload();
 
     const nameInput = page.locator('input[name="first_name"]');
@@ -280,6 +284,28 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
 // ── Sprint 7: Logout ─────────────────────────────────────────────────
 
 test.describe('Sprint 7 — Logout', () => {
+  test('logout asks for confirmation and cancel keeps the session', async ({
+    page,
+  }) => {
+    await page.context().clearCookies();
+    await page.goto('/login?redirect=/datasets');
+    await page.fill('input[name="email"]', 'client@client.com');
+    await page.fill('input[name="password"]', 'client');
+    await page.click('button[type="submit"]');
+    await page.waitForURL(/\/datasets/);
+    await page.waitForTimeout(1000);
+
+    await page.locator('nav button[title="Logout"]').click();
+    await expect(page.getByRole('heading', { name: 'Log out?' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('nav button[title="Logout"]')).toBeVisible();
+
+    await page.locator('nav button[title="Logout"]').click();
+    await page.getByRole('button', { name: 'Log out', exact: true }).click();
+    await page.waitForURL(/\/login/);
+  });
+
   test('logout clears auth', async ({ page }) => {
     await page.context().clearCookies();
     await page.goto('/login?redirect=/datasets');
