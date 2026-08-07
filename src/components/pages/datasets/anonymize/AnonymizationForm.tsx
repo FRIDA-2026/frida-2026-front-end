@@ -33,7 +33,13 @@ export default function AnonymizationForm({
   initialAlgorithms,
   initialDatasetId,
 }: Props) {
-  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const MOCKED_COLUMNS: string[] =
+    'Id,Hour,HR,O2Sat,Temp,SBP,MAP,DBP,Resp,EtCO2,BaseExcess,HCO3,FiO2,pH,PaCO2,SaO2,AST,BUN,Alkalinephos,Calcium,Chloride,Creatinine,Bilirubin_direct,Glucose,Lactate,Magnesium,Phosphate,Potassium,Bilirubin_total,TroponinI,Hct,Hgb,PTT,WBC,Fibrinogen,Platelets,Age,Gender,Unit1,Unit2,HospAdmTime,ICULOS,SepsisLabel,Patient_ID'.split(
+      ',',
+    );
+
+  // basic requirements
+  const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
     ConfigurationMode.GUIDED,
   );
@@ -59,7 +65,7 @@ export default function AnonymizationForm({
       _previousResult: AnonymizationResultState | null,
       payload: FormData,
     ) => {
-      if (csvFile) payload.set('csv_file', csvFile);
+      if (datasetFile) payload.set('csv_file', datasetFile);
 
       if (configurationMode === ConfigurationMode.GUIDED) {
         payload.set('privacy_level', privacyLevel);
@@ -128,7 +134,7 @@ export default function AnonymizationForm({
       case ConfigurationMode.EXPERT:
         if (
           !initialDatasetId.trim().length ||
-          !csvFile ||
+          !datasetFile ||
           !columns.length ||
           !selectedColumns.length ||
           !algorithm.length
@@ -156,13 +162,13 @@ export default function AnonymizationForm({
         return true;
 
       case ConfigurationMode.GUIDED:
-        if (csvFile && selectedColumns.length > 0) return true;
+        if (datasetFile && selectedColumns.length > 0) return true;
         else return false;
     }
   }, [
     configurationMode,
     initialDatasetId,
-    csvFile,
+    datasetFile,
     columns,
     selectedColumns,
     algorithm,
@@ -174,12 +180,19 @@ export default function AnonymizationForm({
 
   const canEditParams = selectedColumns.length > 0 && algorithm.length > 0;
 
-  function handleColumnsExtracted(extractedColumns: string[]) {
-    setColumns(extractedColumns);
+  function handleFileSelected(file: File | null) {
+    setDatasetFile(file);
+
+    // TODO: receive columns from backend
+    setColumns(file ? MOCKED_COLUMNS : []);
+
+    // resetting states to prevent stale configura
     setSelectedColumns([]);
+    setPrivacyLevel('balanced');
     setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
+
     setIsLoadingColumns(false);
   }
 
@@ -218,11 +231,6 @@ export default function AnonymizationForm({
           .map((param) => [param.name, current[param.name] ?? '']),
       ),
     );
-  }
-
-  function handleFileSelected(file: File | null) {
-    setCsvFile(file);
-    setIsLoadingColumns(!!file);
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -268,12 +276,11 @@ export default function AnonymizationForm({
                 <p className="font-medium text-foreground">Dataset File</p>
                 <DatasetUploader
                   inputName="csv_file"
-                  onColumnsExtracted={handleColumnsExtracted}
                   onFileSelected={handleFileSelected}
                 />
               </div>
 
-              {csvFile && (
+              {datasetFile && (
                 <ColumnsSelector
                   columns={columns}
                   selectedColumns={selectedColumns}
@@ -292,7 +299,7 @@ export default function AnonymizationForm({
             </section>
           </FormSection>
 
-          {csvFile && selectedColumns.length > 0 && (
+          {datasetFile && selectedColumns.length > 0 && (
             <FormSection>
               <section className="flex flex-col gap-5">
                 <div className="flex items-center">
