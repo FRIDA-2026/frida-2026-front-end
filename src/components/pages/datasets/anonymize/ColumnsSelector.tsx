@@ -29,14 +29,14 @@ export default function ColumnsSelector({
       }`}
     >
       <div className="flex flex-col gap-1">
-        <p className="font-medium text-foreground">Dataset Columns</p>
+        <p className="font-medium text-foreground">Columns</p>
         <p className="text-sm text-muted-foreground">
           Select the columns that should be included in the anonymization
           process.
         </p>
       </div>
 
-      <div className="flex flex-col border border-border p-4 rounded-md gap-3">
+      <div className="flex flex-col border border-border shadow-sm p-4 rounded-md gap-3">
         {!isLoading && hasColumns && (
           <label
             title="Select all"
@@ -58,7 +58,6 @@ export default function ColumnsSelector({
 
         {isLoading ? (
           <div className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
-            {/* SVG do Spinner usando classes do Tailwind */}
             <svg
               className="animate-spin h-5 w-5 text-brand-accent"
               xmlns="http://www.w3.org/2000/svg"

@@ -1,107 +1,64 @@
 'use client';
 
-import Papa from 'papaparse';
 import { useState } from 'react';
 
 type Props = {
-  onColumnsExtracted: (columns: string[]) => void;
   onFileSelected?: (file: File | null) => void;
   inputName?: string;
 };
 
-type FileAnalysis = {
-  name: string;
-  headers: string[];
-  error: string | null;
-};
+export default function DatasetUploader({ onFileSelected, inputName }: Props) {
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
-function headersAreEqual(a: string[], b: string[]) {
-  if (a.length !== b.length) return false;
-  return a.every((col, i) => col === b[i]);
-}
-
-export default function DatasetUploader({
-  onColumnsExtracted,
-  onFileSelected,
-  inputName,
-}: Props) {
-  const [error, setError] = useState('');
-  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
-
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setError('');
-    onColumnsExtracted([]);
-    onFileSelected?.(null);
-
-    if (!e.target.files?.length) return;
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!e.target.files?.length) {
+      onFileSelected?.(null);
+      setSelectedFiles([]);
+      return;
+    }
 
     const files = Array.from(e.target.files);
-    const first = files[0];
-    onFileSelected?.(first ?? null);
-    setSelectedFileName(files.map((file) => file.name).join(', '));
 
-    if (!first) return;
-
-    const results: FileAnalysis[] = await Promise.all(
-      files.map(
-        (file) =>
-          new Promise<FileAnalysis>((resolve) => {
-            Papa.parse(file, {
-              preview: 1,
-              skipEmptyLines: true,
-              complete(parseResult) {
-                const data = parseResult.data as string[][];
-                const headers = (data?.[0] as string[]) || [];
-                resolve({ name: file.name, headers, error: null });
-              },
-              error(err) {
-                resolve({ name: file.name, headers: [], error: err.message });
-              },
-            });
-          }),
-      ),
-    );
-
-    if (results.some((result) => result.error)) {
-      setError('Error reading one or more CSV files');
-      onColumnsExtracted([]);
-      return;
-    }
-
-    const baseHeaders = results[0]?.headers ?? [];
-    const allHeadersEqual = results.every((result) =>
-      headersAreEqual(result.headers, baseHeaders),
-    );
-
-    if (!allHeadersEqual) {
-      setError('The selected files have different headers');
-      onColumnsExtracted([]);
-      return;
-    }
-
-    onColumnsExtracted(baseHeaders);
+    setSelectedFiles(files);
+    onFileSelected?.(files[0] ?? null);
   }
+
+  function formatFileSize(bytes: number) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-1">
-      <div className="flex items-center gap-3">
-        <label className="inline-flex items-center gap-2 bg-card border border-input rounded-md px-3 py-1 cursor-pointer">
-          <span className="text-sm text-foreground">Upload dataset</span>
-          <input
-            type="file"
-            name={inputName}
-            accept=".csv"
-            multiple
-            onChange={handleFileChange}
-            className="hidden"
-          />
-        </label>
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3 rounded-lg border border-input bg-card p-1 shadow-sm">
+        <div className="flex items-center gap-3">
+          <label className="inline-flex items-center gap-2 bg-card border border-input rounded-md px-3 py-1 cursor-pointer">
+            <span className="text-sm text-foreground">Upload dataset</span>
 
-        <span className="text-sm text-muted-foreground truncate">
-          {selectedFileName ?? 'No file selected'}
-        </span>
+            <input
+              type="file"
+              name={inputName}
+              onChange={handleFileChange}
+              accept=".csv, .tsv, .json, .parquet, .sqlite, .db, .sqlite3, .xlsx, .xls, .xlsm"
+              className="hidden"
+            />
+          </label>
+
+          <span className="text-sm text-muted-foreground truncate">
+            {selectedFiles.length > 0
+              ? selectedFiles
+                  .map((file) => `${file.name} (${formatFileSize(file.size)})`)
+                  .join(', ')
+              : 'No file selected'}
+          </span>
+        </div>
       </div>
-
-      {error && <p className="text-destructive">{error}</p>}
+      <p className="text-xs text-muted-foreground pl-1 pt-1">
+        Supported formats: CSV, Excel, JSON, Parquet, SQLite
+      </p>
     </div>
   );
 }

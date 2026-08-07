@@ -205,6 +205,10 @@ test.describe('Sprint 8 — Profile edit', () => {
     ).toBeDisabled({ timeout: 10000 });
 
     await expect(page.getByText('Profile updated.').first()).toBeVisible();
+
+    await expect(page.locator('nav button[title="Profile"]')).toContainText(
+      newValue,
+    );
     await page.reload();
 
     const nameInput = page.locator('input[name="first_name"]');
@@ -249,7 +253,7 @@ test.describe('Sprint 8 — Profile edit', () => {
 // ── Sprint 5: Sidebar navigation ─────────────────────────────────────
 
 test.describe('Sprint 5 — Sidebar navigation', () => {
-  test('admin sidebar shows Home, Datasets, Users, Profile', async ({
+  test('admin sidebar shows Datasets, Users and profile footer', async ({
     page,
   }) => {
     await page.context().clearCookies();
@@ -257,13 +261,15 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
     await page.fill('input[name="email"]', 'admin@admin.com');
     await page.fill('input[name="password"]', 'admin');
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/$/);
+    await page.waitForURL((url) => url.pathname === '/datasets');
     await page.waitForTimeout(1500);
 
-    await expect(page.locator('nav img[alt="home"]')).toBeVisible();
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
     await expect(page.locator('nav img[alt="users"]')).toBeVisible();
-    await expect(page.locator('nav img[alt="profile"]')).toBeVisible();
+    await expect(page.locator('nav button[title="Profile"]')).toBeVisible();
+    await expect(
+      page.locator('nav').getByText('admin@admin.com'),
+    ).toBeVisible();
   });
 
   test('client sidebar has no Users link', async ({ page }) => {
@@ -272,17 +278,109 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
     await page.fill('input[name="email"]', 'client@client.com');
     await page.fill('input[name="password"]', 'client');
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/$/);
+    await page.waitForURL((url) => url.pathname === '/datasets');
     await page.waitForTimeout(1500);
 
     await expect(page.locator('nav img[alt="users"]')).not.toBeVisible();
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
+    await expect(page.locator('nav button[title="Profile"]')).toBeVisible();
+  });
+
+  test('collapsing the sidebar keeps icons at full size', async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/login?redirect=/datasets');
+    await page.fill('input[name="email"]', 'admin@admin.com');
+    await page.fill('input[name="password"]', 'admin');
+    await page.click('button[type="submit"]');
+    await page.waitForURL((url) => url.pathname === '/datasets');
+    await page.waitForTimeout(1500);
+
+    const nav = page.locator('nav');
+    const datasetsIcon = nav.locator('img[alt="datasets"]');
+    const datasetsLabel = nav.locator('span.flex.flex-col', {
+      hasText: 'Datasets',
+    });
+
+    // Expanded: label visible (wrapper has width), icon at native size
+    await expect
+      .poll(async () => (await datasetsLabel.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await datasetsIcon.boundingBox())?.width)
+      .toBe(24);
+    const expandedIconX = Math.round(
+      (await datasetsIcon.boundingBox())?.x ?? -1,
+    );
+    const expandedIconY = Math.round(
+      (await datasetsIcon.boundingBox())?.y ?? -1,
+    );
+
+    // Collapsed: rail shrinks to 64px, label hides, icon must not shrink or move
+    await nav.locator('button[aria-label="Collapse sidebar"]').click();
+    await expect
+      .poll(async () => (await datasetsLabel.boundingBox())?.width ?? 0)
+      .toBe(0);
+    await expect.poll(async () => (await nav.boundingBox())?.width).toBe(64);
+    await expect
+      .poll(async () => (await datasetsIcon.boundingBox())?.width)
+      .toBe(24);
+    await expect
+      .poll(async () => Math.round((await datasetsIcon.boundingBox())?.x ?? -1))
+      .toBe(expandedIconX);
+    await expect
+      .poll(async () => Math.round((await datasetsIcon.boundingBox())?.y ?? -1))
+      .toBe(expandedIconY);
+
+    // Expand again: label back. Slow the transition so the icon size is
+    // sampled mid-animation (without shrink-0 it would squeeze to ~20px).
+    await nav.evaluate((el) => {
+      el.style.transitionDuration = '5000ms';
+    });
+    await nav.locator('button[aria-label="Expand sidebar"]').click();
+
+    let minIconWidth = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < 20; i += 1) {
+      const width = (await datasetsIcon.boundingBox())?.width;
+      if (width != null) minIconWidth = Math.min(minIconWidth, width);
+      await page.waitForTimeout(50);
+    }
+    expect(minIconWidth).toBeGreaterThanOrEqual(23);
+    expect(minIconWidth).toBeLessThanOrEqual(25);
+
+    await nav.evaluate((el) => {
+      el.style.transitionDuration = '';
+    });
+    await expect
+      .poll(async () => (await datasetsLabel.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(0);
   });
 });
 
 // ── Sprint 7: Logout ─────────────────────────────────────────────────
 
 test.describe('Sprint 7 — Logout', () => {
+  test('logout asks for confirmation and cancel keeps the session', async ({
+    page,
+  }) => {
+    await page.context().clearCookies();
+    await page.goto('/login?redirect=/datasets');
+    await page.fill('input[name="email"]', 'client@client.com');
+    await page.fill('input[name="password"]', 'client');
+    await page.click('button[type="submit"]');
+    await page.waitForURL(/\/datasets/);
+    await page.waitForTimeout(1000);
+
+    await page.locator('nav button[title="Logout"]').click();
+    await expect(page.getByRole('heading', { name: 'Log out?' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('nav button[title="Logout"]')).toBeVisible();
+
+    await page.locator('nav button[title="Logout"]').click();
+    await page.getByRole('button', { name: 'Log out', exact: true }).click();
+    await page.waitForURL(/\/login/);
+  });
+
   test('logout clears auth', async ({ page }) => {
     await page.context().clearCookies();
     await page.goto('/login?redirect=/datasets');
@@ -325,5 +423,31 @@ test.describe('Sprint 9 — Password recovery', () => {
     await page.getByRole('button', { name: 'Send E-mail' }).click();
     await page.waitForTimeout(3000);
     expect(page.url()).toContain('/recovery');
+  });
+});
+
+// ── Sidebar session persistence ──────────────────────────────────────
+
+test.describe('Sidebar session persistence', () => {
+  test('keeps the sidebar user visible after a spurious auth:expire event', async ({
+    page,
+  }) => {
+    await page.goto('/login?redirect=/datasets');
+    await page.fill('input[name="email"]', 'admin@admin.com');
+    await page.fill('input[name="password"]', 'admin');
+    await page.click('button[type="submit"]');
+    // Strict match: /login?redirect=/datasets also contains "/datasets" as a query value.
+    await page.waitForURL((url) => url.pathname === '/datasets');
+
+    // The user is re-fetched on navigation, so the sidebar shows it right after
+    // the client-side login redirect, without a full reload.
+    const profileButton = page.getByTitle('Profile');
+    await expect(profileButton).toBeVisible();
+
+    // Simulate a stale 401 from an unrelated request while the session is valid.
+    await page.evaluate(() => window.dispatchEvent(new Event('auth:expire')));
+
+    // The client re-verifies with /api/me instead of blanking the sidebar.
+    await expect(profileButton).toBeVisible();
   });
 });

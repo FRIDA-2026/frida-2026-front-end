@@ -1,45 +1,55 @@
 import { Suspense } from 'react';
-import SideBarBase from './pieces/SideBarBase';
-import SideBarItem from './pieces/SideBarItem';
+import Image from 'next/image';
+import SideBarBase from './SideBarBase';
+import SideBarItem from './SideBarItem';
+import SideBarUser from './SideBarUser';
 import { getCookie } from '@/lib/auth/getCookie';
 import { StoredCookies } from '@/models/auth/StoredCookies';
 
 function SideBarContent({ role }: { role: string | null }) {
-  const homeIcon = '/navbar/home-svgrepo-com.svg';
+  // const homeIcon = '/navbar/home-svgrepo-com.svg';
   const datasetIcon = '/navbar/database-svgrepo-com.svg';
   const certificatesIcon = '/navbar/certificate-svgrepo-com.svg';
-  const editIcon = '/navbar/pencil-svgrepo-com.svg';
   const usersIcon = '/navbar/user-svgrepo-com.svg';
 
   return (
-    <SideBarBase>
-      <SideBarItem label="Home" altText="home" iconPath={homeIcon} route="/" />
+    <SideBarBase footer={<SideBarUser />}>
+      {/* <SideBarItem
+        label="Home"
+        route="/"
+        icon={
+          <Image
+            src={homeIcon}
+            alt="home"
+            width={24}
+            height={24}
+          />
+        }
+      /> */}
       <SideBarItem
         label="Datasets"
-        altText="datasets"
-        iconPath={datasetIcon}
         route="/datasets"
+        icon={<Image src={datasetIcon} alt="datasets" width={24} height={24} />}
       />
       <SideBarItem
         label="Certificates"
-        altText="certificates"
-        iconPath={certificatesIcon}
         route="/certificates"
+        icon={
+          <Image
+            src={certificatesIcon}
+            alt="certificates"
+            width={24}
+            height={24}
+          />
+        }
       />
       {role === 'ADMIN' && (
         <SideBarItem
           label="Users"
-          altText="users"
-          iconPath={usersIcon}
           route="/admin/users"
+          icon={<Image src={usersIcon} alt="users" width={24} height={24} />}
         />
       )}
-      <SideBarItem
-        label="Profile"
-        altText="profile"
-        iconPath={editIcon}
-        route="/account/edit"
-      />
     </SideBarBase>
   );
 }
