@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { ApiServerError } from '@/lib/apiServerFetch';
+import { ApiError } from '@/lib/apiServerFetch';
 import { getUserById } from '@/services/user/getUserById';
 import EditUserForm from '../../../../../components/pages/edit/editUser/EditUserForm';
 import { getMe } from '@/services/user/getMe';
@@ -16,7 +16,7 @@ export default async function EditUserPage({ params }: Props) {
     try {
       return await getUserById(id);
     } catch (e) {
-      if (e instanceof ApiServerError && e.kind === 'auth') {
+      if (e instanceof ApiError && e.kind === 'auth') {
         redirect('/login');
       }
       throw e;

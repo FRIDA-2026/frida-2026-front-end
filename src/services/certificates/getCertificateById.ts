@@ -1,7 +1,8 @@
 'use server';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import { CERTIFICATES_FETCH_FAILED_MESSAGE } from '@/lib/http/messages';
 import { Certificate } from '@/models/certificates/items/certificate/Certificate';
 
 export async function getCertificateById(id: number): Promise<Certificate> {
@@ -16,9 +17,8 @@ export async function getCertificateById(id: number): Promise<Certificate> {
     );
     return response;
   } catch (error) {
-    if (isNetworkError(error)) {
-      throw new Error(CONNECTION_ERROR_MESSAGE);
-    }
-    throw new Error('Failed to fetch certificates. Please try again later.');
+    throw new Error(
+      resolveApiErrorMessage(error, CERTIFICATES_FETCH_FAILED_MESSAGE),
+    );
   }
 }

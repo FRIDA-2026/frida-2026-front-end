@@ -3,7 +3,7 @@
 import { flushSync } from 'react-dom';
 
 import { handleLogout } from '@/actions/auth/handleLogout';
-import { apiClientFetch, ApiClientError } from '@/lib/apiClientFetch';
+import { apiClientFetch, ApiError } from '@/lib/apiClientFetch';
 import type { User } from '@/models/user';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -56,7 +56,7 @@ export function AuthProvider({
     } catch (error) {
       // /api/me only answers 401 when the refresh token is also invalid; a
       // network/5xx failure must not blank a still-valid session.
-      if (error instanceof ApiClientError && error.status === 401) {
+      if (error instanceof ApiError && error.status === 401) {
         setUser(null);
       }
       return null;

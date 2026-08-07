@@ -1,11 +1,8 @@
 'use server';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
-import { isNetworkError } from '@/lib/http/errors';
-import {
-  CONNECTION_ERROR_MESSAGE,
-  EMAIL_RESEND_FAILED_MESSAGE,
-} from '@/lib/http/messages';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import { EMAIL_RESEND_FAILED_MESSAGE } from '@/lib/http/messages';
 
 export async function resendVerificationEmail(email: string) {
   try {
@@ -17,9 +14,6 @@ export async function resendVerificationEmail(email: string) {
     });
     return true;
   } catch (e) {
-    if (isNetworkError(e)) {
-      throw new Error(CONNECTION_ERROR_MESSAGE);
-    }
-    throw new Error(EMAIL_RESEND_FAILED_MESSAGE);
+    throw new Error(resolveApiErrorMessage(e, EMAIL_RESEND_FAILED_MESSAGE));
   }
 }

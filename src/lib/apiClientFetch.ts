@@ -1,8 +1,8 @@
 import { parseBody } from '@/lib/http/parseBody';
 import { CONNECTION_ERROR_MESSAGE } from '@/lib/http/messages';
-import { ApiClientError } from '@/lib/http/errors';
+import { ApiError } from '@/lib/http/errors';
 
-export { ApiClientError } from '@/lib/http/errors';
+export { ApiError } from '@/lib/http/errors';
 
 export type ApiClientFetchOptions = RequestInit & {
   skipContentType?: boolean;
@@ -55,19 +55,19 @@ export function apiClientFetch<T>(
 
   return fetch(path, { ...options, headers })
     .catch(() => {
-      throw new ApiClientError({
+      throw new ApiError({
         kind: 'network',
         message: CONNECTION_ERROR_MESSAGE,
       });
     })
     .then((res) =>
-      parseBody(res, ApiClientError).then((body) => {
+      parseBody(res, ApiError).then((body) => {
         if (!res.ok) {
           if (res.status === 401 && typeof window !== 'undefined') {
             window.dispatchEvent(new Event('auth:expire'));
           }
 
-          throw new ApiClientError({
+          throw new ApiError({
             kind: res.status === 401 ? 'auth' : 'http',
             status: res.status,
             data: body,

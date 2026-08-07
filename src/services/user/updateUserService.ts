@@ -1,12 +1,11 @@
 'use server';
 
 import { updateUserSchema } from '@/schemas/auth/updateUserSchema';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
-import { isNetworkError } from '@/lib/http/errors';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
 import {
-  CONNECTION_ERROR_MESSAGE,
-  UNAUTHENTICATED_MESSAGE,
   USER_UPDATE_FAILED_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
 } from '@/lib/http/messages';
 import type { z } from 'zod';
 
@@ -22,12 +21,10 @@ export async function updateUserRequest(
       cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'auth') {
-      throw new Error(UNAUTHENTICATED_MESSAGE);
-    }
-    if (isNetworkError(e)) {
-      throw new Error(CONNECTION_ERROR_MESSAGE);
-    }
-    throw new Error(USER_UPDATE_FAILED_MESSAGE);
+    throw new Error(
+      resolveApiErrorMessage(e, USER_UPDATE_FAILED_MESSAGE, {
+        byKind: { auth: UNAUTHENTICATED_MESSAGE },
+      }),
+    );
   }
 }

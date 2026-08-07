@@ -1,5 +1,10 @@
 export const CONNECTION_ERROR_MESSAGE =
   'Unable to connect to the server. Please try again later.';
+export const UNAUTHORIZED_MESSAGE = 'Unauthorized';
+export const REQUEST_FAILED_MESSAGE = 'Request failed. Please try again.';
+export const SERVICE_UNAVAILABLE_MESSAGE = 'Service unavailable';
+export const UNEXPECTED_ERROR_MESSAGE =
+  'An unexpected error occurred. Please try again.';
 export const UNAUTHENTICATED_MESSAGE =
   'You must be logged in to perform this action.';
 export const SESSION_EXPIRED_MESSAGE =

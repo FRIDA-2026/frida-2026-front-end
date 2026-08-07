@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch, ApiError } from '@/lib/apiServerFetch';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
 export async function getDatasetById(
@@ -13,7 +13,7 @@ export async function getDatasetById(
       cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'http' && e.status === 404) {
+    if (e instanceof ApiError && e.kind === 'http' && e.status === 404) {
       return null;
     }
 

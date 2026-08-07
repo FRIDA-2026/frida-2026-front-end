@@ -1,11 +1,8 @@
 'use server';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
-import {
-  CONNECTION_ERROR_MESSAGE,
-  CERTIFICATES_FETCH_FAILED_MESSAGE,
-} from '@/lib/http/messages';
-import { isNetworkError } from '@/lib/http/errors';
+import { CERTIFICATES_FETCH_FAILED_MESSAGE } from '@/lib/http/messages';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
 import { GetCertificatesByDatasetResponse } from '@/models/certificates/GetCertificatesByDatasetResponse';
 import { CertificateFilters } from '@/schemas/certificates/certificateFilterSchema';
 
@@ -47,9 +44,8 @@ export async function getCertificatesByDatasetRequest(
     );
     return response;
   } catch (error) {
-    if (isNetworkError(error)) {
-      throw new Error(CONNECTION_ERROR_MESSAGE);
-    }
-    throw new Error(CERTIFICATES_FETCH_FAILED_MESSAGE);
+    throw new Error(
+      resolveApiErrorMessage(error, CERTIFICATES_FETCH_FAILED_MESSAGE),
+    );
   }
 }

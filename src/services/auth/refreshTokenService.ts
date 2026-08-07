@@ -1,7 +1,8 @@
 'use server';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
-import { CONNECTION_ERROR_MESSAGE, isNetworkError } from '@/lib/http/errors';
+import { apiErrorKind } from '@/lib/http/errors';
+import { CONNECTION_ERROR_MESSAGE } from '@/lib/http/messages';
 import type { LoginResponse } from '@/models/LoginResponse';
 
 export async function refreshTokens(
@@ -16,7 +17,7 @@ export async function refreshTokens(
       signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
-    if (isNetworkError(error)) {
+    if (apiErrorKind(error) === 'network') {
       throw new Error(CONNECTION_ERROR_MESSAGE);
     }
     return null;

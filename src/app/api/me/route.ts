@@ -3,7 +3,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch, ApiError } from '@/lib/apiServerFetch';
 import { setAuthCookiesOnResponse } from '@/lib/auth/cookies';
 import type { User } from '@/models/user';
 import { StoredCookies } from '@/models/auth/StoredCookies';
@@ -57,7 +57,7 @@ function fetchCurrentUser(accessToken?: string): Promise<MeResult> {
       };
     })
     .catch((error: unknown): MeResult => {
-      if (error instanceof ApiServerError) {
+      if (error instanceof ApiError) {
         // A rejected token surfaces as kind 'http' with status 401; the
         // missing-token case surfaces as kind 'auth'. Both mean: try refresh.
         if (

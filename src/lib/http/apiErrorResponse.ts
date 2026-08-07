@@ -1,29 +1,38 @@
 import { NextResponse } from 'next/server';
-import { ApiServerError } from '@/lib/http/errors';
+import { ApiError } from '@/lib/http/errors';
+import {
+  REQUEST_FAILED_MESSAGE,
+  SERVICE_UNAVAILABLE_MESSAGE,
+  UNAUTHORIZED_MESSAGE,
+  UNEXPECTED_ERROR_MESSAGE,
+} from '@/lib/http/messages';
 
 export function apiErrorResponse(error: unknown): NextResponse {
-  if (error instanceof ApiServerError) {
+  if (error instanceof ApiError) {
     if (error.kind === 'auth') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        { error: UNAUTHORIZED_MESSAGE },
+        { status: 401 },
+      );
     }
 
     if (error.kind === 'http') {
       return NextResponse.json(
-        { error: 'Request failed. Please try again.' },
+        { error: REQUEST_FAILED_MESSAGE },
         { status: error.status ?? 500 },
       );
     }
 
     if (error.kind === 'network') {
       return NextResponse.json(
-        { error: 'Service unavailable' },
+        { error: SERVICE_UNAVAILABLE_MESSAGE },
         { status: 503 },
       );
     }
   }
 
   return NextResponse.json(
-    { error: 'An unexpected error occurred. Please try again.' },
+    { error: UNEXPECTED_ERROR_MESSAGE },
     { status: 500 },
   );
 }

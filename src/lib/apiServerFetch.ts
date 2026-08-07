@@ -5,10 +5,10 @@ import {
   CONNECTION_ERROR_MESSAGE,
   UNAUTHENTICATED_MESSAGE,
 } from '@/lib/http/messages';
-import { ApiServerError } from '@/lib/http/errors';
+import { ApiError } from '@/lib/http/errors';
 import 'server-only';
 
-export { ApiServerError } from '@/lib/http/errors';
+export { ApiError } from '@/lib/http/errors';
 
 export type ApiServerFetchOptions = RequestInit & {
   skipAuth?: boolean;
@@ -69,7 +69,7 @@ function applyAuthHeader(
     const token = options.token ?? cookieToken;
 
     if (!token) {
-      throw new ApiServerError({
+      throw new ApiError({
         kind: 'auth',
         message: UNAUTHENTICATED_MESSAGE,
       });
@@ -129,15 +129,15 @@ export function apiServerFetch<T>(
       fetch(url, { ...options, headers, cache: options.cache ?? 'no-store' }),
     )
     .catch(() => {
-      throw new ApiServerError({
+      throw new ApiError({
         kind: 'network',
         message: CONNECTION_ERROR_MESSAGE,
       });
     })
     .then((res) =>
-      parseBody(res, ApiServerError).then((body) => {
+      parseBody(res, ApiError).then((body) => {
         if (!res.ok) {
-          throw new ApiServerError({
+          throw new ApiError({
             kind: res.status === 401 ? 'auth' : 'http',
             status: res.status,
             data: body,
