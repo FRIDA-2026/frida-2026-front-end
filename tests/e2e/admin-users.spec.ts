@@ -52,8 +52,12 @@ test('admin user list page renders correctly', async ({ page }) => {
   await expect(page.getByText('Status')).toBeVisible();
 
   // Pelo menos um usuário carregado
-  await expect(page.getByText('admin@admin.com')).toBeVisible();
-  await expect(page.getByText('client@client.com')).toBeVisible();
+  await expect(
+    page.getByRole('cell', { name: 'admin@admin.com' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('cell', { name: 'client@client.com' }),
+  ).toBeVisible();
 
   // Paginação
   await expect(page.getByText('Items per page:')).toBeVisible();

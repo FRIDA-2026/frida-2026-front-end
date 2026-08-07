@@ -7,8 +7,7 @@ import { TooltipProvider } from '@/components/ui/shadcn/tooltip';
 import { ToastProvider } from '@/components/ui/alerts/toastNotification/Toast';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { StoredCookies } from '@/models/auth/StoredCookies';
-import SideBar from '@/components/navbar/sidebar/SideBar';
-import TopBar from '@/components/navbar/topbar/TopBar';
+import SideBar from '@/components/ui/layout/sidebar/SideBar';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -45,15 +44,11 @@ export default async function RootLayout({
               <div className="h-screen flex overflow-hidden">
                 <SideBar />
 
-                <div className="flex flex-col flex-1 w-full h-full">
-                  <TopBar />
-
-                  <main className="flex flex-col items-center flex-1 overflow-y-auto ">
-                    <div className="w-full min-h-full max-w-7xl px-5 pb-5 shrink-0">
-                      {children}
-                    </div>
-                  </main>
-                </div>
+                <main className="flex flex-col items-center flex-1 overflow-y-auto py-8">
+                  <div className="w-full min-h-full max-w-7xl px-5 pb-5 shrink-0">
+                    {children}
+                  </div>
+                </main>
               </div>
             </ToastProvider>
           </TooltipProvider>
