@@ -23,6 +23,7 @@ import { FormSubmitButton } from '@/components/ui/pages';
 import ColumnsSelector from './ColumnsSelector';
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
+import ColumnSelectorItem from './ColumnSelectorItem';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -266,6 +267,9 @@ export default function AnonymizationForm({
           title="Anonymize Dataset"
           subtitle="Upload and anonymize your dataset with an anonymization algorithm."
         />
+
+        <ColumnSelectorItem selected={true} />
+        <ColumnSelectorItem selected={false} />
 
         <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
           <FormSection>
