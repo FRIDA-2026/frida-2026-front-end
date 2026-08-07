@@ -41,8 +41,8 @@ export default function DatasetUploader({ onFileSelected, inputName }: Props) {
             <input
               type="file"
               name={inputName}
-              multiple
               onChange={handleFileChange}
+              accept=".csv, .json, .parquet, .sqlite, .db, .sqlite3, xlsx"
               className="hidden"
             />
           </label>

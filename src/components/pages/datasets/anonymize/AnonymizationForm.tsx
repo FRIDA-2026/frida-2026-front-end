@@ -184,7 +184,15 @@ export default function AnonymizationForm({
     setDatasetFile(file);
 
     // TODO: receive columns from backend
-    setColumns(MOCKED_COLUMNS);
+    setColumns(file ? MOCKED_COLUMNS : []);
+
+    // resetting states to prevent stale configura
+    setSelectedColumns([]);
+    setPrivacyLevel('balanced');
+    setAlgorithm('');
+    setParams({});
+    setTouchedFields(new Set());
+
     setIsLoadingColumns(false);
   }
 
