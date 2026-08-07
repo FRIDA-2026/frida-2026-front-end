@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Image from 'next/image';
 import SideBarBase from './SideBarBase';
 import SideBarItem from './SideBarItem';
 import SideBarUser from './SideBarUser';
@@ -13,25 +14,40 @@ function SideBarContent({ role }: { role: string | null }) {
 
   return (
     <SideBarBase footer={<SideBarUser />}>
-      {/* <SideBarItem label="Home" altText="home" iconPath={homeIcon} route="/" /> */}
+      {/* <SideBarItem
+        label="Home"
+        route="/"
+        icon={
+          <Image
+            src={homeIcon}
+            alt="home"
+            width={24}
+            height={24}
+          />
+        }
+      /> */}
       <SideBarItem
         label="Datasets"
-        altText="datasets"
-        iconPath={datasetIcon}
         route="/datasets"
+        icon={<Image src={datasetIcon} alt="datasets" width={24} height={24} />}
       />
       <SideBarItem
         label="Certificates"
-        altText="certificates"
-        iconPath={certificatesIcon}
         route="/certificates"
+        icon={
+          <Image
+            src={certificatesIcon}
+            alt="certificates"
+            width={24}
+            height={24}
+          />
+        }
       />
       {role === 'ADMIN' && (
         <SideBarItem
           label="Users"
-          altText="users"
-          iconPath={usersIcon}
           route="/admin/users"
+          icon={<Image src={usersIcon} alt="users" width={24} height={24} />}
         />
       )}
     </SideBarBase>

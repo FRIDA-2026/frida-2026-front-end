@@ -267,6 +267,9 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
     await expect(page.locator('nav img[alt="users"]')).toBeVisible();
     await expect(page.locator('nav button[title="Profile"]')).toBeVisible();
+    await expect(
+      page.locator('nav').getByText('admin@admin.com'),
+    ).toBeVisible();
   });
 
   test('client sidebar has no Users link', async ({ page }) => {
@@ -281,6 +284,75 @@ test.describe('Sprint 5 — Sidebar navigation', () => {
     await expect(page.locator('nav img[alt="users"]')).not.toBeVisible();
     await expect(page.locator('nav img[alt="datasets"]')).toBeVisible();
     await expect(page.locator('nav button[title="Profile"]')).toBeVisible();
+  });
+
+  test('collapsing the sidebar keeps icons at full size', async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/login?redirect=/datasets');
+    await page.fill('input[name="email"]', 'admin@admin.com');
+    await page.fill('input[name="password"]', 'admin');
+    await page.click('button[type="submit"]');
+    await page.waitForURL((url) => url.pathname === '/datasets');
+    await page.waitForTimeout(1500);
+
+    const nav = page.locator('nav');
+    const datasetsIcon = nav.locator('img[alt="datasets"]');
+    const datasetsLabel = nav.locator('span.flex.flex-col', {
+      hasText: 'Datasets',
+    });
+
+    // Expanded: label visible (wrapper has width), icon at native size
+    await expect
+      .poll(async () => (await datasetsLabel.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await datasetsIcon.boundingBox())?.width)
+      .toBe(24);
+    const expandedIconX = Math.round(
+      (await datasetsIcon.boundingBox())?.x ?? -1,
+    );
+    const expandedIconY = Math.round(
+      (await datasetsIcon.boundingBox())?.y ?? -1,
+    );
+
+    // Collapsed: rail shrinks to 64px, label hides, icon must not shrink or move
+    await nav.locator('button[aria-label="Collapse sidebar"]').click();
+    await expect
+      .poll(async () => (await datasetsLabel.boundingBox())?.width ?? 0)
+      .toBe(0);
+    await expect.poll(async () => (await nav.boundingBox())?.width).toBe(64);
+    await expect
+      .poll(async () => (await datasetsIcon.boundingBox())?.width)
+      .toBe(24);
+    await expect
+      .poll(async () => Math.round((await datasetsIcon.boundingBox())?.x ?? -1))
+      .toBe(expandedIconX);
+    await expect
+      .poll(async () => Math.round((await datasetsIcon.boundingBox())?.y ?? -1))
+      .toBe(expandedIconY);
+
+    // Expand again: label back. Slow the transition so the icon size is
+    // sampled mid-animation (without shrink-0 it would squeeze to ~20px).
+    await nav.evaluate((el) => {
+      el.style.transitionDuration = '5000ms';
+    });
+    await nav.locator('button[aria-label="Expand sidebar"]').click();
+
+    let minIconWidth = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < 20; i += 1) {
+      const width = (await datasetsIcon.boundingBox())?.width;
+      if (width != null) minIconWidth = Math.min(minIconWidth, width);
+      await page.waitForTimeout(50);
+    }
+    expect(minIconWidth).toBeGreaterThanOrEqual(23);
+    expect(minIconWidth).toBeLessThanOrEqual(25);
+
+    await nav.evaluate((el) => {
+      el.style.transitionDuration = '';
+    });
+    await expect
+      .poll(async () => (await datasetsLabel.boundingBox())?.width ?? 0)
+      .toBeGreaterThan(0);
   });
 });
 

@@ -1,42 +1,59 @@
 'use client';
 
-import { useContext } from 'react';
-import { SidebarContext } from './SideBarBase';
-import Image from 'next/image';
+import { ReactNode, useContext } from 'react';
 import { useRouter } from 'next/navigation';
+import { SidebarContext } from './SideBarBase';
 
-interface SidebarItemProps {
+interface SideBarItemProps {
   label: string;
-  iconPath: string;
-  altText: string;
-  route: string;
+  subtitle?: string;
+  icon: ReactNode;
+  title?: string;
+  route?: string;
+  onClick?: () => void;
 }
+
 export default function SideBarItem({
   label,
-  iconPath,
-  altText,
+  subtitle,
+  icon,
+  title,
   route,
-}: SidebarItemProps) {
+  onClick,
+}: SideBarItemProps) {
   const router = useRouter();
   const expanded = useContext(SidebarContext);
-  const active = false;
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else if (route) {
+      void router.push(route);
+    }
+  };
+
   return (
     <button
-      className={`
-        flex items-center py-2 px-3 my-1
-        font-medium rounded-md cursor-pointer
-        transition-colors
-        ${active ? 'bg-brand/10 text-brand' : 'hover:bg-accent text-foreground'}
-        `}
-      onClick={() => router.push(route)}
+      type="button"
+      title={title}
+      onClick={handleClick}
+      className={`flex items-center py-2 font-medium rounded-md cursor-pointer
+        transition-colors hover:bg-accent text-foreground pl-2 ${
+          expanded ? 'pr-3' : 'pr-0'
+        }`}
     >
-      <Image src={iconPath} alt={altText} width={24} height={24} />
+      <span className="shrink-0">{icon}</span>
       <span
-        className={`overflow-hidden transition-all font-semibold ${
-          expanded ? 'ml-5' : 'w-0'
+        className={`overflow-hidden transition-all text-left flex flex-col justify-center ${
+          expanded ? 'ml-5 min-w-0 flex-1' : 'w-0'
         }`}
       >
-        {label}
+        <span className="truncate font-medium">{label}</span>
+        {subtitle && (
+          <span className="truncate text-xs text-muted-foreground">
+            {subtitle}
+          </span>
+        )}
       </span>
     </button>
   );

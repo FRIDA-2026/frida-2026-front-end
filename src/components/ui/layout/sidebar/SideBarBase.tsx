@@ -45,10 +45,14 @@ export default function SideBarBase({ children, footer }: SideBarProps) {
     <nav
       className={`h-full shrink-0 z-10 flex flex-col bg-card border-r
       shadow-sm transition-all duration-300 overflow-hidden ${
-        expanded ? 'w-68' : 'w-19'
+        expanded ? 'w-68' : 'w-16'
       }`}
     >
-      <div className="p-4 my-2 flex justify-between items-center w-full">
+      <div
+        className={`flex items-center w-full mt-2 mb-5 py-2 ${
+          expanded ? 'px-4 justify-between' : 'px-2 justify-center'
+        }`}
+      >
         <SideLogo expanded={expanded} />
         <button
           className="p-2 rounded-lg bg-muted
@@ -62,7 +66,7 @@ export default function SideBarBase({ children, footer }: SideBarProps) {
       </div>
 
       <SidebarContext.Provider value={expanded}>
-        <ul className="flex flex-col px-3">{children}</ul>
+        <ul className="flex flex-col gap-2 px-3">{children}</ul>
       </SidebarContext.Provider>
 
       {footer && (
