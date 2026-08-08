@@ -1,3 +1,28 @@
+/**
+ * Client-side fetch wrapper for the Next.js API routes under `src/app/api`.
+ *
+ * Sends the request from the browser, parses the response body, and throws
+ * `ApiError` on any failure. A 401 response also dispatches an `auth:expire`
+ * event so the auth context can react. Use it in client components and hooks;
+ * it is the client counterpart of `apiServerFetch`.
+ *
+ * Error kinds thrown:
+ * - `auth`: backend answered 401 (an `auth:expire` event is dispatched)
+ * - `http`: backend answered with a non-2xx status; `status` carries it
+ * - `network`: request could not reach the route handler
+ *
+ * @example
+ * ```ts
+ * const data = await apiClientFetch<{ task_id?: string }>(
+ *   '/api/anonymization/submit',
+ *   {
+ *     method: 'POST',
+ *     body: formData,
+ *     skipContentType: true,
+ *   },
+ * );
+ * ```
+ */
 import { parseBody } from '@/lib/http/parseBody';
 import { CONNECTION_ERROR_MESSAGE } from '@/lib/http/messages';
 import { ApiError } from '@/lib/http/errors';

@@ -1,3 +1,35 @@
+/**
+ * Server-side fetch wrapper for the backend API.
+ *
+ * Adds the auth cookie header, parses the response body, and throws `ApiError`
+ * on any failure instead of returning an error response. Use it in server
+ * actions, services, and route handlers that call the backend directly. This
+ * module is `server-only`; never import it from client components.
+ *
+ * Error kinds thrown:
+ * - `auth`: missing token, or the backend answered 401
+ * - `http`: backend answered with a non-2xx status; `status` carries it
+ * - `network`: request could not reach the backend
+ *
+ * @example
+ * ```ts
+ * const data = await apiServerFetch<LoginResponse>('/api/v1/auth/login', {
+ *   method: 'POST',
+ *   skipAuth: true,
+ *   body: JSON.stringify(credentials),
+ *   cache: 'no-store',
+ * });
+ * ```
+ *
+ * @example Skipping auth for public endpoints
+ * ```ts
+ * await apiServerFetch('/api/v1/users/activate/', {
+ *   method: 'POST',
+ *   skipAuth: true,
+ *   body: JSON.stringify({ token }),
+ * });
+ * ```
+ */
 import { getCookie } from '@/lib/auth/getCookie';
 import { parseBody } from '@/lib/http/parseBody';
 import { StoredCookies } from '@/models/auth/StoredCookies';
