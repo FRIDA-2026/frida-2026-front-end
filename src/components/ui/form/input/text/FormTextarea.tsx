@@ -15,7 +15,7 @@ interface FormTextareaInnerProps extends Omit<
 const FormTextareaInner = forwardRef<
   HTMLTextAreaElement,
   FormTextareaInnerProps
->(({ error, ...textareaProps }, ref) => {
+>(({ error: _error, ...textareaProps }, ref) => {
   const { fieldId, hasError, hasDescription, errId, descId } = useFormField();
 
   const describedBy =
@@ -29,7 +29,7 @@ const FormTextareaInner = forwardRef<
       id={fieldId}
       aria-invalid={hasError || undefined}
       aria-describedby={describedBy}
-      data-error={error ? 'true' : undefined}
+      data-error={hasError ? 'true' : undefined}
       {...textareaProps}
     />
   );
