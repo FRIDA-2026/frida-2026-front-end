@@ -1,7 +1,13 @@
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/shadcn/tooltip';
+import { Column } from './ColumnSelector';
+
 function MetadataRow({
   metadata,
   value,
-  selected,
 }: {
   metadata: string;
   value: string;
@@ -9,10 +15,8 @@ function MetadataRow({
 }) {
   return (
     <div className="flex text-sm">
-      <p className={`text-muted-foreground ${selected && 'text-slate-300'}`}>
-        {metadata}
-      </p>
-      <p className={`ml-auto ${selected && 'text-white'}`}>{value}</p>
+      <p className="text-muted-foreground">{metadata}</p>
+      <p className="ml-auto">{value}</p>
     </div>
   );
 }
@@ -40,54 +44,73 @@ function ColumnDTypeTag({
   );
 }
 
-// TODO: cutoff long names
-// TODO: tooltip for long names that have been cutoff
-function ItemHeader({ selected }: { selected: boolean }) {
+function ItemHeader({
+  columnName,
+  dataType,
+}: {
+  selected: boolean;
+  columnName: string;
+  dataType: string;
+}) {
   return (
-    <div className="flex">
-      <p
-        className={`font-bold 
-        ${selected && 'text-white'}
-        `}
-      >
-        MAP
-      </p>
+    <div className="flex min-w-0">
+      <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
 
-      <ColumnDTypeTag dataType="numeric" className="ml-auto" />
+      <ColumnDTypeTag dataType={dataType} className="ml-auto" />
     </div>
   );
 }
 
-// TODO: use column interface!
-// TODO: onClick visual state and function!
 export default function ColumnSelectorItem({
+  column,
   selected,
+  onClick,
 }: {
   selected: boolean;
+  onClick: () => void;
+  column: Column;
 }) {
-  return (
-    <div
-      className={`flex border 
-      w-60 rounded-md px-4 py-3 gap-5
-      hover:cursor-pointer 
-      ${
-        selected
-          ? 'bg-brand-accent border-brand-accent'
-          : 'bg-card border-border'
-      }
+  const item = (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex border-2
+      w-full rounded-md px-4 py-3 gap-5
+      hover:cursor-pointer transition-all duration-200
+      ${selected ? 'bg-brand/20 border-brand/20' : 'bg-card border-border'}
       `}
     >
-      <div className="-my-3 -ml-4 flex px-3 shrink-0 items-center justify-center rounded-l-md bg-brand-accent">
-        <input type="checkbox" className="accent-accent" />
-      </div>
       <div className="flex flex-col gap-2 w-full">
-        <ItemHeader selected={selected} />
+        <ItemHeader
+          selected={selected}
+          columnName={column.name}
+          dataType={column.dtype}
+        />
 
         <div className="flex flex-col gap-1">
-          <MetadataRow metadata="Count" value="67" selected={selected} />
-          <MetadataRow metadata="Unique" value="310" selected={selected} />
+          <MetadataRow
+            metadata="Count"
+            value={column.count}
+            selected={selected}
+          />
+          <MetadataRow
+            metadata="Unique"
+            value={column.unique}
+            selected={selected}
+          />
         </div>
       </div>
-    </div>
+    </button>
   );
+
+  if (column.name.length > 8) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>{item}</TooltipTrigger>
+        <TooltipContent>{column.name}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return item;
 }
