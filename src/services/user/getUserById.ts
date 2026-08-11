@@ -1,6 +1,6 @@
 'use server';
 
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch, ApiError } from '@/lib/apiServerFetch';
 import type { GetUserResponse } from '@/models/GetUserResponse';
 
 export async function getUserById(id: string): Promise<GetUserResponse | null> {
@@ -11,7 +11,7 @@ export async function getUserById(id: string): Promise<GetUserResponse | null> {
       cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'http' && e.status === 404) {
+    if (e instanceof ApiError && e.kind === 'http' && e.status === 404) {
       return null;
     }
     throw e instanceof Error

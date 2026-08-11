@@ -1,6 +1,8 @@
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
 import { requestAnonymizationService } from '@/services/dataset/RequestAnonymizationService';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import { UNEXPECTED_ERROR_MESSAGE } from '@/lib/http/messages';
 
 export default function handleAnonymizeDataset(
   payload: FormData,
@@ -24,9 +26,6 @@ export default function handleAnonymizeDataset(
     )
     .catch((e) => ({
       type: 'fail',
-      error:
-        e instanceof Error
-          ? e.message
-          : 'An unexpected error occurred. Please try again.',
+      error: resolveApiErrorMessage(e, UNEXPECTED_ERROR_MESSAGE),
     }));
 }

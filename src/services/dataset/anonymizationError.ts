@@ -1,23 +1,13 @@
-import { ApiServerError } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import { UNAUTHENTICATED_MESSAGE } from '@/lib/http/messages';
 
 export function resolveAnonymizationError(
   e: unknown,
   fallbackMessage: string,
 ): never {
-  if (e instanceof ApiServerError) {
-    if (e.kind === 'auth')
-      throw new Error('You must be logged in to perform this action.');
-
-    if (e.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
-    }
-
-    if (e.kind === 'http') {
-      throw new Error(e.message || fallbackMessage);
-    }
-  }
-
-  throw new Error(fallbackMessage);
+  throw new Error(
+    resolveApiErrorMessage(e, fallbackMessage, {
+      byKind: { auth: UNAUTHENTICATED_MESSAGE },
+    }),
+  );
 }

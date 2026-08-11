@@ -1,7 +1,12 @@
 'use server';
 
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
 import { changePasswordSchema } from '@/schemas/auth/changePasswordSchema';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  AUTHENTICATION_FAILED_MESSAGE,
+  PASSWORD_UPDATE_FAILED_MESSAGE,
+} from '@/lib/http/messages';
 import z from 'zod';
 
 export async function changePasswordRequest(
@@ -14,16 +19,10 @@ export async function changePasswordRequest(
       cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError) {
-      if (e.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
-      }
-      if (e.kind === 'http' && e.status === 401) {
-        throw new Error('Authentication failed. Please try again.');
-      }
-    }
-    throw new Error('Password update failed. Please try again later.');
+    throw new Error(
+      resolveApiErrorMessage(e, PASSWORD_UPDATE_FAILED_MESSAGE, {
+        byStatus: { 401: AUTHENTICATION_FAILED_MESSAGE },
+      }),
+    );
   }
 }

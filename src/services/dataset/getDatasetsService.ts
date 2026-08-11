@@ -1,6 +1,6 @@
 'use server';
 
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { ApiError, apiServerFetch } from '@/lib/apiServerFetch';
 import { PaginatedDatasetResponse } from '@/models/dataset/Dataset';
 
 export async function getDatasetsService(
@@ -37,7 +37,7 @@ export async function getDatasetsService(
 
     return data;
   } catch (error) {
-    if (error instanceof ApiServerError) {
+    if (error instanceof ApiError) {
       if (process.env.NODE_ENV === 'development') {
         console.error(`[GET Datasets Error] HTTP Status: ${error.status}`);
         console.error(`[GET Datasets Error] FastAPI Details:`, error.data);

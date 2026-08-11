@@ -1,6 +1,8 @@
 'use server';
 
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import { LOGOUT_FAILED_MESSAGE } from '@/lib/http/messages';
 
 export async function logoutRequest(_refreshToken: string): Promise<void> {
   try {
@@ -10,11 +12,6 @@ export async function logoutRequest(_refreshToken: string): Promise<void> {
       signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
-    if (error instanceof ApiServerError && error.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
-    }
-    throw new Error('Logout failed. Please try again later.');
+    throw new Error(resolveApiErrorMessage(error, LOGOUT_FAILED_MESSAGE));
   }
 }

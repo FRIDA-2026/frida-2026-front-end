@@ -1,4 +1,25 @@
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  DATASET_DELETE_FAILED_MESSAGE,
+  DATASET_DELETE_INVALID_PASSWORD_MESSAGE,
+  DATASET_DELETE_PASSWORD_REQUIRED_MESSAGE,
+  DATASET_NOT_FOUND_OR_DELETED_MESSAGE,
+  SESSION_EXPIRED_SHORT_MESSAGE,
+} from '@/lib/http/messages';
+
+function mapDeleteDatasetError(error: unknown): Error {
+  return new Error(
+    resolveApiErrorMessage(error, DATASET_DELETE_FAILED_MESSAGE, {
+      byKind: { auth: SESSION_EXPIRED_SHORT_MESSAGE },
+      byStatus: {
+        422: DATASET_DELETE_PASSWORD_REQUIRED_MESSAGE,
+        401: DATASET_DELETE_INVALID_PASSWORD_MESSAGE,
+        404: DATASET_NOT_FOUND_OR_DELETED_MESSAGE,
+      },
+    }),
+  );
+}
 
 export async function deleteDatasetService(
   datasetId: number,
@@ -16,30 +37,6 @@ export async function deleteDatasetService(
 
     return response;
   } catch (error: unknown) {
-    if (error instanceof ApiServerError) {
-      if (error?.status === 422) {
-        throw new Error('Verify your password and try again.');
-      }
-
-      if (error?.status === 401) {
-        throw new Error('Incorrect password.');
-      }
-
-      if (error?.kind === 'auth') {
-        throw new Error('Session expired. Please log in again.');
-      }
-
-      if (error?.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
-      }
-
-      if (error?.kind === 'http' && error?.status === 404) {
-        throw new Error('Dataset not found or already deleted.');
-      }
-    }
-
-    throw new Error('Failed to delete the dataset. Please try again later.');
+    throw mapDeleteDatasetError(error);
   }
 }
