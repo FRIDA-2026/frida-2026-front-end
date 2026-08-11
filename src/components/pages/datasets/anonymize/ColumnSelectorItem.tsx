@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/shadcn/tooltip';
-import { Column } from './ColumnSelector';
+import { ColumnSchema } from '@/models/api/contracts';
 
 function MetadataRow({
   metadata,
@@ -68,7 +68,7 @@ export default function ColumnSelectorItem({
 }: {
   selected: boolean;
   onClick: () => void;
-  column: Column;
+  column: ColumnSchema;
 }) {
   const item = (
     <button
@@ -89,15 +89,26 @@ export default function ColumnSelectorItem({
 
         <div className="flex flex-col gap-1">
           <MetadataRow
-            metadata="Count"
-            value={column.count}
+            metadata="Null"
+            value={String(column.null_count)}
             selected={selected}
           />
-          <MetadataRow
-            metadata="Unique"
-            value={column.unique}
-            selected={selected}
-          />
+
+          {column.dtype === 'categorical' && (
+            <MetadataRow
+              metadata="Unique"
+              value={String(column.unique_count)}
+              selected={selected}
+            />
+          )}
+
+          {column.dtype === 'numeric' && (
+            <MetadataRow
+              metadata="Min-Max"
+              value={`${column.min_value} - ${column.max_value}`}
+              selected={selected}
+            />
+          )}
         </div>
       </div>
     </button>

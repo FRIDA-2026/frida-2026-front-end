@@ -1,15 +1,9 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import ColumnSelectorItem from './ColumnSelectorItem';
-
-export interface Column {
-  name: string;
-  dtype: string;
-  count: string;
-  unique: string;
-}
+import { ColumnSchema } from '@/models/api/contracts';
 
 interface ColumnSelectorProps {
-  columns: Column[];
+  columns: ColumnSchema[];
   selectedColumns: string[];
   setSelectedColumns: Dispatch<SetStateAction<string[]>>;
 }
