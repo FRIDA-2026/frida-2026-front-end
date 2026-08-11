@@ -20,9 +20,10 @@ import GuidedModeSection from './GuidedModeSection';
 import ExpertModeSection from './ExpertModeSection';
 import { useParameterValidation } from './useParameterValidation';
 import { FormSubmitButton } from '@/components/ui/pages';
-import ColumnsSelector from './ColumnsSelector';
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
+import ColumnSelector from './ColumnSelector';
+import { ColumnSchema } from '@/models/api/contracts';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -37,6 +38,14 @@ export default function AnonymizationForm({
     'Id,Hour,HR,O2Sat,Temp,SBP,MAP,DBP,Resp,EtCO2,BaseExcess,HCO3,FiO2,pH,PaCO2,SaO2,AST,BUN,Alkalinephos,Calcium,Chloride,Creatinine,Bilirubin_direct,Glucose,Lactate,Magnesium,Phosphate,Potassium,Bilirubin_total,TroponinI,Hct,Hgb,PTT,WBC,Fibrinogen,Platelets,Age,Gender,Unit1,Unit2,HospAdmTime,ICULOS,SepsisLabel,Patient_ID'.split(
       ',',
     );
+  const columns_columnSchema: ColumnSchema[] = MOCKED_COLUMNS.map((name) => ({
+    name,
+    dtype: 'numeric',
+    null_count: 0,
+    unique_count: 10,
+    min_value: 0,
+    max_value: 100,
+  }));
 
   // basic requirements
   const [datasetFile, setDatasetFile] = useState<File | null>(null);
@@ -54,7 +63,6 @@ export default function AnonymizationForm({
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
-  const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
 
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
@@ -196,28 +204,6 @@ export default function AnonymizationForm({
     setIsLoadingColumns(false);
   }
 
-  function toggleSelectedColumn(column: string) {
-    setSelectedColumns((current) => {
-      const exists = current.includes(column);
-      const next = exists
-        ? current.filter((item) => item !== column)
-        : [...current, column];
-
-      // If selecting a column, clear the warning
-      if (!exists && algorithmWarning) {
-        setAlgorithmWarning(null);
-      }
-
-      // If no columns left, reset algorithm and params
-      if (next.length === 0) {
-        setAlgorithm('');
-        setParams({});
-      }
-
-      return next;
-    });
-  }
-
   function handleAlgorithmChange(nextAlgorithm: string) {
     const nextParams = initialAlgorithms.find(
       (item) => item.name === nextAlgorithm,
@@ -279,21 +265,14 @@ export default function AnonymizationForm({
                 />
               </div>
 
-              {datasetFile && (
-                <ColumnsSelector
-                  columns={columns}
-                  selectedColumns={selectedColumns}
-                  onToggleColumn={toggleSelectedColumn}
-                  onToggleAllColumns={(selectAll) => {
-                    setSelectedColumns(selectAll ? columns : []);
-                    if (!selectAll) {
-                      setAlgorithm('');
-                      setParams({});
-                    }
-                  }}
-                  isLoading={isLoadingColumns}
-                  errorMessage={algorithmWarning}
-                />
+              {datasetFile && !isLoadingColumns && (
+                <>
+                  <ColumnSelector
+                    columns={columns_columnSchema}
+                    selectedColumns={selectedColumns}
+                    setSelectedColumns={setSelectedColumns}
+                  />
+                </>
               )}
             </section>
           </FormSection>

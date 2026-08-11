@@ -41,6 +41,7 @@ function SelectAllButton({
           setSelectedColumns(onlyColumnNames);
         }
       }}
+      type="button"
     >
       Select All
     </button>
@@ -65,6 +66,7 @@ function PaginationButton({
       disabled:bg-card
       disabled:text-muted-foreground/20
       disabled:cursor-not-allowed"
+      type="button"
       disabled={disabled}
       onClick={onClick}
     >
