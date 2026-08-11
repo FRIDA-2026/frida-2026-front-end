@@ -2,7 +2,12 @@
 
 import { loginSchema } from '@/schemas/auth/loginSchema';
 import type { LoginResponse } from '@/models/LoginResponse';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  AUTHENTICATION_FAILED_MESSAGE,
+  LOGIN_FAILED_MESSAGE,
+} from '@/lib/http/messages';
 import type { z } from 'zod';
 
 export async function loginRequest(
@@ -16,16 +21,10 @@ export async function loginRequest(
       cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError) {
-      if (e.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
-      }
-      if (e.kind === 'http' && e.status === 401) {
-        throw new Error('Authentication failed. Please try again.');
-      }
-    }
-    throw new Error('Login failed. Please try again later.');
+    throw new Error(
+      resolveApiErrorMessage(e, LOGIN_FAILED_MESSAGE, {
+        byStatus: { 401: AUTHENTICATION_FAILED_MESSAGE },
+      }),
+    );
   }
 }

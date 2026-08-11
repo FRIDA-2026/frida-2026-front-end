@@ -2,7 +2,7 @@
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
 import { resolveAnonymizationError } from './anonymizationError';
-import { AnonymizationPayload } from '@/models/anonymization/payloads/AnonymizationPayload';
+import { AnonymizationPayload } from '@/models/anonymization/AnonymizationPayload';
 
 export async function runAnonymizationRequest(
   datasetId: number,

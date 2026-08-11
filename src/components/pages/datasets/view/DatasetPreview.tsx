@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { apiClientFetch } from '@/lib/apiClientFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
 
 type ColumnStat = {
   name: string;
@@ -34,18 +36,14 @@ export default function DatasetPreview({ datasetId }: { datasetId: number }) {
     const fetchPreview = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/datasets/${datasetId}/preview`);
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(
-            (body as { error?: string }).error || 'Failed to load preview.',
-          );
-        }
-        const d = (await res.json()) as PreviewData;
+        const d = await apiClientFetch<PreviewData>(
+          `/api/datasets/${datasetId}/preview`,
+        );
         if (!cancelled) setData(d);
       } catch (e: unknown) {
-        if (!cancelled)
-          setError(e instanceof Error ? e.message : 'Unknown error');
+        if (!cancelled) {
+          setError(resolveApiErrorMessage(e, 'Failed to load preview.'));
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }

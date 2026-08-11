@@ -1,6 +1,8 @@
 'use server';
 
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { apiErrorKind } from '@/lib/http/errors';
+import { CONNECTION_ERROR_MESSAGE } from '@/lib/http/messages';
 import type { LoginResponse } from '@/models/LoginResponse';
 
 export async function refreshTokens(
@@ -15,10 +17,8 @@ export async function refreshTokens(
       signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
-    if (error instanceof ApiServerError && error.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
+    if (apiErrorKind(error) === 'network') {
+      throw new Error(CONNECTION_ERROR_MESSAGE);
     }
     return null;
   }
