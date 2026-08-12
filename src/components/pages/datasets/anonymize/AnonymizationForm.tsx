@@ -23,7 +23,7 @@ import { FormSubmitButton } from '@/components/ui/pages';
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
 import ColumnSelector from './ColumnSelector';
-import { ColumnSchema } from '@/models/api/contracts';
+import { MOCKED_COLUMNS } from './mockedColumns';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -34,19 +34,6 @@ export default function AnonymizationForm({
   initialAlgorithms,
   initialDatasetId,
 }: Props) {
-  const MOCKED_COLUMNS: string[] =
-    'Id,Hour,HR,O2Sat,Temp,SBP,MAP,DBP,Resp,EtCO2,BaseExcess,HCO3,FiO2,pH,PaCO2,SaO2,AST,BUN,Alkalinephos,Calcium,Chloride,Creatinine,Bilirubin_direct,Glucose,Lactate,Magnesium,Phosphate,Potassium,Bilirubin_total,TroponinI,Hct,Hgb,PTT,WBC,Fibrinogen,Platelets,Age,Gender,Unit1,Unit2,HospAdmTime,ICULOS,SepsisLabel,Patient_ID'.split(
-      ',',
-    );
-  const columns_columnSchema: ColumnSchema[] = MOCKED_COLUMNS.map((name) => ({
-    name,
-    dtype: 'numeric',
-    null_count: 0,
-    unique_count: 10,
-    min_value: 0,
-    max_value: 100,
-  }));
-
   // basic requirements
   const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
@@ -192,7 +179,7 @@ export default function AnonymizationForm({
     setDatasetFile(file);
 
     // TODO: receive columns from backend
-    setColumns(file ? MOCKED_COLUMNS : []);
+    setColumns(file ? MOCKED_COLUMNS.map((column) => column.name) : []);
 
     // resetting states to prevent stale configura
     setSelectedColumns([]);
@@ -275,7 +262,7 @@ export default function AnonymizationForm({
                     </p>
                   </div>
                   <ColumnSelector
-                    columns={columns_columnSchema}
+                    columns={MOCKED_COLUMNS}
                     selectedColumns={selectedColumns}
                     setSelectedColumns={setSelectedColumns}
                   />
