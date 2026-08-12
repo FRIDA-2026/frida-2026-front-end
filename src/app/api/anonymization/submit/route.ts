@@ -16,9 +16,10 @@ import { getMe } from '@/services/user/getMe';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
-function ownershipError(
+function requestGuardError(
   dataset: GetDatasetResponse | null,
   currentUser: { id: number },
+  fileRaw: File | undefined,
 ): NextResponse | null {
   if (!dataset) {
     return NextResponse.json(
@@ -29,6 +30,15 @@ function ownershipError(
 
   if (dataset.uploaded_by.id !== currentUser.id) {
     return NextResponse.json({ error: FORBIDDEN_MESSAGE }, { status: 403 });
+  }
+
+  // A dataset that was already uploaded (UPLOADED status) needs no file:
+  // the backend anonymizes the stored canonical Parquet.
+  if (!fileRaw && dataset.status !== DatasetStatus.uploaded) {
+    return NextResponse.json(
+      { message: 'CSV file is required.' },
+      { status: 400 },
+    );
   }
 
   return null;
@@ -57,18 +67,9 @@ async function executeAnonymization(formData: FormData): Promise<NextResponse> {
     getDatasetById(datasetId),
   ]);
 
-  const blocked = ownershipError(dataset, currentUser);
+  const blocked = requestGuardError(dataset, currentUser, fileRaw);
   if (blocked) {
     return blocked;
-  }
-
-  // A dataset that was already uploaded (UPLOADED status) needs no file:
-  // the backend anonymizes the stored canonical Parquet.
-  if (!fileRaw && dataset?.status !== DatasetStatus.uploaded) {
-    return NextResponse.json(
-      { message: 'CSV file is required.' },
-      { status: 400 },
-    );
   }
 
   // Parse extra params
