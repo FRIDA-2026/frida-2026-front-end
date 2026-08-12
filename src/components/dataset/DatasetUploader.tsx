@@ -1,26 +1,48 @@
 'use client';
 
 import { useState } from 'react';
+import { SUPPORTED_UPLOAD_EXTENSIONS } from '@/models/dataset/SupportedUploadExtensions';
+
+function unsupportedFormatMessage(extension: string): string {
+  return `Unsupported format ".${extension || 'unknown'}". Supported formats: ${SUPPORTED_UPLOAD_EXTENSIONS.join(', ')}. Please select the file again.`;
+}
 
 type Props = {
   onFileSelected?: (file: File | null) => void;
+  onFileError?: (message: string | null) => void;
   inputName?: string;
 };
 
-export default function DatasetUploader({ onFileSelected, inputName }: Props) {
+export default function DatasetUploader({
+  onFileSelected,
+  onFileError,
+  inputName,
+}: Props) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (!e.target.files?.length) {
+    const file = e.target.files?.[0] ?? null;
+    // reset so re-picking the same file still fires change
+    e.target.value = '';
+
+    if (!file) {
       onFileSelected?.(null);
+      onFileError?.(null);
       setSelectedFiles([]);
       return;
     }
 
-    const files = Array.from(e.target.files);
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!SUPPORTED_UPLOAD_EXTENSIONS.includes(extension)) {
+      onFileSelected?.(null);
+      onFileError?.(unsupportedFormatMessage(extension));
+      setSelectedFiles([]);
+      return;
+    }
 
-    setSelectedFiles(files);
-    onFileSelected?.(files[0] ?? null);
+    onFileError?.(null);
+    setSelectedFiles([file]);
+    onFileSelected?.(file);
   }
 
   function formatFileSize(bytes: number) {
@@ -42,7 +64,9 @@ export default function DatasetUploader({ onFileSelected, inputName }: Props) {
               type="file"
               name={inputName}
               onChange={handleFileChange}
-              accept=".csv, .tsv, .json, .parquet, .sqlite, .db, .sqlite3, .xlsx, .xls, .xlsm"
+              accept={SUPPORTED_UPLOAD_EXTENSIONS.map((ext) => `.${ext}`).join(
+                ', ',
+              )}
               className="hidden"
             />
           </label>
