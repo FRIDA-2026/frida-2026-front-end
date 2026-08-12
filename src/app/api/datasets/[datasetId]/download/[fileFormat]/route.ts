@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    fetch(endpoint, {
+    return fetch(endpoint, {
       method: 'GET',
       headers: {
         Accept: 'application/octet-stream, */*',
