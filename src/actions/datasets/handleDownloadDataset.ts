@@ -1,11 +1,12 @@
 'use client';
 
+import { FileFormat } from '@/models/dataset/DatasetFileFormats';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { downloadDatasetService } from '@/services/dataset/DownloadDatasetService';
 
 export const downloadDatasetAction = async (
   datasetId: number,
-  fileFormat: string,
+  fileFormat: FileFormat,
   _prevState: DownloadState,
   _formData: FormData,
 ): Promise<DownloadState> => {

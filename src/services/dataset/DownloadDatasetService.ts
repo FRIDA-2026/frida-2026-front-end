@@ -2,6 +2,7 @@ import {
   CONNECTION_ERROR_MESSAGE,
   DATASET_DOWNLOAD_FAILED_MESSAGE,
 } from '@/lib/http/messages';
+import { FileFormat } from '@/models/dataset/DatasetFileFormats';
 
 function extractFilename(
   contentDisposition: string | null,
@@ -28,7 +29,7 @@ function extractFilename(
 
 export async function downloadDatasetService(
   datasetId: number,
-  fileFormat: string,
+  fileFormat: FileFormat,
 ) {
   let response: Response;
   try {
