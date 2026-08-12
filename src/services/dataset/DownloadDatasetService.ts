@@ -41,7 +41,6 @@ export async function downloadDatasetService(
     throw new Error(DATASET_DOWNLOAD_FAILED_MESSAGE);
   }
 
-  console.log(response);
   const blob = await response.blob();
   const contentDisposition = response.headers.get('Content-Disposition');
   const filename = extractFilename(contentDisposition, datasetId);

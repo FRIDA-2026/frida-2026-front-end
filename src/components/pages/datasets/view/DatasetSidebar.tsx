@@ -12,6 +12,7 @@ import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset'
 import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { FormSelect } from '@/components/ui/form';
+import { FileFormat } from '@/models/dataset/DatasetFileFormats';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -23,14 +24,16 @@ const initialDownloadState: DownloadState = { type: 'idle' };
 
 export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const FILE_FORMAT_OPTIONS = [
-    { label: 'CSV', value: 'csv' },
-    { label: 'JSON', value: 'json' },
-    { label: 'Excel', value: 'xlsx' },
-    { label: 'PARQUET', value: 'parquet' },
-    { label: 'SQLite', value: 'sqlite' },
+    { label: 'CSV', value: FileFormat.CSV },
+    { label: 'JSON', value: FileFormat.JSON },
+    { label: 'Excel', value: FileFormat.EXCEL },
+    { label: 'Parquet', value: FileFormat.PARQUET },
+    { label: 'SQLite', value: FileFormat.SQLITE },
   ];
 
-  const [fileFormat, setFileFormat] = useState<string>(dataset.original_format);
+  const [fileFormat, setFileFormat] = useState<FileFormat>(
+    dataset.original_format,
+  );
   const fileFormatLabel =
     FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
     fileFormat;
@@ -115,15 +118,9 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
               <FormSelect
                 name="format"
                 label="Format:"
-                options={[
-                  { label: 'CSV', value: 'csv' },
-                  { label: 'JSON', value: 'json' },
-                  { label: 'Excel', value: 'xlsx' },
-                  { label: 'PARQUET', value: 'parquet' },
-                  { label: 'SQLite', value: 'sqlite' },
-                ]}
+                options={FILE_FORMAT_OPTIONS}
                 value={fileFormat}
-                onValueChange={(value) => setFileFormat(value)}
+                onValueChange={(value) => setFileFormat(value as FileFormat)}
                 placeholder="CSV"
                 orientation="horizontal"
               />
