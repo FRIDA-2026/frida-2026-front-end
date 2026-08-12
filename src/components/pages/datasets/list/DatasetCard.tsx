@@ -111,7 +111,8 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {dataset.status === DatasetStatus.metadata_only && (
+            {(dataset.status === DatasetStatus.metadata_only ||
+              dataset.status === DatasetStatus.uploaded) && (
               <Button
                 asChild
                 variant="default"

@@ -74,6 +74,10 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
       label: 'Metadata Only',
       color: 'bg-yellow-100 text-yellow-700',
     },
+    [DatasetStatus.uploaded]: {
+      label: 'Uploaded',
+      color: 'bg-purple-100 text-purple-700',
+    },
     [DatasetStatus.processing]: {
       label: 'Processing',
       color: 'bg-blue-100 text-blue-700',
@@ -150,7 +154,8 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
           </form>
         )}
 
-        {dataset.status === DatasetStatus.metadata_only && (
+        {(dataset.status === DatasetStatus.metadata_only ||
+          dataset.status === DatasetStatus.uploaded) && (
           <a
             href={`/datasets/${dataset.id}/anonymization`}
             className="flex w-full items-center justify-center rounded-lg bg-[#005FC9] px-4 py-3 font-bold text-white shadow-md transition-colors hover:bg-[#004EB5] text-sm"
