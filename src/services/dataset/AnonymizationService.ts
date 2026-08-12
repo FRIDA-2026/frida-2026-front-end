@@ -10,7 +10,9 @@ export async function runAnonymizationRequest(
 ) {
   const formData = new FormData();
 
-  formData.append('file', payload.file);
+  if (payload.file) {
+    formData.append('file', payload.file);
+  }
   payload.columns.forEach((column) => {
     formData.append('columns', column);
   });

@@ -13,6 +13,7 @@ import { validatePayload } from './validators/validatePayload';
 
 import { getDatasetById } from '@/services/dataset/getDatasetById';
 import { getMe } from '@/services/user/getMe';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
 function ownershipError(
@@ -41,7 +42,6 @@ async function executeAnonymization(formData: FormData): Promise<NextResponse> {
     parsed.datasetIdRaw,
     parsed.algorithmRaw,
     parsed.columnsRaw,
-    parsed.fileRaw,
   );
 
   if (!payloadValidation.isValid) {
@@ -50,7 +50,7 @@ async function executeAnonymization(formData: FormData): Promise<NextResponse> {
 
   const { datasetId, selectedColumns } = payloadValidation.parsedData!;
   const algorithmRaw = parsed.algorithmRaw as string;
-  const fileRaw = parsed.fileRaw as File;
+  const fileRaw = parsed.fileRaw as File | undefined;
 
   const [currentUser, dataset] = await Promise.all([
     getMe(),
@@ -60,6 +60,15 @@ async function executeAnonymization(formData: FormData): Promise<NextResponse> {
   const blocked = ownershipError(dataset, currentUser);
   if (blocked) {
     return blocked;
+  }
+
+  // A dataset that was already uploaded (UPLOADED status) needs no file:
+  // the backend anonymizes the stored canonical Parquet.
+  if (!fileRaw && dataset?.status !== DatasetStatus.uploaded) {
+    return NextResponse.json(
+      { message: 'CSV file is required.' },
+      { status: 400 },
+    );
   }
 
   // Parse extra params

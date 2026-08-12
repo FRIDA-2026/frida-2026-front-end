@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { INVALID_COLUMNS_PAYLOAD_MESSAGE } from '@/lib/http/messages';
 
 function errorResponse(message: string, status = 400) {
   return {
@@ -9,10 +10,6 @@ function errorResponse(message: string, status = 400) {
 
 function isNonEmptyString(value: FormDataEntryValue | null): value is string {
   return typeof value === 'string' && value.trim() !== '';
-}
-
-function isValidFile(value: FormDataEntryValue | null): value is File {
-  return value instanceof File && value.size > 0;
 }
 
 function isInvalidPositiveInteger(value: string): boolean {
@@ -34,7 +31,6 @@ export function validatePayload(
   datasetIdRaw: FormDataEntryValue | null,
   algorithmRaw: FormDataEntryValue | null,
   columnsRaw: FormDataEntryValue | null,
-  fileRaw: FormDataEntryValue | null,
 ): {
   isValid: boolean;
   response?: ReturnType<typeof NextResponse.json>;
@@ -49,9 +45,6 @@ export function validatePayload(
   if (!isNonEmptyString(columnsRaw)) {
     return errorResponse('Columns are required.');
   }
-  if (!isValidFile(fileRaw)) {
-    return errorResponse('CSV file is required.');
-  }
 
   if (isInvalidPositiveInteger(datasetIdRaw)) {
     return errorResponse('Dataset ID must be a positive integer.');
@@ -59,7 +52,7 @@ export function validatePayload(
 
   const selectedColumns = parseColumns(columnsRaw);
   if (selectedColumns === null) {
-    return errorResponse('Invalid columns payload.');
+    return errorResponse(INVALID_COLUMNS_PAYLOAD_MESSAGE);
   }
 
   const datasetId = Number(datasetIdRaw);
