@@ -26,11 +26,13 @@ function extractFilename(
   return `dataset-${datasetId}.csv`;
 }
 
-export async function downloadDatasetService(datasetId: number) {
+export async function downloadDatasetService(
+  datasetId: number,
+  fileFormat: string,
+) {
   let response: Response;
-
   try {
-    response = await fetch(`/api/datasets/${datasetId}/download`);
+    response = await fetch(`/api/datasets/${datasetId}/download/${fileFormat}`);
   } catch {
     throw new Error(CONNECTION_ERROR_MESSAGE);
   }
@@ -39,6 +41,7 @@ export async function downloadDatasetService(datasetId: number) {
     throw new Error(DATASET_DOWNLOAD_FAILED_MESSAGE);
   }
 
+  console.log(response);
   const blob = await response.blob();
   const contentDisposition = response.headers.get('Content-Disposition');
   const filename = extractFilename(contentDisposition, datasetId);

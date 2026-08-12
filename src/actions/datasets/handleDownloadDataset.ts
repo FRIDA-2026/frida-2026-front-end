@@ -5,11 +5,15 @@ import { downloadDatasetService } from '@/services/dataset/DownloadDatasetServic
 
 export const downloadDatasetAction = async (
   datasetId: number,
+  fileFormat: string,
   _prevState: DownloadState,
   _formData: FormData,
 ): Promise<DownloadState> => {
   try {
-    const { blob, filename } = await downloadDatasetService(datasetId);
+    const { blob, filename } = await downloadDatasetService(
+      datasetId,
+      fileFormat,
+    );
 
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');

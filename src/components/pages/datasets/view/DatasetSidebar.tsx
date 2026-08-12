@@ -30,10 +30,15 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
     { label: 'SQLite', value: 'sqlite' },
   ];
 
+  const [fileFormat, setFileFormat] = useState<string>(dataset.original_format);
+  const fileFormatLabel =
+    FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
+    fileFormat;
+
   const displayMethod = resolveDisplayMethod(dataset);
 
   const [downloadState, downloadFormAction, isDownloading] = useActionState(
-    downloadDatasetAction.bind(null, dataset.id),
+    downloadDatasetAction.bind(null, dataset.id, fileFormat),
     initialDownloadState,
   );
 
@@ -42,11 +47,6 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
       deleteDatasetAction(dataset.id, state, payload),
     initialDeleteState,
   );
-
-  const [fileFormat, setFileFormat] = useState<string>('csv');
-  const fileFormatLabel =
-    FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
-    fileFormat;
 
   const toast = useToast();
   const router = useRouter();
