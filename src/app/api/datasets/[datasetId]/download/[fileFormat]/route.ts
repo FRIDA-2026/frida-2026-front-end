@@ -16,38 +16,41 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const response = await fetch(endpoint, {
+    fetch(endpoint, {
       method: 'GET',
       headers: {
         Accept: 'application/octet-stream, */*',
         Authorization: `Bearer ${accessToken}`,
       },
       cache: 'no-store',
-    });
+    }).then((res) => {
+      if (!res.ok) {
+        const contenttype = res.headers.get('content-type') ?? 'text/plain';
+        res.text().then((message) => {
+          return new NextResponse(
+            message || 'Download failed. Please try again.',
+            {
+              status: res.status,
+              headers: {
+                'content-type': contenttype,
+              },
+            },
+          );
+        });
+      }
 
-    if (!response.ok) {
-      const contentType = response.headers.get('content-type') ?? 'text/plain';
-      const message = await response.text();
+      const headers = new Headers();
+      const contentType = res.headers.get('content-type');
+      const contentDisposition = res.headers.get('content-disposition');
 
-      return new NextResponse(message || 'Download failed. Please try again.', {
-        status: response.status,
-        headers: {
-          'content-type': contentType,
-        },
+      if (contentType) headers.set('content-type', contentType);
+      if (contentDisposition)
+        headers.set('content-disposition', contentDisposition);
+
+      return new NextResponse(res.body, {
+        status: res.status,
+        headers,
       });
-    }
-
-    const headers = new Headers();
-    const contentType = response.headers.get('content-type');
-    const contentDisposition = response.headers.get('content-disposition');
-
-    if (contentType) headers.set('content-type', contentType);
-    if (contentDisposition)
-      headers.set('content-disposition', contentDisposition);
-
-    return new NextResponse(response.body, {
-      status: response.status,
-      headers,
     });
   } catch (error) {
     return NextResponse.json(
