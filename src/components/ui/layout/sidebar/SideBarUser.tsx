@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState } from 'react';
+import { useContext, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import ConfirmationModal from '@/components/ui/modals/ConfirmationModal';
@@ -15,6 +15,15 @@ export default function SideBarUser() {
   const { user, isLoading, logout } = useAuth();
   const expanded = useContext(SidebarContext);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  // The user is only known client-side (fetchUser runs in an effect), so the
+  // server always renders the logged-out footer. Gate the user block on
+  // hydration (false on the server, true on the client) so the first client
+  // render matches the server HTML.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (isLoading) {
     return (
@@ -37,7 +46,7 @@ export default function SideBarUser() {
 
   return (
     <div className="flex flex-col gap-2">
-      {user && (
+      {user && hydrated && (
         <SideBarItem
           label={`${user.first_name} ${user.last_name}`.trim()}
           subtitle={user.email}
