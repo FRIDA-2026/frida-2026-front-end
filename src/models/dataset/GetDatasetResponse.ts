@@ -1,5 +1,4 @@
 import { UserDataset } from '../user';
-import { FileFormat } from './DatasetFileFormats';
 import { DatasetStatus } from './DatasetStatus';
 import { Owner } from './Owner';
 
@@ -16,6 +15,6 @@ export interface GetDatasetResponse {
   uploaded_by: UserDataset;
   is_deleted: boolean;
   status: DatasetStatus;
-  original_format: FileFormat;
+  original_format: string;
   anonymization_algorithm?: string;
 }

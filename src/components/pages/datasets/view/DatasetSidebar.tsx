@@ -25,15 +25,10 @@ const initialDownloadState: DownloadState = { type: 'idle' };
 export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const FILE_FORMAT_OPTIONS = [
     { label: 'CSV', value: FileFormat.CSV },
-    { label: 'JSON', value: FileFormat.JSON },
-    { label: 'Excel', value: FileFormat.EXCEL },
     { label: 'Parquet', value: FileFormat.PARQUET },
-    { label: 'SQLite', value: FileFormat.SQLITE },
   ];
 
-  const [fileFormat, setFileFormat] = useState<FileFormat>(
-    dataset.original_format,
-  );
+  const [fileFormat, setFileFormat] = useState<FileFormat>(FileFormat.CSV);
   const fileFormatLabel =
     FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
     fileFormat;
