@@ -16,6 +16,7 @@ import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormSection } from '@/components/ui/form';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import InfoBox from '@/components/ui/alerts/InfoBox';
 import GuidedModeSection from './GuidedModeSection';
 import ExpertModeSection from './ExpertModeSection';
 import { useParameterValidation } from './useParameterValidation';
@@ -355,25 +356,21 @@ export default function AnonymizationForm({
                     />
 
                     {uploadStatus === 'uploading' && (
-                      <p className="text-sm text-muted-foreground">
-                        Uploading...
-                      </p>
+                      <InfoBox message="Uploading..." status="uploading" />
                     )}
 
                     {uploadStatus === 'processing' && (
-                      <p className="text-sm text-muted-foreground">
-                        Processing...
-                      </p>
+                      <InfoBox message="Processing..." status="processing" />
                     )}
 
                     {uploadStatus === 'error' && uploadError && (
-                      <p className="text-sm text-destructive">{uploadError}</p>
+                      <InfoBox message={uploadError} status="error" />
                     )}
                   </>
                 )}
               </div>
 
-              {datasetReady && (
+              {columns.length > 0 && (
                 <ColumnsSelector
                   columns={columns}
                   selectedColumns={selectedColumns}
@@ -385,10 +382,6 @@ export default function AnonymizationForm({
                       setParams({});
                     }
                   }}
-                  isLoading={
-                    uploadStatus === 'uploading' ||
-                    uploadStatus === 'processing'
-                  }
                   errorMessage={algorithmWarning}
                 />
               )}

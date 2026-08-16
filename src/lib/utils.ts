@@ -1,10 +1,10 @@
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 export function getDatasetImageUrl(imageUrl?: string): string | null {
@@ -36,13 +36,27 @@ export function formatAnonymizationMethod(value?: string): string {
 }
 
 export function resolveDisplayMethod(dataset: GetDatasetResponse): string {
-  if (dataset.status === DatasetStatus.metadata_only) return 'Awaiting dataset upload';
-  if (dataset.status === DatasetStatus.processing) return 'Processing algorithm details...';
+  if (dataset.status === DatasetStatus.metadata_only)
+    return 'Awaiting dataset upload';
+  if (dataset.status === DatasetStatus.processing)
+    return 'Processing algorithm details...';
 
   return formatAnonymizationMethod(dataset.anonymization_algorithm);
 }
 
-export function formatDatasetOwners(owners: GetDatasetResponse['owners']): string[] {
+export function canOpenAnonymization(status: DatasetStatus): boolean {
+  return (
+    status === DatasetStatus.metadata_only || status === DatasetStatus.uploaded
+  );
+}
+
+export function anonymizationLabel(status: DatasetStatus): string {
+  return status === DatasetStatus.uploaded ? 'Anonymize' : 'Upload & Anonymize';
+}
+
+export function formatDatasetOwners(
+  owners: GetDatasetResponse['owners'],
+): string[] {
   return owners.map((owner) => {
     const fullName = [owner.first_name, owner.last_name]
       .filter(Boolean)

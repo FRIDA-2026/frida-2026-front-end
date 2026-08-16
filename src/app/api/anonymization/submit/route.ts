@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { apiErrorResponse } from '@/lib/http/apiErrorResponse';
 import {
+  DATASET_FILE_REQUIRED_MESSAGE,
   DATASET_NOT_FOUND_MESSAGE,
   FORBIDDEN_MESSAGE,
   INVALID_COLUMNS_PAYLOAD_MESSAGE,
@@ -36,7 +37,7 @@ function requestGuardError(
   // the backend anonymizes the stored canonical Parquet.
   if (!fileRaw && dataset.status !== DatasetStatus.uploaded) {
     return NextResponse.json(
-      { message: 'CSV file is required.' },
+      { message: DATASET_FILE_REQUIRED_MESSAGE },
       { status: 400 },
     );
   }

@@ -4,7 +4,11 @@ import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { Button } from '@/components/ui/shadcn/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { getDatasetImageUrl } from '@/lib/utils';
+import {
+  anonymizationLabel,
+  canOpenAnonymization,
+  getDatasetImageUrl,
+} from '@/lib/utils';
 import { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import type { DeleteState } from '@/models/states/DeleteState';
 import { Database } from 'lucide-react';
@@ -14,7 +18,6 @@ import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DatasetStatusBadge } from './DatasetStatusBadge';
-import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 
 interface DatasetCardProps {
   dataset: GetDatasetResponse;
@@ -111,8 +114,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {(dataset.status === DatasetStatus.metadata_only ||
-              dataset.status === DatasetStatus.uploaded) && (
+            {canOpenAnonymization(dataset.status) && (
               <Button
                 asChild
                 variant="default"
@@ -123,7 +125,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
                   href={`/datasets/${dataset.id}/anonymization`}
                   aria-label={`Upload dataset for ${dataset.title}`}
                 >
-                  Anonymize
+                  {anonymizationLabel(dataset.status)}
                 </Link>
               </Button>
             )}
