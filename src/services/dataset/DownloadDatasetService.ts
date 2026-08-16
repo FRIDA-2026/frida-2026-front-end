@@ -2,6 +2,7 @@ import {
   CONNECTION_ERROR_MESSAGE,
   DATASET_DOWNLOAD_FAILED_MESSAGE,
 } from '@/lib/http/messages';
+import { buildDownloadQuery } from '@/lib/http/downloadQuery';
 import type { DatasetFormat } from '@/models/api/contracts';
 
 function extractFilename(
@@ -35,7 +36,7 @@ export async function downloadDatasetService(
   let response: Response;
   try {
     response = await fetch(
-      `/api/datasets/${datasetId}/download?format=${fileFormat}`,
+      `/api/datasets/${datasetId}/download${buildDownloadQuery(fileFormat)}`,
     );
   } catch {
     throw new Error(CONNECTION_ERROR_MESSAGE);
