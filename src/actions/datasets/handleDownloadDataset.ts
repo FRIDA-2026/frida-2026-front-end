@@ -1,5 +1,7 @@
 'use client';
 
+import type { DatasetFormat } from '@/models/api/contracts';
+import { FORMAT_LABELS } from '@/models/dataset/DatasetFormatOptions';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { DownloadDatasetSchema } from '@/schemas/dataset/DownloadDatasetSchema';
 import { downloadDatasetService } from '@/services/dataset/DownloadDatasetService';

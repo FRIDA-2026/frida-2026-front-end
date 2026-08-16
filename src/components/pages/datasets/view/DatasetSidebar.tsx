@@ -17,6 +17,7 @@ import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { FormSelect } from '@/components/ui/form';
 import type { DatasetFormat } from '@/models/api/contracts';
+import { FILE_FORMAT_OPTIONS } from '@/models/dataset/DatasetFormatOptions';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -27,14 +28,6 @@ const initialDeleteState: DeleteState = { type: 'idle' };
 const initialDownloadState: DownloadState = { type: 'idle' };
 
 export default function DatasetSidebar({ dataset, isOwner }: Props) {
-  const FILE_FORMAT_OPTIONS = [
-    { label: 'CSV', value: 'csv' },
-    { label: 'Parquet', value: 'parquet' },
-    { label: 'Excel', value: 'xlsx' },
-    { label: 'JSON', value: 'json' },
-    { label: 'SQLite', value: 'sqlite' },
-  ] satisfies { label: string; value: DatasetFormat }[];
-
   function isValidDatasetFormat(value: string) {
     return FILE_FORMAT_OPTIONS.some((option) => option.value === value);
   }
@@ -45,7 +38,6 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const fileFormatLabel =
     FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
     fileFormat;
-
   const displayMethod = resolveDisplayMethod(dataset);
 
   const [downloadState, downloadFormAction, isDownloading] = useActionState(
