@@ -176,3 +176,154 @@ test.describe('Dataset download', () => {
     await verifyDownload(page, 'SQLite', 'sqlite', 'application/vnd.sqlite3');
   });
 });
+
+// ── Sprint 3: Dataset detail (original format) ───────────────────────
+
+const BACKEND_URL = process.env.BACKEND_URL ?? 'http://backend:8000';
+const PARQUET_MIME = 'application/octet-stream';
+
+async function createMetadataOnlyDataset(
+  page: import('@playwright/test').Page,
+  t: string,
+): Promise<number> {
+  await page.waitForSelector('input[name="title"]', { timeout: 15000 });
+  await page.fill('input[name="title"]', `Fmt ${t}`);
+  await page.fill(
+    'textarea[name="abstract"]',
+    'Abstract for format detail test.',
+  );
+  await page.fill('textarea[name="description"]', 'Description.');
+  await add3Keywords(page, t);
+  await addOwner(page, 'Test', `Owner-${t}`);
+  await page.click('button[type="submit"]');
+  await expect(page.getByText('Dataset Upload')).toBeVisible({
+    timeout: 15000,
+  });
+  await page.getByRole('button', { name: 'Continue now' }).click();
+  await page.waitForURL(/\/anonymization/);
+  const datasetId = Number(new URL(page.url()).pathname.split('/')[2]);
+  expect(Number.isInteger(datasetId)).toBeTruthy();
+  return datasetId;
+}
+
+async function accessToken(page: import('@playwright/test').Page) {
+  // The login action sets httpOnly cookies asynchronously; a hard
+  // navigation before they land redirects to /login.
+  await expect
+    .poll(async () =>
+      (await page.context().cookies()).some((c) => c.name === 'access_token'),
+    )
+    .toBe(true);
+  const cookie = (await page.context().cookies()).find(
+    (c) => c.name === 'access_token',
+  );
+  expect(cookie).toBeDefined();
+  return cookie!.value;
+}
+
+async function pollDatasetStatus(
+  page: import('@playwright/test').Page,
+  datasetId: number,
+  token: string,
+  expected: string,
+) {
+  await expect
+    .poll(
+      async () => {
+        const res = await page.request.get(
+          `${BACKEND_URL}/api/v1/datasets/${datasetId}/`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok()) return null;
+        const body = (await res.json()) as { status: string };
+        return body.status;
+      },
+      { timeout: 90000, intervals: [2000, 5000] },
+    )
+    .toBe(expected);
+}
+
+async function uploadViaBackend(
+  page: import('@playwright/test').Page,
+  datasetId: number,
+  token: string,
+) {
+  // Parquet is used instead of Excel: the backend on develop has the
+  // Parquet reader merged but not the Excel reader yet (card 3.1).
+  const buffer = readFileSync('tests/e2e/fixtures/sample.parquet');
+  const res = await page.request.post(
+    `${BACKEND_URL}/api/v1/anonymization/${datasetId}/upload`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      multipart: {
+        file: { name: 'sample.parquet', mimeType: PARQUET_MIME, buffer },
+      },
+    },
+  );
+  expect(res.ok()).toBeTruthy();
+}
+
+test.describe('Sprint 3 — Dataset detail: original format', () => {
+  test.describe.configure({ timeout: 180000 });
+
+  test('detail page shows the original format badge', async ({ page }) => {
+    await loginAs(page, 'admin@admin.com', 'admin', '/datasets/create');
+    const t = tag();
+    const datasetId = await createMetadataOnlyDataset(page, t);
+    await accessToken(page);
+
+    await page.goto(`/datasets/${datasetId}`);
+    await expect(page.getByRole('heading', { level: 2 })).toContainText(
+      `Fmt ${t}`,
+    );
+    await expect(page.getByText('CSV', { exact: true })).toBeVisible();
+  });
+
+  test('UPLOADED status renders in the sidebar and list', async ({ page }) => {
+    await loginAs(page, 'admin@admin.com', 'admin', '/datasets/create');
+    const t = tag();
+    const datasetId = await createMetadataOnlyDataset(page, t);
+    const token = await accessToken(page);
+
+    await uploadViaBackend(page, datasetId, token);
+    await pollDatasetStatus(page, datasetId, token, 'UPLOADED');
+
+    await page.goto(`/datasets/${datasetId}`);
+    await expect(page.getByText('Uploaded', { exact: true })).toBeVisible();
+    await expect(page.getByText('Parquet', { exact: true })).toBeVisible();
+
+    await page.goto(`/datasets?view=mine&search=${t}`);
+    await expect(page.getByText('Uploaded', { exact: true })).toBeVisible();
+  });
+
+  test('download defaults to the original format', async ({ page }) => {
+    await loginAs(page, 'admin@admin.com', 'admin', '/datasets/create');
+    const t = tag();
+    const datasetId = await createMetadataOnlyDataset(page, t);
+    const token = await accessToken(page);
+
+    await uploadViaBackend(page, datasetId, token);
+    await pollDatasetStatus(page, datasetId, token, 'UPLOADED');
+
+    const anon = await page.request.post(
+      `${BACKEND_URL}/api/v1/anonymization/${datasetId}/proportional`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        form: { columns: 'id,name,age', alpha: '0.5' },
+      },
+    );
+    expect(anon.ok()).toBeTruthy();
+    await pollDatasetStatus(page, datasetId, token, 'PROCESSED');
+
+    await page.goto(`/datasets/${datasetId}`);
+    await expect(
+      page.getByRole('button', { name: 'Download Parquet' }),
+    ).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download Parquet' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/\.parquet$/);
+  });
+});

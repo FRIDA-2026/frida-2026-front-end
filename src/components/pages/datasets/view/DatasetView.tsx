@@ -8,6 +8,7 @@ import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import DatasetPreview from './DatasetPreview';
 import DatasetProgress from './DatasetProgress';
 import DatasetSidebar from './DatasetSidebar';
+import FormatBadge from './FormatBadge';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -30,10 +31,11 @@ export default function DatasetView({ dataset }: Props) {
           {/* Metadata card */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-6">
             {/* Title */}
-            <div>
+            <div className="flex items-center gap-3">
               <h2 className="text-2xl font-bold tracking-tight">
                 {dataset.title}
               </h2>
+              <FormatBadge format={dataset.original_format} />
             </div>
 
             {/* Abstract */}
