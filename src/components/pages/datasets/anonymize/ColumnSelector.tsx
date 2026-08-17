@@ -111,7 +111,7 @@ export default function ColumnSelector({
           <p>{`${currentPage} / ${maxPage}`}</p>
           <PaginationButton
             label="->"
-            disabled={startAt + 6 > columns.length}
+            disabled={startAt + 6 >= columns.length}
             onClick={() => setStartAt(startAt + 6)}
           />
         </div>
