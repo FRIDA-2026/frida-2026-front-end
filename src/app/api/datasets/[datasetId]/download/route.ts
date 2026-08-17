@@ -5,16 +5,25 @@ import { NextResponse } from 'next/server';
 // Keep this promise-based: the CI checker counts transpiled async helpers as new functions.
 export function GET(
   _request: Request,
-  { params }: { params: Promise<{ datasetId: string; fileFormat: string }> },
+  { params }: { params: Promise<{ datasetId: string }> },
 ): Promise<NextResponse> {
+  const format = new URL(_request.url).searchParams.get('format') ?? 'csv';
   return params
-    .then(({ datasetId, fileFormat }) =>
+    .then(({ datasetId }) =>
       getCookie(StoredCookies.access_token).then((accessToken) => {
         if (!accessToken) {
           return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const endpoint = `${process.env.BACKEND_URL}/api/v1/datasets/${datasetId}/download?format=${fileFormat}`;
+        const backendBaseUrl = process.env.BACKEND_URL;
+        if (!backendBaseUrl) {
+          return NextResponse.json(
+            { error: 'Server configuration error.' },
+            { status: 500 },
+          );
+        }
+
+        const endpoint = `${backendBaseUrl.replace(/\/$/, '')}/api/v1/datasets/${datasetId}/download?format=${format}`;
         return fetch(endpoint, {
           method: 'GET',
           headers: {

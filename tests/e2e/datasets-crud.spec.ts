@@ -108,9 +108,7 @@ async function verifyDownload(
   page: import('@playwright/test').Page,
   label: string,
   format: string,
-  extension: string,
   contentType: string,
-  mockResponse = true,
 ) {
   await loginAs(page, 'client@client.com', 'client', '/datasets');
   await page.goto('/datasets?search=Complete%20Test%20Dataset');
@@ -120,61 +118,40 @@ async function verifyDownload(
     })
     .click();
 
-  if (!mockResponse) {
-    const datasetId = new URL(page.url()).pathname.split('/').pop();
-    const response = await page.request.get(
-      `/api/datasets/${datasetId}/download/${format}`,
-    );
+  const downloadForm = page.locator('form[data-original-format]');
+  const originalFormat = await downloadForm.getAttribute(
+    'data-original-format',
+  );
+  expect(originalFormat).not.toBeNull();
+  await expect(downloadForm.locator('input[name="format"]')).toHaveValue(
+    originalFormat!,
+  );
 
-    expect(response.status()).toBe(200);
-    expect(response.headers()['content-type']).toBe(contentType);
-    expect(response.headers()['content-disposition']).toContain(
-      `.${extension}`,
-    );
-    return;
-  }
-
-  await page.route(`**/api/datasets/*/download/${format}`, async (route) => {
-    await route.fulfill({
-      body: 'dataset',
-      headers: {
-        'Content-Disposition': `attachment; filename="dataset.${extension}"`,
-        'Content-Type': contentType,
-      },
-    });
-  });
-
-  await page.getByRole('combobox', { name: 'Format:' }).click();
+  const formatSelect = page.getByRole('combobox', { name: 'Format:' });
+  await formatSelect.click();
   await page.getByRole('option', { name: label }).click();
 
   const responsePromise = page.waitForResponse((response) =>
-    response.url().endsWith(`/download/${format}`),
+    response.url().endsWith(`/download?format=${format}`),
   );
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: `Download ${label}` }).click();
 
   const response = await responsePromise;
   expect(response.status()).toBe(200);
-  expect(response.headers()['content-type']).toBe(contentType);
+  expect(response.headers()['content-type']).toContain(contentType);
 
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe(`dataset.${extension}`);
+  expect(download.suggestedFilename()).toMatch(new RegExp(`\\.${format}$`));
 }
 
 test.describe('Dataset download', () => {
   test('downloads a dataset as CSV', async ({ page }) => {
-    await verifyDownload(page, 'CSV', 'csv', 'csv', 'text/csv');
+    await verifyDownload(page, 'CSV', 'csv', 'text/csv');
   });
 
   test('downloads a dataset as JSON', async ({ page }) => {
-    await verifyDownload(
-      page,
-      'JSON',
-      'json',
-      'json',
-      'application/json',
-      false,
-    );
+    await verifyDownload(page, 'JSON', 'json', 'application/json');
   });
 
   test('downloads a dataset as Excel', async ({ page }) => {
@@ -182,9 +159,7 @@ test.describe('Dataset download', () => {
       page,
       'Excel',
       'xlsx',
-      'xlsx',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      false,
     );
   });
 
@@ -193,19 +168,11 @@ test.describe('Dataset download', () => {
       page,
       'Parquet',
       'parquet',
-      'parquet',
       'application/octet-stream',
     );
   });
 
   test('downloads a dataset as SQLite', async ({ page }) => {
-    await verifyDownload(
-      page,
-      'SQLite',
-      'sqlite',
-      'sqlite',
-      'application/vnd.sqlite3',
-      false,
-    );
+    await verifyDownload(page, 'SQLite', 'sqlite', 'application/vnd.sqlite3');
   });
 });

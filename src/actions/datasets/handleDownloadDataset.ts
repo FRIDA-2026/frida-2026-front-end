@@ -1,12 +1,12 @@
 'use client';
 
-import { FileFormat } from '@/models/dataset/DatasetFileFormats';
+import type { DatasetFormat } from '@/models/api/contracts';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { downloadDatasetService } from '@/services/dataset/DownloadDatasetService';
 
 export const downloadDatasetAction = async (
   datasetId: number,
-  fileFormat: FileFormat,
+  fileFormat: DatasetFormat,
   _prevState: DownloadState,
   _formData: FormData,
 ): Promise<DownloadState> => {
@@ -33,9 +33,15 @@ export const downloadDatasetAction = async (
     };
   } catch (err) {
     if (process.env.NODE_ENV === 'development') console.error(err);
+
+    const error =
+      err instanceof Error
+        ? err.message
+        : 'An unexpected error occurred. Please try again.';
+
     return {
       type: 'fail',
-      error: 'Failed to download the dataset. Please try again.',
+      error: error,
       timestamp: Date.now(),
     };
   }

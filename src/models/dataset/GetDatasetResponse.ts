@@ -1,3 +1,4 @@
+import { DatasetFormat } from '../api/contracts';
 import { UserDataset } from '../user';
 import { DatasetStatus } from './DatasetStatus';
 import { Owner } from './Owner';
@@ -15,6 +16,6 @@ export interface GetDatasetResponse {
   uploaded_by: UserDataset;
   is_deleted: boolean;
   status: DatasetStatus;
-  original_format: string;
+  original_format: DatasetFormat;
   anonymization_algorithm?: string;
 }

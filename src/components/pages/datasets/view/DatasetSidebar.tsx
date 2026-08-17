@@ -12,7 +12,7 @@ import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset'
 import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { FormSelect } from '@/components/ui/form';
-import { FileFormat } from '@/models/dataset/DatasetFileFormats';
+import type { DatasetFormat } from '@/models/api/contracts';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -24,11 +24,20 @@ const initialDownloadState: DownloadState = { type: 'idle' };
 
 export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const FILE_FORMAT_OPTIONS = [
-    { label: 'CSV', value: FileFormat.CSV },
-    { label: 'Parquet', value: FileFormat.PARQUET },
-  ];
+    { label: 'CSV', value: 'csv' },
+    { label: 'Parquet', value: 'parquet' },
+    { label: 'Excel', value: 'xlsx' },
+    { label: 'JSON', value: 'json' },
+    { label: 'SQLite', value: 'sqlite' },
+  ] satisfies { label: string; value: DatasetFormat }[];
 
-  const [fileFormat, setFileFormat] = useState<FileFormat>(FileFormat.CSV);
+  function isValidDatasetFormat(value: string) {
+    return FILE_FORMAT_OPTIONS.some((option) => option.value === value);
+  }
+
+  const [fileFormat, setFileFormat] = useState<DatasetFormat>(
+    dataset.original_format,
+  );
   const fileFormatLabel =
     FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
     fileFormat;
@@ -107,6 +116,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
         {dataset.status === DatasetStatus.processed && (
           <form
             action={downloadFormAction}
+            data-original-format={dataset.original_format}
             className="space-y-3 pt-2 border-t border-border"
           >
             <div className="mt-2 mb-4">
@@ -115,7 +125,10 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
                 label="Format:"
                 options={FILE_FORMAT_OPTIONS}
                 value={fileFormat}
-                onValueChange={(value) => setFileFormat(value as FileFormat)}
+                onValueChange={(value) => {
+                  if (isValidDatasetFormat(value))
+                    setFileFormat(value as DatasetFormat);
+                }}
                 placeholder="CSV"
                 orientation="horizontal"
               />
