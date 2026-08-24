@@ -63,16 +63,16 @@ async function pollUploadTask(
   );
 }
 
-type Props = {
-  initialAlgorithms: AnonymizationAlgorithm[];
-  initialDatasetId: string;
   initialColumns?: ColumnStatResponse[];
-};
+  allowedUploadFormats?: string[];
+  maxFileSizeBytes?: number;
 
 export default function AnonymizationForm({
   initialAlgorithms,
   initialDatasetId,
   initialColumns = [],
+  allowedUploadFormats,
+  maxFileSizeBytes,
 }: Props) {
   const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
@@ -312,7 +312,6 @@ export default function AnonymizationForm({
           <FormSection>
             <section className="flex flex-col gap-5">
               <h3 className="text-lg font-semibold">Dataset</h3>
-
               <div className="flex flex-col gap-3">
                 <p className="font-medium text-foreground">Dataset File</p>
                 {hasUploadedDataset ? (
@@ -324,6 +323,8 @@ export default function AnonymizationForm({
                     <DatasetUploader
                       inputName="csv_file"
                       onFileSelected={handleFileSelected}
+                      allowedFormats={allowedUploadFormats}
+                      maxFileSizeBytes={maxFileSizeBytes}
                       onFileError={(message) => {
                         setUploadError(message);
                         setUploadStatus(message ? 'error' : 'idle');

@@ -16,28 +16,48 @@ import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset'
 import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { FormSelect } from '@/components/ui/form';
-import type { DatasetFormat } from '@/models/api/contracts';
-import { FILE_FORMAT_OPTIONS } from '@/models/dataset/DatasetFormatOptions';
+import { FILE_FORMAT_OPTIONS, FORMAT_LABELS } from '@/models/dataset/DatasetFormatOptions';
 
 type Props = {
   dataset: GetDatasetResponse;
   isOwner: boolean;
+  allowedDownloadFormats?: string[];
 };
 
 const initialDeleteState: DeleteState = { type: 'idle' };
 const initialDownloadState: DownloadState = { type: 'idle' };
 
-export default function DatasetSidebar({ dataset, isOwner }: Props) {
-  function isValidDatasetFormat(value: string) {
-    return FILE_FORMAT_OPTIONS.some((option) => option.value === value);
+export default function DatasetSidebar({
+  dataset,
+  isOwner,
+  allowedDownloadFormats,
+}: Props) {
+  const formats =
+    allowedDownloadFormats && allowedDownloadFormats.length > 0
+      ? allowedDownloadFormats
+      : ['csv', 'sqlite', 'parquet', 'json'];
+
+  const fileFormatOptions = formats.map((fmt) => ({
+    label: FORMAT_LABELS[fmt.toLowerCase() as DatasetFormat] || fmt.toUpperCase(),
+    value: fmt.toLowerCase(),
+  }));
+
+  function isValidDatasetFormat(value: string): value is DatasetFormat {
+    return fileFormatOptions.some((option) => option.value === value);
   }
 
-  const [fileFormat, setFileFormat] = useState<DatasetFormat>(
-    dataset.original_format,
-  );
+  const initialFormat = fileFormatOptions.some(
+    (opt) => opt.value === dataset.original_format,
+  )
+    ? dataset.original_format
+    : (fileFormatOptions[0]?.value as DatasetFormat || 'csv');
+
+  const [fileFormat, setFileFormat] = useState<DatasetFormat>(initialFormat);
+
   const fileFormatLabel =
-    FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
+    fileFormatOptions.find((option) => option.value === fileFormat)?.label ??
     fileFormat;
+
   const displayMethod = resolveDisplayMethod(dataset);
 
   const [downloadState, downloadFormAction, isDownloading] = useActionState(
@@ -50,7 +70,6 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
       deleteDatasetAction(dataset.id, state, payload),
     initialDeleteState,
   );
-
 
   const toast = useToast();
   const router = useRouter();
@@ -124,13 +143,14 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
               <FormSelect
                 name="file_format"
                 label="Format:"
-                options={FILE_FORMAT_OPTIONS}
+                options={fileFormatOptions}
                 value={fileFormat}
                 onValueChange={(value) => {
-                  if (isValidDatasetFormat(value))
-                    setFileFormat(value as DatasetFormat);
+                  if (isValidDatasetFormat(value)) {
+                    setFileFormat(value);
+                  }
                 }}
-                placeholder="CSV"
+                placeholder={fileFormatOptions[0]?.label || 'CSV'}
                 orientation="horizontal"
               />
 

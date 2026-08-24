@@ -1,6 +1,6 @@
 import DatasetView from '@/components/pages/datasets/view/DatasetView';
-import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
+import { getDatasetFormatsService } from '@/services/dataset/getDatasetFormatsService';
 import { notFound } from 'next/navigation';
 
 export default async function DatasetPage(props: {
@@ -11,8 +11,19 @@ export default async function DatasetPage(props: {
 
   if (!Number.isInteger(datasetId) || datasetId <= 0) return notFound();
 
-  const dataset: GetDatasetResponse | null = await getDatasetById(datasetId);
+  const [dataset, formats] = await Promise.all([
+    getDatasetById(datasetId),
+    getDatasetFormatsService(),
+  ]);
 
-  if (dataset) return <DatasetView dataset={dataset} />;
-  else return notFound();
+  if (dataset) {
+    return (
+      <DatasetView
+        dataset={dataset}
+        allowedDownloadFormats={formats.download}
+      />
+    );
+  } else {
+    return notFound();
+  }
 }

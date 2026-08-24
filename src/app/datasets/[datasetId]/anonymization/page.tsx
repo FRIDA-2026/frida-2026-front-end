@@ -6,6 +6,7 @@ import { getDatasetById } from '@/services/dataset/getDatasetById';
 import { getDatasetPreview } from '@/services/dataset/getDatasetPreview';
 import { notFound } from 'next/navigation';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import { getDatasetFormatsService } from '@/services/dataset/getDatasetFormatsService';
 import NotFound from '@/app/not-found';
 import type { ReactElement } from 'react';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
@@ -16,12 +17,16 @@ function renderForm(
   datasetId: string,
   initialAlgorithms: AnonymizationAlgorithm[],
   initialColumns: ColumnStatResponse[],
+  allowedUploadFormats?: string[],
+  maxFileSizeBytes?: number,
 ): ReactElement {
   return (
     <AnonymizationForm
       initialAlgorithms={initialAlgorithms}
       initialDatasetId={datasetId}
       initialColumns={initialColumns}
+      allowedUploadFormats={allowedUploadFormats}
+      maxFileSizeBytes={maxFileSizeBytes}
     />
   );
 }
@@ -38,24 +43,30 @@ export default function AnonymizationPage(props: {
       getMe(),
       getDatasetById(id),
       listAnonymizationAlgorithmsRequest(),
-    ]).then(([user, dataset, initialAlgorithms]) => {
+      getDatasetFormatsService(),
+    ]).then(([user, dataset, initialAlgorithms, formats]) => {
       if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
 
       if (initialAlgorithms.length <= 0) return NotFound();
 
+      const renderWithFormats = (cols: ColumnStatResponse[]) =>
+        renderForm(
+          datasetId,
+          initialAlgorithms,
+          cols,
+          formats.upload,
+          formats.max_file_size_bytes,
+        );
+
       if (dataset.status === DatasetStatus.uploaded) {
         return getDatasetPreview(id)
           .then((preview) =>
-            renderForm(
-              datasetId,
-              initialAlgorithms,
-              preview.columns.map((column) => column),
-            ),
+            renderWithFormats(preview.columns.map((column) => column)),
           )
-          .catch(() => renderForm(datasetId, initialAlgorithms, []));
+          .catch(() => renderWithFormats([]));
       }
 
-      return renderForm(datasetId, initialAlgorithms, []);
+      return renderWithFormats([]);
     });
   });
 }
