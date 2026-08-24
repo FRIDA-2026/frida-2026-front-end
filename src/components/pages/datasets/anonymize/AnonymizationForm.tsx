@@ -62,10 +62,13 @@ async function pollUploadTask(
     `/api/datasets/${datasetId}/preview`,
   );
 }
-
+type Props = {
+  initialAlgorithms: AnonymizationAlgorithm[];
+  initialDatasetId: string;
   initialColumns?: ColumnStatResponse[];
   allowedUploadFormats?: string[];
   maxFileSizeBytes?: number;
+};
 
 export default function AnonymizationForm({
   initialAlgorithms,
