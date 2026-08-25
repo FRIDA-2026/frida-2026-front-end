@@ -35,7 +35,9 @@ export default function DatasetView({ dataset }: Props) {
               <h2 className="text-2xl font-bold tracking-tight">
                 {dataset.title}
               </h2>
-              <FormatBadge format={dataset.original_format} />
+              {dataset.status !== DatasetStatus.metadata_only && (
+                <FormatBadge format={dataset.original_format} />
+              )}
             </div>
 
             {/* Abstract */}

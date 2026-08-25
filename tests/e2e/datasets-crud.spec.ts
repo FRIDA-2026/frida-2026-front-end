@@ -266,7 +266,9 @@ async function uploadViaBackend(
 test.describe('Sprint 3 — Dataset detail: original format', () => {
   test.describe.configure({ timeout: 180000 });
 
-  test('detail page shows the original format badge', async ({ page }) => {
+  test('detail page does not show the original format badge when metadata only', async ({
+    page,
+  }) => {
     await loginAs(page, 'admin@admin.com', 'admin', '/datasets/create');
     const t = tag();
     const datasetId = await createMetadataOnlyDataset(page, t);
@@ -276,7 +278,7 @@ test.describe('Sprint 3 — Dataset detail: original format', () => {
     await expect(page.getByRole('heading', { level: 2 })).toContainText(
       `Fmt ${t}`,
     );
-    await expect(page.getByText('CSV', { exact: true })).toBeVisible();
+    await expect(page.getByText('CSV', { exact: true })).not.toBeVisible();
   });
 
   test('UPLOADED status renders in the sidebar and list', async ({ page }) => {
