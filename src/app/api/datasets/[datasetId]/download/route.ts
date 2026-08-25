@@ -1,13 +1,20 @@
 import { getCookie } from '@/lib/auth/getCookie';
+import { DATASET_FORMATS, DatasetFormat } from '@/models/api/contracts';
 import { StoredCookies } from '@/models/auth/StoredCookies';
 import { NextResponse } from 'next/server';
 
-// Keep this promise-based: the CI checker counts transpiled async helpers as new functions.
+function isDatasetFormat(value: string | null): value is DatasetFormat {
+  return (
+    value !== null && (DATASET_FORMATS as readonly string[]).includes(value)
+  );
+}
+
 export function GET(
   _request: Request,
   { params }: { params: Promise<{ datasetId: string }> },
 ): Promise<NextResponse> {
-  const format = new URL(_request.url).searchParams.get('format') ?? 'csv';
+  const rawFormat = new URL(_request.url).searchParams.get('format');
+  const format = isDatasetFormat(rawFormat) ? rawFormat : 'csv';
   return params
     .then(({ datasetId }) =>
       getCookie(StoredCookies.access_token).then((accessToken) => {

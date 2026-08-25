@@ -133,7 +133,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
                 orientation="horizontal"
               />
 
-              <input name="dataset_id" value={dataset.id} hidden />
+              <input name="dataset_id" value={dataset.id} hidden readOnly />
             </div>
 
             <button
