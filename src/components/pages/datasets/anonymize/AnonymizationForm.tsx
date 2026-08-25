@@ -20,9 +20,10 @@ import GuidedModeSection from './GuidedModeSection';
 import ExpertModeSection from './ExpertModeSection';
 import { useParameterValidation } from './useParameterValidation';
 import { FormSubmitButton } from '@/components/ui/pages';
-import ColumnsSelector from './ColumnsSelector';
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
+import ColumnSelector from './ColumnSelector';
+import { MOCKED_COLUMNS } from './mockedColumns';
 
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
@@ -33,11 +34,6 @@ export default function AnonymizationForm({
   initialAlgorithms,
   initialDatasetId,
 }: Props) {
-  const MOCKED_COLUMNS: string[] =
-    'Id,Hour,HR,O2Sat,Temp,SBP,MAP,DBP,Resp,EtCO2,BaseExcess,HCO3,FiO2,pH,PaCO2,SaO2,AST,BUN,Alkalinephos,Calcium,Chloride,Creatinine,Bilirubin_direct,Glucose,Lactate,Magnesium,Phosphate,Potassium,Bilirubin_total,TroponinI,Hct,Hgb,PTT,WBC,Fibrinogen,Platelets,Age,Gender,Unit1,Unit2,HospAdmTime,ICULOS,SepsisLabel,Patient_ID'.split(
-      ',',
-    );
-
   // basic requirements
   const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
@@ -54,7 +50,6 @@ export default function AnonymizationForm({
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
-  const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
 
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
@@ -184,7 +179,7 @@ export default function AnonymizationForm({
     setDatasetFile(file);
 
     // TODO: receive columns from backend
-    setColumns(file ? MOCKED_COLUMNS : []);
+    setColumns(file ? MOCKED_COLUMNS.map((column) => column.name) : []);
 
     // resetting states to prevent stale configura
     setSelectedColumns([]);
@@ -194,28 +189,6 @@ export default function AnonymizationForm({
     setTouchedFields(new Set());
 
     setIsLoadingColumns(false);
-  }
-
-  function toggleSelectedColumn(column: string) {
-    setSelectedColumns((current) => {
-      const exists = current.includes(column);
-      const next = exists
-        ? current.filter((item) => item !== column)
-        : [...current, column];
-
-      // If selecting a column, clear the warning
-      if (!exists && algorithmWarning) {
-        setAlgorithmWarning(null);
-      }
-
-      // If no columns left, reset algorithm and params
-      if (next.length === 0) {
-        setAlgorithm('');
-        setParams({});
-      }
-
-      return next;
-    });
   }
 
   function handleAlgorithmChange(nextAlgorithm: string) {
@@ -266,7 +239,6 @@ export default function AnonymizationForm({
           title="Anonymize Dataset"
           subtitle="Upload and anonymize your dataset with an anonymization algorithm."
         />
-
         <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
           <FormSection>
             <section className="flex flex-col gap-5">
@@ -280,21 +252,21 @@ export default function AnonymizationForm({
                 />
               </div>
 
-              {datasetFile && (
-                <ColumnsSelector
-                  columns={columns}
-                  selectedColumns={selectedColumns}
-                  onToggleColumn={toggleSelectedColumn}
-                  onToggleAllColumns={(selectAll) => {
-                    setSelectedColumns(selectAll ? columns : []);
-                    if (!selectAll) {
-                      setAlgorithm('');
-                      setParams({});
-                    }
-                  }}
-                  isLoading={isLoadingColumns}
-                  errorMessage={algorithmWarning}
-                />
+              {datasetFile && !isLoadingColumns && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <p className="font-medium text-foreground">Columns</p>
+                    <p className="text-sm text-muted-foreground">
+                      Select the columns that should be included in the
+                      anonymization process.
+                    </p>
+                  </div>
+                  <ColumnSelector
+                    columns={MOCKED_COLUMNS}
+                    selectedColumns={selectedColumns}
+                    setSelectedColumns={setSelectedColumns}
+                  />
+                </div>
               )}
             </section>
           </FormSection>
