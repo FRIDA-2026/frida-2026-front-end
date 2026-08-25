@@ -16,6 +16,15 @@ export function DatasetStatusBadge({ status }: DatasetStatusBadgeProps) {
           Metadata Only
         </Badge>
       );
+    case DatasetStatus.uploaded:
+      return (
+        <Badge
+          title="The dataset has been uploaded and is ready for anonymization."
+          className="bg-purple-100 text-purple-700 hover:bg-purple-200 shadow-sm cursor-help"
+        >
+          Uploaded
+        </Badge>
+      );
     case DatasetStatus.processing:
       return (
         <Badge

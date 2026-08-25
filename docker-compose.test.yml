@@ -34,12 +34,28 @@ services:
   backend:
     build: ../frida-2026-back-end
     env_file: ./tests/.env.test
+    volumes:
+      - backend-data:/app/.temp
+      - backend-data:/app/.processed
     healthcheck:
       test: ["CMD", "curl", "-f", "-s", "http://localhost:8000/api/v1/health/ping"]
       interval: 5s
       timeout: 5s
       retries: 15
       start_period: 30s
+    depends_on:
+      db:    { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks: [test-net]
+
+  celery-worker:
+    build: ../frida-2026-back-end
+    command: /app/.venv/bin/celery -A app.core.celery_app worker -Q small_datasets,large_datasets,notifications -l info
+    env_file: ./tests/.env.test
+    volumes:
+      - backend-data:/app/.temp
+      - backend-data:/app/.processed
     depends_on:
       db:    { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -74,3 +90,6 @@ services:
 
 networks:
   test-net:
+
+volumes:
+  backend-data:

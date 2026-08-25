@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { apiErrorResponse } from '@/lib/http/apiErrorResponse';
 import {
+  DATASET_FILE_REQUIRED_MESSAGE,
   DATASET_NOT_FOUND_MESSAGE,
   FORBIDDEN_MESSAGE,
   INVALID_COLUMNS_PAYLOAD_MESSAGE,
@@ -13,11 +14,13 @@ import { validatePayload } from './validators/validatePayload';
 
 import { getDatasetById } from '@/services/dataset/getDatasetById';
 import { getMe } from '@/services/user/getMe';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 
-function ownershipError(
+function requestGuardError(
   dataset: GetDatasetResponse | null,
   currentUser: { id: number },
+  fileRaw: File | undefined,
 ): NextResponse | null {
   if (!dataset) {
     return NextResponse.json(
@@ -28,6 +31,15 @@ function ownershipError(
 
   if (dataset.uploaded_by.id !== currentUser.id) {
     return NextResponse.json({ error: FORBIDDEN_MESSAGE }, { status: 403 });
+  }
+
+  // A dataset that was already uploaded (UPLOADED status) needs no file:
+  // the backend anonymizes the stored canonical Parquet.
+  if (!fileRaw && dataset.status !== DatasetStatus.uploaded) {
+    return NextResponse.json(
+      { message: DATASET_FILE_REQUIRED_MESSAGE },
+      { status: 400 },
+    );
   }
 
   return null;
@@ -41,7 +53,6 @@ async function executeAnonymization(formData: FormData): Promise<NextResponse> {
     parsed.datasetIdRaw,
     parsed.algorithmRaw,
     parsed.columnsRaw,
-    parsed.fileRaw,
   );
 
   if (!payloadValidation.isValid) {
@@ -50,14 +61,14 @@ async function executeAnonymization(formData: FormData): Promise<NextResponse> {
 
   const { datasetId, selectedColumns } = payloadValidation.parsedData!;
   const algorithmRaw = parsed.algorithmRaw as string;
-  const fileRaw = parsed.fileRaw as File;
+  const fileRaw = parsed.fileRaw as File | undefined;
 
   const [currentUser, dataset] = await Promise.all([
     getMe(),
     getDatasetById(datasetId),
   ]);
 
-  const blocked = ownershipError(dataset, currentUser);
+  const blocked = requestGuardError(dataset, currentUser, fileRaw);
   if (blocked) {
     return blocked;
   }

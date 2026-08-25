@@ -69,6 +69,7 @@ export const DATASET_NOT_FOUND_OR_DELETED_MESSAGE =
 export const DATASET_NOT_FOUND_MESSAGE = 'Dataset not found.';
 
 // Anonymization
+export const DATASET_FILE_REQUIRED_MESSAGE = 'Dataset file is required.';
 export const FORBIDDEN_MESSAGE = 'Forbidden.';
 export const UNKNOWN_ALGORITHM_MESSAGE = 'Unknown algorithm.';
 export const INVALID_COLUMNS_PAYLOAD_MESSAGE = 'Invalid columns payload.';

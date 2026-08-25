@@ -4,7 +4,11 @@ import { deleteDatasetAction } from '@/actions/datasets/handleDeleteDataset';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { Button } from '@/components/ui/shadcn/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { getDatasetImageUrl } from '@/lib/utils';
+import {
+  anonymizationLabel,
+  canOpenAnonymization,
+  getDatasetImageUrl,
+} from '@/lib/utils';
 import { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import type { DeleteState } from '@/models/states/DeleteState';
 import { Database } from 'lucide-react';
@@ -14,7 +18,6 @@ import { useRouter } from 'next/navigation';
 import { startTransition, useActionState, useEffect } from 'react';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { DatasetStatusBadge } from './DatasetStatusBadge';
-import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 
 interface DatasetCardProps {
   dataset: GetDatasetResponse;
@@ -98,20 +101,17 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
         )}
 
         <div className="flex justify-between pt-4 border-t border-border mt-auto gap-2">
-          <div className="flex flex-col">
-            <span className="text-xs sm:text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+          <div className="flex flex-col min-w-0 flex-1">
+            <span className="text-xs sm:text-[10px] text-muted-foreground font-bold uppercase tracking-wider truncate">
               Registered by
             </span>
-            <span
-              className="text-sm font-medium truncate max-w-30"
-              title={uploader}
-            >
+            <span className="text-sm font-medium truncate" title={uploader}>
               {uploader}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {dataset.status === DatasetStatus.metadata_only && (
+          <div className="flex items-center gap-2 shrink-0">
+            {canOpenAnonymization(dataset.status) && (
               <Button
                 asChild
                 variant="default"
@@ -122,7 +122,7 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
                   href={`/datasets/${dataset.id}/anonymization`}
                   aria-label={`Upload dataset for ${dataset.title}`}
                 >
-                  Anonymize
+                  {anonymizationLabel(dataset.status)}
                 </Link>
               </Button>
             )}

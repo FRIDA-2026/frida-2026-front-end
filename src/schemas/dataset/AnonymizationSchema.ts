@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DATASET_FILE_REQUIRED_MESSAGE } from '@/lib/http/messages';
 
 function parseColumns(value: unknown, ctx: z.RefinementCtx) {
   if (typeof value !== 'string') {
@@ -31,8 +32,8 @@ export const anonymizationSchema = z.object({
     .transform((val, ctx) => parseColumns(val, ctx))
     .pipe(z.array(z.string().min(1)).min(1, 'This field is required')),
   csv_file: z
-    .instanceof(File, { message: 'CSV file is required' })
-    .refine((file) => file.size > 0, 'CSV file is required'),
+    .instanceof(File, { message: DATASET_FILE_REQUIRED_MESSAGE })
+    .refine((file) => file.size > 0, DATASET_FILE_REQUIRED_MESSAGE),
   alpha: z.preprocess(
     (val) => (val === '' || val === undefined ? undefined : Number(val)),
     z.number().optional(),

@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/shadcn/tooltip';
-import { ColumnSchema } from '@/models/api/contracts';
+import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 function MetadataRow({
   metadata,
@@ -68,7 +68,7 @@ export default function ColumnSelectorItem({
 }: {
   selected: boolean;
   onClick: () => void;
-  column: ColumnSchema;
+  column: ColumnStatResponse;
 }) {
   const item = (
     <button
@@ -97,7 +97,7 @@ export default function ColumnSelectorItem({
           {column.dtype === 'categorical' && (
             <MetadataRow
               metadata="Unique"
-              value={String(column.unique_count)}
+              value={String(column.unique)}
               selected={selected}
             />
           )}

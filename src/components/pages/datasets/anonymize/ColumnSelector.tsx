@@ -1,9 +1,9 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import ColumnSelectorItem from './ColumnSelectorItem';
-import { ColumnSchema } from '@/models/api/contracts';
+import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 interface ColumnSelectorProps {
-  columns: ColumnSchema[];
+  columns: ColumnStatResponse[];
   selectedColumns: string[];
   setSelectedColumns: Dispatch<SetStateAction<string[]>>;
 }
@@ -80,6 +80,7 @@ export default function ColumnSelector({
   selectedColumns,
   setSelectedColumns,
 }: ColumnSelectorProps) {
+  console.log(columns);
   const [startAt, setStartAt] = useState(0);
 
   const visibleColumns = columns.slice(startAt, startAt + 6);
