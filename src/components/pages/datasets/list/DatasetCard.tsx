@@ -101,19 +101,16 @@ export function DatasetCard({ dataset }: DatasetCardProps) {
         )}
 
         <div className="flex justify-between pt-4 border-t border-border mt-auto gap-2">
-          <div className="flex flex-col">
-            <span className="text-xs sm:text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+          <div className="flex flex-col min-w-0 flex-1">
+            <span className="text-xs sm:text-[10px] text-muted-foreground font-bold uppercase tracking-wider truncate">
               Registered by
             </span>
-            <span
-              className="text-sm font-medium truncate max-w-30"
-              title={uploader}
-            >
+            <span className="text-sm font-medium truncate" title={uploader}>
               {uploader}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {canOpenAnonymization(dataset.status) && (
               <Button
                 asChild
