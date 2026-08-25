@@ -1,37 +1,54 @@
 'use client';
 
 import type { DownloadState } from '@/models/states/DownloadState';
+import { DownloadDatasetSchema } from '@/schemas/dataset/DownloadDatasetSchema';
 import { downloadDatasetService } from '@/services/dataset/DownloadDatasetService';
 
-export const downloadDatasetAction = async (
-  datasetId: number,
+export async function downloadDatasetAction(
   _prevState: DownloadState,
-  _formData: FormData,
-): Promise<DownloadState> => {
-  try {
-    const { blob, filename } = await downloadDatasetService(datasetId);
-
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-
-    a.remove();
-    window.URL.revokeObjectURL(url);
-
-    return {
-      type: 'success',
-      message: 'Download started successfully!',
-      timestamp: Date.now(),
-    };
-  } catch (err) {
-    if (process.env.NODE_ENV === 'development') console.error(err);
+  formData: FormData,
+): Promise<DownloadState> {
+  const validated = DownloadDatasetSchema.safeParse(
+    Object.fromEntries(formData.entries()),
+  );
+  if (!validated.success) {
     return {
       type: 'fail',
-      error: 'Failed to download the dataset. Please try again.',
+      error: 'Invalid input',
       timestamp: Date.now(),
     };
   }
-};
+
+  const { dataset_id, file_format } = validated.data;
+
+  return downloadDatasetService(dataset_id, file_format)
+    .then(({ blob, filename }): DownloadState => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      return {
+        type: 'success',
+        message: 'Download started successfully!',
+        timestamp: Date.now(),
+      };
+    })
+    .catch((err: unknown): DownloadState => {
+      if (process.env.NODE_ENV === 'development') console.error(err);
+
+      return {
+        type: 'fail',
+        error:
+          err instanceof Error
+            ? err.message
+            : 'An unexpected error occurred. Please try again.',
+        timestamp: Date.now(),
+      };
+    });
+}
