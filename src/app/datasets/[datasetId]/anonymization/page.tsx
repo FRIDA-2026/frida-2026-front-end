@@ -8,13 +8,14 @@ import { notFound } from 'next/navigation';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
 import NotFound from '@/app/not-found';
 import type { ReactElement } from 'react';
+import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
 function renderForm(
   datasetId: string,
   initialAlgorithms: AnonymizationAlgorithm[],
-  initialColumns: string[],
+  initialColumns: ColumnStatResponse[],
 ): ReactElement {
   return (
     <AnonymizationForm
@@ -48,7 +49,7 @@ export default function AnonymizationPage(props: {
             renderForm(
               datasetId,
               initialAlgorithms,
-              preview.columns.map((column) => column.name),
+              preview.columns.map((column) => column),
             ),
           )
           .catch(() => renderForm(datasetId, initialAlgorithms, []));

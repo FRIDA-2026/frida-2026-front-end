@@ -21,7 +21,14 @@
  */
 
 /** Supported dataset file formats. The backend converts every format to a canonical Parquet file. */
-export type DatasetFormat = 'csv' | 'xlsx' | 'json' | 'parquet' | 'sqlite';
+export const DATASET_FORMATS = [
+  'csv',
+  'xlsx',
+  'json',
+  'parquet',
+  'sqlite',
+] as const;
+export type DatasetFormat = (typeof DATASET_FORMATS)[number];
 
 /** Privacy levels shown in the guided flow segmented control. */
 export type PrivacyLevel = 'high_privacy' | 'balanced' | 'high_utility';

@@ -173,7 +173,7 @@ test.describe('Sprint 4 — Algorithm listing', () => {
       mimeType: 'text/csv',
       buffer: smallCsv,
     });
-    await page.getByRole('checkbox', { name: 'Select all' }).check();
+    await page.getByRole('button', { name: 'Select All', exact: true }).click();
     await page.getByRole('tab', { name: 'Expert', exact: true }).click();
 
     const algorithmSelect = page.getByRole('combobox', {
@@ -269,11 +269,7 @@ test.describe('Sprint 9 — Differential Privacy', () => {
     });
     await page.waitForTimeout(5000);
 
-    const checkboxes = page.locator('input[type="checkbox"]');
-    if ((await checkboxes.count()) > 0) {
-      await checkboxes.first().check();
-      await page.waitForTimeout(1000);
-    }
+    await page.getByRole('button', { name: 'Select All', exact: true }).click();
 
     await page.getByRole('tab', { name: 'Expert', exact: true }).click();
 
@@ -307,7 +303,7 @@ test.describe('Guided anonymization', () => {
       mimeType: 'text/csv',
       buffer: smallCsv,
     });
-    await page.getByRole('checkbox', { name: 'Select all' }).check();
+    await page.getByRole('button', { name: 'Select All', exact: true }).click();
 
     const guidedTab = page.getByRole('tab', { name: 'Guided', exact: true });
     await guidedTab.click();
@@ -346,9 +342,9 @@ test.describe('Sprint 5 — Anonymization pipeline smoke', () => {
     });
     await page.waitForTimeout(5000);
 
-    expect(
-      await page.locator('input[type="checkbox"]').count(),
-    ).toBeGreaterThan(0);
+    await expect(
+      page.getByRole('button', { name: 'Select All', exact: true }),
+    ).toBeVisible();
   });
 });
 

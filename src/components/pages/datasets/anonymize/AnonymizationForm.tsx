@@ -21,19 +21,18 @@ import GuidedModeSection from './GuidedModeSection';
 import ExpertModeSection from './ExpertModeSection';
 import { useParameterValidation } from './useParameterValidation';
 import { FormSubmitButton } from '@/components/ui/pages';
-import ColumnsSelector from './ColumnsSelector';
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
 import { uploadDatasetService } from '@/services/dataset/UploadDatasetService';
 import { apiClientFetch } from '@/lib/apiClientFetch';
-import type { DatasetPreviewResponse } from '@/models/dataset/DatasetPreviewResponse';
+import type {
+  ColumnStatResponse,
+  DatasetPreviewResponse,
+} from '@/models/dataset/DatasetPreviewResponse';
 import type { TaskProgressData } from '@/models/dataset/TaskProgressData';
 import { TaskStatus } from '@/models/dataset/TaskStatus';
+import ColumnSelector from './ColumnSelector';
 
-// ponytail: fixed 60-poll cap (~90s). The backend upload is async; it queues
-// a Celery task that converts the file to canonical Parquet. If the contract
-// is implemented as the card promises (upload returns the column schema
-// synchronously), delete pollUploadTask and the preview fetch.
 const UPLOAD_POLL_INTERVAL_MS = 1500;
 const UPLOAD_POLL_LIMIT = 60;
 
@@ -67,7 +66,7 @@ async function pollUploadTask(
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
   initialDatasetId: string;
-  initialColumns?: string[];
+  initialColumns?: ColumnStatResponse[];
 };
 
 export default function AnonymizationForm({
@@ -82,7 +81,7 @@ export default function AnonymizationForm({
 
   const [privacyLevel, setPrivacyLevel] = useState<string>('balanced');
 
-  const [columns, setColumns] = useState<string[]>(initialColumns);
+  const [columns, setColumns] = useState<ColumnStatResponse[]>(initialColumns);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [uploadStatus, setUploadStatus] = useState<
     'idle' | 'uploading' | 'processing' | 'error'
@@ -91,7 +90,6 @@ export default function AnonymizationForm({
   const [algorithm, setAlgorithm] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
-  const [algorithmWarning, setAlgorithmWarning] = useState<string | null>(null);
 
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
@@ -229,7 +227,7 @@ export default function AnonymizationForm({
         return pollUploadTask(initialDatasetId, response.task_id);
       })
       .then((preview) => {
-        setColumns(preview.columns.map((column) => column.name));
+        setColumns(preview.columns.map((column) => column));
         setUploadStatus('idle');
       })
       .catch((error: unknown) => {
@@ -252,7 +250,6 @@ export default function AnonymizationForm({
     setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
-    setAlgorithmWarning(null);
 
     if (!file) {
       setUploadStatus('idle');
@@ -261,27 +258,6 @@ export default function AnonymizationForm({
     }
 
     uploadFile(file);
-  }
-
-  function toggleSelectedColumn(column: string) {
-    setSelectedColumns((current) => {
-      const exists = current.includes(column);
-      const next = exists
-        ? current.filter((item) => item !== column)
-        : [...current, column];
-
-      // If selecting a column, clear the warning
-      if (!exists && algorithmWarning) {
-        setAlgorithmWarning(null);
-      }
-
-      if (next.length === 0) {
-        setAlgorithm('');
-        setParams({});
-      }
-
-      return next;
-    });
   }
 
   function handleAlgorithmChange(nextAlgorithm: string) {
@@ -332,7 +308,6 @@ export default function AnonymizationForm({
           title="Anonymize Dataset"
           subtitle="Upload and anonymize your dataset with an anonymization algorithm."
         />
-
         <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
           <FormSection>
             <section className="flex flex-col gap-5">
@@ -371,19 +346,20 @@ export default function AnonymizationForm({
               </div>
 
               {columns.length > 0 && (
-                <ColumnsSelector
-                  columns={columns}
-                  selectedColumns={selectedColumns}
-                  onToggleColumn={toggleSelectedColumn}
-                  onToggleAllColumns={(selectAll) => {
-                    setSelectedColumns(selectAll ? columns : []);
-                    if (!selectAll) {
-                      setAlgorithm('');
-                      setParams({});
-                    }
-                  }}
-                  errorMessage={algorithmWarning}
-                />
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <p className="font-medium text-foreground">Columns</p>
+                    <p className="text-sm text-muted-foreground">
+                      Select the columns that should be included in the
+                      anonymization process.
+                    </p>
+                  </div>
+                  <ColumnSelector
+                    columns={columns}
+                    selectedColumns={selectedColumns}
+                    setSelectedColumns={setSelectedColumns}
+                  />
+                </div>
               )}
             </section>
           </FormSection>
