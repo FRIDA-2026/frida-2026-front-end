@@ -45,7 +45,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
   const displayMethod = resolveDisplayMethod(dataset);
 
   const [downloadState, downloadFormAction, isDownloading] = useActionState(
-    downloadDatasetAction.bind(null, dataset.id, fileFormat),
+    downloadDatasetAction,
     initialDownloadState,
   );
 
@@ -121,7 +121,7 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
           >
             <div className="mt-2 mb-4">
               <FormSelect
-                name="format"
+                name="file_format"
                 label="Format:"
                 options={FILE_FORMAT_OPTIONS}
                 value={fileFormat}
@@ -132,6 +132,8 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
                 placeholder="CSV"
                 orientation="horizontal"
               />
+
+              <input name="dataset_id" value={dataset.id} hidden />
             </div>
 
             <button

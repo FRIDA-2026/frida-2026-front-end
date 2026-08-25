@@ -1,16 +1,27 @@
 'use client';
 
-import type { DatasetFormat } from '@/models/api/contracts';
 import type { DownloadState } from '@/models/states/DownloadState';
+import { DownloadDatasetSchema } from '@/schemas/dataset/DownloadDatasetSchema';
 import { downloadDatasetService } from '@/services/dataset/DownloadDatasetService';
 
-export const downloadDatasetAction = (
-  datasetId: number,
-  fileFormat: DatasetFormat,
+export async function downloadDatasetAction(
   _prevState: DownloadState,
-  _formData: FormData,
-): Promise<DownloadState> =>
-  downloadDatasetService(datasetId, fileFormat)
+  formData: FormData,
+): Promise<DownloadState> {
+  const validated = DownloadDatasetSchema.safeParse(
+    Object.fromEntries(formData.entries()),
+  );
+  if (!validated.success) {
+    return {
+      type: 'fail',
+      error: 'Invalid input',
+      timestamp: Date.now(),
+    };
+  }
+
+  const { dataset_id, file_format } = validated.data;
+
+  return downloadDatasetService(dataset_id, file_format)
     .then(({ blob, filename }): DownloadState => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -40,3 +51,4 @@ export const downloadDatasetAction = (
         timestamp: Date.now(),
       };
     });
+}
