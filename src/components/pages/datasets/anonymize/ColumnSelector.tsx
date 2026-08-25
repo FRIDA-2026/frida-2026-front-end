@@ -124,13 +124,11 @@ export default function ColumnSelector({
             column={column}
             selected={selectedColumns.includes(column.name)}
             onClick={() => {
-              if (!selectedColumns.includes(column.name)) {
-                setSelectedColumns([...selectedColumns, column.name]);
-              } else {
-                setSelectedColumns((prev) =>
-                  prev.filter((selected) => selected !== column.name),
-                );
-              }
+              setSelectedColumns((prev) =>
+                prev.includes(column.name)
+                  ? prev.filter((selected) => selected !== column.name)
+                  : [...prev, column.name],
+              );
             }}
           />
         ))}
