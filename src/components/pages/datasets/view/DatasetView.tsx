@@ -8,6 +8,7 @@ import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import DatasetPreview from './DatasetPreview';
 import DatasetProgress from './DatasetProgress';
 import DatasetSidebar from './DatasetSidebar';
+import FormatBadge from './FormatBadge';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -30,10 +31,16 @@ export default function DatasetView({ dataset }: Props) {
           {/* Metadata card */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-6">
             {/* Title */}
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="text-2xl font-bold tracking-tight break-words min-w-0 flex-1">
                 {dataset.title}
               </h2>
+              {dataset.status !== DatasetStatus.metadata_only && (
+                <div className="flex items-center gap-2 text-muted-foreground shrink-0">
+                  <span className="text-xs font-light">Original Format:</span>
+                  <FormatBadge format={dataset.original_format} />
+                </div>
+              )}
             </div>
 
             {/* Abstract */}
@@ -41,7 +48,7 @@ export default function DatasetView({ dataset }: Props) {
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                 Abstract
               </h3>
-              <p className="text-sm text-foreground leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed break-words whitespace-pre-wrap">
                 {dataset.abstract}
               </p>
             </div>
@@ -51,7 +58,7 @@ export default function DatasetView({ dataset }: Props) {
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                 Description
               </h3>
-              <p className="text-sm text-foreground leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed break-words whitespace-pre-wrap">
                 {dataset.description}
               </p>
             </div>

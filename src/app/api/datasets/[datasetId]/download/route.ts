@@ -1,4 +1,5 @@
 import { getCookie } from '@/lib/auth/getCookie';
+import { buildDownloadQuery } from '@/lib/http/downloadQuery';
 import { DATASET_FORMATS, DatasetFormat } from '@/models/api/contracts';
 import { StoredCookies } from '@/models/auth/StoredCookies';
 import { NextResponse } from 'next/server';
@@ -30,7 +31,7 @@ export function GET(
           );
         }
 
-        const endpoint = `${backendBaseUrl.replace(/\/$/, '')}/api/v1/datasets/${datasetId}/download?format=${format}`;
+        const endpoint = `${backendBaseUrl.replace(/\/$/, '')}/api/v1/datasets/${datasetId}/download${buildDownloadQuery(format)}`;
         return fetch(endpoint, {
           method: 'GET',
           headers: {

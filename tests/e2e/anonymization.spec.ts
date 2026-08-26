@@ -371,13 +371,13 @@ test.describe('Sprint 3 — Two-phase re-visit', () => {
     });
 
     // Reload until columns appear: after a reload there is no file, so
-    // visible checkboxes prove the UPLOADED server-side read works.
+    // visible column cards prove the UPLOADED server-side read works.
     let columnsVisible = false;
     for (let attempt = 0; attempt < 30 && !columnsVisible; attempt += 1) {
       await page.waitForTimeout(5000);
       await page.reload();
       columnsVisible =
-        (await page.locator('input[type="checkbox"]').count()) > 0;
+        (await page.locator('div.grid.grid-cols-3 button').count()) > 0;
     }
     expect(columnsVisible).toBe(true);
 
@@ -386,14 +386,16 @@ test.describe('Sprint 3 — Two-phase re-visit', () => {
     await page.waitForTimeout(1500);
     await page.locator(`a[aria-label*="Upload dataset for"]`).first().click();
     await page.waitForURL(/\/anonymization/);
-    await expect(page.locator('input[type="checkbox"]').first()).toBeVisible({
+    await expect(
+      page.locator('div.grid.grid-cols-3 button').first(),
+    ).toBeVisible({
       timeout: 15000,
     });
 
     // Already-uploaded dataset: no file input, and selecting a column
     // enables submission without re-uploading.
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
-    await page.locator('input[type="checkbox"]').first().check();
+    await page.locator('div.grid.grid-cols-3 button').first().click();
     await expect(
       page.getByRole('button', { name: 'Anonymize Dataset' }),
     ).toBeEnabled();
