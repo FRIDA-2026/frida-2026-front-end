@@ -53,16 +53,20 @@ export default function DatasetUploader({
       ? allowedFormats
       : ['csv', 'xlsx', 'xls', 'json', 'parquet', 'sqlite'];
 
-  const extensions = formats.flatMap(
-    (fmt) => extensionMap[fmt.toLowerCase()] || [`.${fmt.toLowerCase()}`],
-  );
+  const extensions = formats.flatMap((fmt) => {
+    const cleanFmt = fmt.startsWith('.') ? fmt.substring(1) : fmt;
+    return (
+      extensionMap[cleanFmt.toLowerCase()] || [`.${cleanFmt.toLowerCase()}`]
+    );
+  });
   const acceptString = extensions.join(', ');
 
   const uniqueLabels = Array.from(
     new Set(
-      formats.map(
-        (fmt) => formatLabels[fmt.toLowerCase()] || fmt.toUpperCase(),
-      ),
+      formats.map((fmt) => {
+        const cleanFmt = fmt.startsWith('.') ? fmt.substring(1) : fmt;
+        return formatLabels[cleanFmt.toLowerCase()] || cleanFmt.toUpperCase();
+      }),
     ),
   );
 
@@ -88,7 +92,7 @@ export default function DatasetUploader({
 
     const ext = fileName.substring(dotIndex).toLowerCase();
     if (!extensions.includes(ext)) {
-      const msg = `Invalid file extension "${ext}". Allowed: ${acceptString}`;
+      const msg = `Unsupported format "${ext}". Supported formats: ${formats.map((f) => (f.startsWith('.') ? f : `.${f}`)).join(', ')}. Please select the file again.`;
       setErrorMessage(msg);
       setSelectedFile(null);
       onFileSelected?.(null);
@@ -108,8 +112,8 @@ export default function DatasetUploader({
 
     setErrorMessage(null);
     setSelectedFile(file);
-    onFileSelected?.(file);
     onFileError?.(null);
+    onFileSelected?.(file);
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -213,6 +217,9 @@ export default function DatasetUploader({
                 Max file size:{' '}
                 {formatFileSize(maxFileSizeBytes || 6 * 1024 * 1024)}
               </p>
+              <p className="text-[10px] text-muted-foreground/60 mt-1">
+                No file selected
+              </p>
             </div>
           </div>
 
@@ -253,7 +260,7 @@ export default function DatasetUploader({
         </div>
       )}
 
-      {errorMessage && (
+      {errorMessage && !onFileError && (
         <div className="flex items-start gap-2 text-xs text-destructive pl-1 animate-shake">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
