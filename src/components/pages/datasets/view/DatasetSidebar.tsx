@@ -16,7 +16,8 @@ import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset'
 import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { FormSelect } from '@/components/ui/form';
-import { FILE_FORMAT_OPTIONS, FORMAT_LABELS } from '@/models/dataset/DatasetFormatOptions';
+import type { DatasetFormat } from '@/models/api/contracts';
+import { FORMAT_LABELS } from '@/models/dataset/DatasetFormatOptions';
 
 type Props = {
   dataset: GetDatasetResponse;
@@ -38,7 +39,8 @@ export default function DatasetSidebar({
       : ['csv', 'sqlite', 'parquet', 'json'];
 
   const fileFormatOptions = formats.map((fmt) => ({
-    label: FORMAT_LABELS[fmt.toLowerCase() as DatasetFormat] || fmt.toUpperCase(),
+    label:
+      FORMAT_LABELS[fmt.toLowerCase() as DatasetFormat] || fmt.toUpperCase(),
     value: fmt.toLowerCase(),
   }));
 
@@ -50,7 +52,7 @@ export default function DatasetSidebar({
     (opt) => opt.value === dataset.original_format,
   )
     ? dataset.original_format
-    : (fileFormatOptions[0]?.value as DatasetFormat || 'csv');
+    : (fileFormatOptions[0]?.value as DatasetFormat) || 'csv';
 
   const [fileFormat, setFileFormat] = useState<DatasetFormat>(initialFormat);
 

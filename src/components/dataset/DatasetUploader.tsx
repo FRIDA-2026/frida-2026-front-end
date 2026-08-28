@@ -71,73 +71,45 @@ export default function DatasetUploader({
       setSelectedFile(null);
       setErrorMessage(null);
       onFileSelected?.(null);
-<<<<<<< HEAD
       onFileError?.(null);
-=======
->>>>>>> 6d0162c (feat(uploader): enhance file upload with drag-and-drop, dynamic size limit, and avalaible formats)
       return;
     }
 
     const fileName = file.name;
     const dotIndex = fileName.lastIndexOf('.');
     if (dotIndex === -1) {
-<<<<<<< HEAD
       const msg = 'Invalid file: no extension found.';
       setErrorMessage(msg);
       setSelectedFile(null);
       onFileSelected?.(null);
       onFileError?.(msg);
-=======
-      setErrorMessage('Invalid file: no extension found.');
-      setSelectedFile(null);
-      onFileSelected?.(null);
->>>>>>> 6d0162c (feat(uploader): enhance file upload with drag-and-drop, dynamic size limit, and avalaible formats)
       return;
     }
 
     const ext = fileName.substring(dotIndex).toLowerCase();
     if (!extensions.includes(ext)) {
-<<<<<<< HEAD
       const msg = `Invalid file extension "${ext}". Allowed: ${acceptString}`;
       setErrorMessage(msg);
       setSelectedFile(null);
       onFileSelected?.(null);
       onFileError?.(msg);
-=======
-      setErrorMessage(
-        `Invalid file extension "${ext}". Allowed: ${acceptString}`,
-      );
-      setSelectedFile(null);
-      onFileSelected?.(null);
->>>>>>> 6d0162c (feat(uploader): enhance file upload with drag-and-drop, dynamic size limit, and avalaible formats)
       return;
     }
 
     const limitBytes = maxFileSizeBytes || 6 * 1024 * 1024;
     if (file.size > limitBytes) {
-<<<<<<< HEAD
       const msg = `File size exceeds limit of ${formatFileSize(limitBytes)}.`;
       setErrorMessage(msg);
       setSelectedFile(null);
       onFileSelected?.(null);
       onFileError?.(msg);
-=======
-      setErrorMessage(
-        `File size exceeds limit of ${formatFileSize(limitBytes)}.`,
-      );
-      setSelectedFile(null);
-      onFileSelected?.(null);
->>>>>>> 6d0162c (feat(uploader): enhance file upload with drag-and-drop, dynamic size limit, and avalaible formats)
       return;
     }
 
     setErrorMessage(null);
     setSelectedFile(file);
     onFileSelected?.(file);
-<<<<<<< HEAD
     onFileError?.(null);
-=======
->>>>>>> 6d0162c (feat(uploader): enhance file upload with drag-and-drop, dynamic size limit, and avalaible formats)
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -238,7 +210,8 @@ export default function DatasetUploader({
                 <span className="text-brand hover:underline">browse</span>
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Max file size: {formatFileSize(maxFileSizeBytes || 6 * 1024 * 1024)}
+                Max file size:{' '}
+                {formatFileSize(maxFileSizeBytes || 6 * 1024 * 1024)}
               </p>
             </div>
           </div>
@@ -255,7 +228,9 @@ export default function DatasetUploader({
         <div className="flex items-center justify-between border border-border bg-card rounded-xl p-4 shadow-sm animate-fade-in">
           <div className="flex items-center gap-3 min-w-0">
             <div className="p-2.5 bg-brand/10 text-brand rounded-lg">
-              {createElement(getFormatIcon(selectedFile), { className: 'h-6 w-6' })}
+              {createElement(getFormatIcon(selectedFile), {
+                className: 'h-6 w-6',
+              })}
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold truncate">
