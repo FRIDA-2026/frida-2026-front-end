@@ -33,6 +33,10 @@ import type { TaskProgressData } from '@/models/dataset/TaskProgressData';
 import { TaskStatus } from '@/models/dataset/TaskStatus';
 import ColumnSelector from './ColumnSelector';
 
+import type { DatasetFormat } from '@/models/api/contracts';
+import { FORMAT_ICONS } from '@/models/dataset/DatasetFormatOptions';
+import { File as FileIcon, CheckCircle2 } from 'lucide-react';
+
 const UPLOAD_POLL_INTERVAL_MS = 1500;
 const UPLOAD_POLL_LIMIT = 60;
 
@@ -68,6 +72,9 @@ type Props = {
   initialColumns?: ColumnStatResponse[];
   allowedUploadFormats?: string[];
   maxFileSizeBytes?: number;
+  originalFormat?: DatasetFormat;
+  datasetTitle?: string;
+  fileName?: string;
 };
 
 export default function AnonymizationForm({
@@ -76,6 +83,9 @@ export default function AnonymizationForm({
   initialColumns = [],
   allowedUploadFormats,
   maxFileSizeBytes,
+  originalFormat,
+  datasetTitle,
+  fileName,
 }: Props) {
   const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
@@ -304,6 +314,16 @@ export default function AnonymizationForm({
     }
   }, [selectedColumns, canSave]);
 
+  const formatKey = originalFormat?.toLowerCase() || '';
+  const UploadedFormatIcon = FORMAT_ICONS[formatKey] || FileIcon;
+  const extension = formatKey ? `.${formatKey}` : '';
+
+  const displayFileName =
+    fileName ||
+    (datasetTitle
+      ? `${datasetTitle.trim().toLowerCase().replace(/\s+/g, '_')}${extension}`
+      : `dataset${extension}`);
+
   return (
     <PageContainer>
       <div ref={containerRef}>
@@ -318,9 +338,25 @@ export default function AnonymizationForm({
               <div className="flex flex-col gap-3">
                 <p className="font-medium text-foreground">Dataset File</p>
                 {hasUploadedDataset ? (
-                  <p className="text-sm text-muted-foreground">
-                    File already uploaded.
-                  </p>
+                  <div className="flex items-center justify-between border border-border bg-card rounded-xl p-4 shadow-xs animate-fade-in">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="p-2.5 bg-brand/10 text-brand rounded-lg">
+                        <UploadedFormatIcon className="h-6 w-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate">
+                          {displayFileName}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          File already uploaded and ready for anonymization
+                        </p>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60 shrink-0">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Uploaded
+                    </span>
+                  </div>
                 ) : (
                   <>
                     <DatasetUploader

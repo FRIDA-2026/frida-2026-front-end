@@ -2,18 +2,12 @@
 
 import { useState, useRef, createElement } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import {
-  UploadCloud,
-  FileSpreadsheet,
-  FileJson,
-  Database,
-  File as FileIcon,
-  RefreshCw,
-} from 'lucide-react';
+import { UploadCloud, File as FileIcon, RefreshCw } from 'lucide-react';
 import type { DatasetFormat } from '@/models/api/contracts';
 import {
   FORMAT_LABELS,
   FORMAT_EXTENSIONS,
+  EXTENSION_ICONS,
 } from '@/models/dataset/DatasetFormatOptions';
 
 type Props = {
@@ -22,19 +16,6 @@ type Props = {
   inputName?: string;
   allowedFormats?: string[];
   maxFileSizeBytes?: number;
-};
-
-const EXTENSION_ICONS: Record<string, LucideIcon> = {
-  '.csv': FileSpreadsheet,
-  '.tsv': FileSpreadsheet,
-  '.xlsx': FileSpreadsheet,
-  '.xls': FileSpreadsheet,
-  '.xlsm': FileSpreadsheet,
-  '.json': FileJson,
-  '.parquet': Database,
-  '.sqlite': Database,
-  '.db': Database,
-  '.sqlite3': Database,
 };
 
 function getFormatIcon(file: File | null): LucideIcon {

@@ -8,7 +8,7 @@ import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/Algorithm
 import { getDatasetFormatsService } from '@/services/dataset/getDatasetFormatsService';
 import NotFound from '@/app/not-found';
 import type { ReactElement } from 'react';
-import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
+import type { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
@@ -44,6 +44,9 @@ export default function AnonymizationPage(props: {
           initialColumns={columns}
           allowedUploadFormats={formats.upload}
           maxFileSizeBytes={formats.max_file_size_bytes}
+          originalFormat={dataset.original_format}
+          datasetTitle={dataset.title}
+          fileName={dataset.file_name}
         />
       ));
     });
