@@ -36,7 +36,7 @@ export default function DatasetSidebar({
   const formats =
     allowedDownloadFormats && allowedDownloadFormats.length > 0
       ? allowedDownloadFormats
-      : ['csv', 'sqlite', 'parquet', 'json'];
+      : Object.keys(FORMAT_LABELS);
 
   const fileFormatOptions = formats.map((fmt) => ({
     label:

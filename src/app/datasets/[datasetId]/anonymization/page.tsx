@@ -1,5 +1,4 @@
 import AnonymizationForm from '../../../../components/pages/datasets/anonymize/AnonymizationForm';
-import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import { getMe } from '@/services/user/getMe';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
@@ -13,60 +12,41 @@ import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
-function renderForm(
-  datasetId: string,
-  initialAlgorithms: AnonymizationAlgorithm[],
-  initialColumns: ColumnStatResponse[],
-  allowedUploadFormats?: string[],
-  maxFileSizeBytes?: number,
-): ReactElement {
+export default async function AnonymizationPage(props: {
+  params: Params;
+}): Promise<ReactElement> {
+  const { datasetId } = await props.params;
+  const id = Number(datasetId);
+
+  if (!Number.isInteger(id) || id <= 0) return notFound();
+
+  const [user, dataset, initialAlgorithms, formats] = await Promise.all([
+    getMe(),
+    getDatasetById(id),
+    listAnonymizationAlgorithmsRequest(),
+    getDatasetFormatsService(),
+  ]);
+
+  if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
+  if (initialAlgorithms.length <= 0) return NotFound();
+
+  let initialColumns: ColumnStatResponse[] = [];
+  if (dataset.status === DatasetStatus.uploaded) {
+    try {
+      const preview = await getDatasetPreview(id);
+      initialColumns = preview.columns;
+    } catch {
+      initialColumns = [];
+    }
+  }
+
   return (
     <AnonymizationForm
       initialAlgorithms={initialAlgorithms}
       initialDatasetId={datasetId}
       initialColumns={initialColumns}
-      allowedUploadFormats={allowedUploadFormats}
-      maxFileSizeBytes={maxFileSizeBytes}
+      allowedUploadFormats={formats.upload}
+      maxFileSizeBytes={formats.max_file_size_bytes}
     />
   );
-}
-
-export default function AnonymizationPage(props: {
-  params: Params;
-}): Promise<ReactElement> {
-  return props.params.then(({ datasetId }) => {
-    const id = Number(datasetId);
-
-    if (!Number.isInteger(id) || id <= 0) return notFound();
-
-    return Promise.all([
-      getMe(),
-      getDatasetById(id),
-      listAnonymizationAlgorithmsRequest(),
-      getDatasetFormatsService(),
-    ]).then(([user, dataset, initialAlgorithms, formats]) => {
-      if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
-
-      if (initialAlgorithms.length <= 0) return NotFound();
-
-      const renderWithFormats = (cols: ColumnStatResponse[]) =>
-        renderForm(
-          datasetId,
-          initialAlgorithms,
-          cols,
-          formats.upload,
-          formats.max_file_size_bytes,
-        );
-
-      if (dataset.status === DatasetStatus.uploaded) {
-        return getDatasetPreview(id)
-          .then((preview) =>
-            renderWithFormats(preview.columns.map((column) => column)),
-          )
-          .catch(() => renderWithFormats([]));
-      }
-
-      return renderWithFormats([]);
-    });
-  });
 }

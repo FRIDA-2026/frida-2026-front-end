@@ -1,15 +1,20 @@
 'use client';
 
-import { useState, createElement } from 'react';
+import { useState, useRef, createElement } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import {
   UploadCloud,
   FileSpreadsheet,
   FileJson,
   Database,
   File as FileIcon,
-  AlertCircle,
-  Trash2,
+  RefreshCw,
 } from 'lucide-react';
+import type { DatasetFormat } from '@/models/api/contracts';
+import {
+  FORMAT_LABELS,
+  FORMAT_EXTENSIONS,
+} from '@/models/dataset/DatasetFormatOptions';
 
 type Props = {
   onFileSelected?: (file: File | null) => void;
@@ -19,23 +24,26 @@ type Props = {
   maxFileSizeBytes?: number;
 };
 
-const extensionMap: Record<string, string[]> = {
-  csv: ['.csv', '.tsv'],
-  xlsx: ['.xlsx', '.xlsm'],
-  xls: ['.xls'],
-  json: ['.json'],
-  parquet: ['.parquet'],
-  sqlite: ['.sqlite', '.db', '.sqlite3'],
+const EXTENSION_ICONS: Record<string, LucideIcon> = {
+  '.csv': FileSpreadsheet,
+  '.tsv': FileSpreadsheet,
+  '.xlsx': FileSpreadsheet,
+  '.xls': FileSpreadsheet,
+  '.xlsm': FileSpreadsheet,
+  '.json': FileJson,
+  '.parquet': Database,
+  '.sqlite': Database,
+  '.db': Database,
+  '.sqlite3': Database,
 };
 
-const formatLabels: Record<string, string> = {
-  csv: 'CSV',
-  xlsx: 'Excel',
-  xls: 'Excel',
-  json: 'JSON',
-  parquet: 'Parquet',
-  sqlite: 'SQLite',
-};
+function getFormatIcon(file: File | null): LucideIcon {
+  if (!file) return UploadCloud;
+  const dotIndex = file.name.lastIndexOf('.');
+  if (dotIndex === -1) return FileIcon;
+  const ext = file.name.substring(dotIndex).toLowerCase();
+  return EXTENSION_ICONS[ext] ?? FileIcon;
+}
 
 export default function DatasetUploader({
   onFileSelected,
@@ -47,6 +55,7 @@ export default function DatasetUploader({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement>(null);
 
   const formats =
     allowedFormats && allowedFormats.length > 0
@@ -56,7 +65,9 @@ export default function DatasetUploader({
   const extensions = formats.flatMap((fmt) => {
     const cleanFmt = fmt.startsWith('.') ? fmt.substring(1) : fmt;
     return (
-      extensionMap[cleanFmt.toLowerCase()] || [`.${cleanFmt.toLowerCase()}`]
+      FORMAT_EXTENSIONS[cleanFmt.toLowerCase()] || [
+        `.${cleanFmt.toLowerCase()}`,
+      ]
     );
   });
   const acceptString = extensions.join(', ');
@@ -65,7 +76,11 @@ export default function DatasetUploader({
     new Set(
       formats.map((fmt) => {
         const cleanFmt = fmt.startsWith('.') ? fmt.substring(1) : fmt;
-        return formatLabels[cleanFmt.toLowerCase()] || cleanFmt.toUpperCase();
+        const lower = cleanFmt.toLowerCase();
+        return (
+          FORMAT_LABELS[lower as DatasetFormat] ||
+          (lower === 'xls' ? 'Excel' : cleanFmt.toUpperCase())
+        );
       }),
     ),
   );
@@ -144,41 +159,19 @@ export default function DatasetUploader({
     }
   }
 
+  function handleReplaceClick() {
+    if (replaceInputRef.current) {
+      replaceInputRef.current.value = '';
+      replaceInputRef.current.click();
+    }
+  }
+
   function formatFileSize(bytes: number) {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) {
       return `${(bytes / 1024).toFixed(1)} KB`;
     }
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
-  function getFormatIcon(file: File | null) {
-    if (!file) return UploadCloud;
-    const fileName = file.name.toLowerCase();
-    if (fileName.endsWith('.csv') || fileName.endsWith('.tsv')) {
-      return FileSpreadsheet;
-    }
-    if (
-      fileName.endsWith('.xlsx') ||
-      fileName.endsWith('.xls') ||
-      fileName.endsWith('.xlsm')
-    ) {
-      return FileSpreadsheet;
-    }
-    if (fileName.endsWith('.json')) {
-      return FileJson;
-    }
-    if (fileName.endsWith('.parquet')) {
-      return Database;
-    }
-    if (
-      fileName.endsWith('.sqlite') ||
-      fileName.endsWith('.db') ||
-      fileName.endsWith('.sqlite3')
-    ) {
-      return Database;
-    }
-    return FileIcon;
   }
 
   return (
@@ -249,21 +242,25 @@ export default function DatasetUploader({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => validateAndSelectFile(null)}
-            className="p-2 hover:bg-muted text-muted-foreground hover:text-destructive rounded-lg transition-colors cursor-pointer"
-            title="Remove file"
-          >
-            <Trash2 className="h-5 w-5" />
-          </button>
-        </div>
-      )}
-
-      {errorMessage && !onFileError && (
-        <div className="flex items-start gap-2 text-xs text-destructive pl-1 animate-shake">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{errorMessage}</span>
+          <div>
+            <input
+              ref={replaceInputRef}
+              type="file"
+              name={inputName}
+              onChange={handleFileChange}
+              accept={acceptString}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={handleReplaceClick}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-muted hover:bg-muted/80 rounded-lg transition-colors cursor-pointer border border-border"
+              title="Replace file"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Replace file</span>
+            </button>
+          </div>
         </div>
       )}
 
