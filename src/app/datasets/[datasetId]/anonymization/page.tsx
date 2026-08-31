@@ -12,41 +12,40 @@ import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
-export default async function AnonymizationPage(props: {
+export default function AnonymizationPage(props: {
   params: Params;
 }): Promise<ReactElement> {
-  const { datasetId } = await props.params;
-  const id = Number(datasetId);
+  return props.params.then(({ datasetId }) => {
+    const id = Number(datasetId);
 
-  if (!Number.isInteger(id) || id <= 0) return notFound();
+    if (!Number.isInteger(id) || id <= 0) return notFound();
 
-  const [user, dataset, initialAlgorithms, formats] = await Promise.all([
-    getMe(),
-    getDatasetById(id),
-    listAnonymizationAlgorithmsRequest(),
-    getDatasetFormatsService(),
-  ]);
+    return Promise.all([
+      getMe(),
+      getDatasetById(id),
+      listAnonymizationAlgorithmsRequest(),
+      getDatasetFormatsService(),
+    ]).then(([user, dataset, initialAlgorithms, formats]) => {
+      if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
 
-  if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
-  if (initialAlgorithms.length <= 0) return NotFound();
+      if (initialAlgorithms.length <= 0) return NotFound();
 
-  let initialColumns: ColumnStatResponse[] = [];
-  if (dataset.status === DatasetStatus.uploaded) {
-    try {
-      const preview = await getDatasetPreview(id);
-      initialColumns = preview.columns;
-    } catch {
-      initialColumns = [];
-    }
-  }
+      const loadColumns: Promise<ColumnStatResponse[]> =
+        dataset.status === DatasetStatus.uploaded
+          ? getDatasetPreview(id)
+              .then((preview) => preview.columns)
+              .catch(() => [])
+          : Promise.resolve([]);
 
-  return (
-    <AnonymizationForm
-      initialAlgorithms={initialAlgorithms}
-      initialDatasetId={datasetId}
-      initialColumns={initialColumns}
-      allowedUploadFormats={formats.upload}
-      maxFileSizeBytes={formats.max_file_size_bytes}
-    />
-  );
+      return loadColumns.then((columns) => (
+        <AnonymizationForm
+          initialAlgorithms={initialAlgorithms}
+          initialDatasetId={datasetId}
+          initialColumns={columns}
+          allowedUploadFormats={formats.upload}
+          maxFileSizeBytes={formats.max_file_size_bytes}
+        />
+      ));
+    });
+  });
 }
