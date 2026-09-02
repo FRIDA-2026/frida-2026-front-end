@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { apiServerFetch } from '@/lib/apiServerFetch';
 import { resolveAnonymizationError } from './anonymizationError';
