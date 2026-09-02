@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+import { Database, FileJson, FileSpreadsheet } from 'lucide-react';
 import type { DatasetFormat } from '@/models/api/contracts';
 
 export const FORMAT_LABELS: Record<DatasetFormat, string> = {
@@ -6,6 +8,38 @@ export const FORMAT_LABELS: Record<DatasetFormat, string> = {
   json: 'JSON',
   parquet: 'Parquet',
   sqlite: 'SQLite',
+};
+
+export const FORMAT_EXTENSIONS: Record<string, string[]> = {
+  csv: ['.csv', '.tsv'],
+  xlsx: ['.xlsx', '.xlsm'],
+  xls: ['.xls'],
+  json: ['.json'],
+  parquet: ['.parquet'],
+  sqlite: ['.sqlite', '.db', '.sqlite3'],
+};
+
+export const FALLBACK_DATASET_FORMATS: string[] = [
+  'csv',
+  'xlsx',
+  'xls',
+  'json',
+  'parquet',
+  'sqlite',
+];
+export const DEFAULT_ALLOWED_FORMATS = FALLBACK_DATASET_FORMATS;
+
+export const FORMAT_ICONS: Record<string, LucideIcon> = {
+  csv: FileSpreadsheet,
+  tsv: FileSpreadsheet,
+  xlsx: FileSpreadsheet,
+  xls: FileSpreadsheet,
+  xlsm: FileSpreadsheet,
+  json: FileJson,
+  parquet: Database,
+  sqlite: Database,
+  db: Database,
+  sqlite3: Database,
 };
 
 export const FILE_FORMAT_OPTIONS: { value: string; label: string }[] =

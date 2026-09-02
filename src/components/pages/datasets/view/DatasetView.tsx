@@ -12,9 +12,10 @@ import FormatBadge from './FormatBadge';
 
 type Props = {
   dataset: GetDatasetResponse;
+  allowedDownloadFormats?: string[];
 };
 
-export default function DatasetView({ dataset }: Props) {
+export default function DatasetView({ dataset, allowedDownloadFormats }: Props) {
   const displayMethod = resolveDisplayMethod(dataset);
   const auth = useAuth();
 
@@ -135,6 +136,7 @@ export default function DatasetView({ dataset }: Props) {
           <DatasetSidebar
             dataset={dataset}
             isOwner={dataset.uploaded_by?.id === auth?.user?.id}
+            allowedDownloadFormats={allowedDownloadFormats}
           />
         </div>
       </div>

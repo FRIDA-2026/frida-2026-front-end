@@ -18,4 +18,7 @@ export interface GetDatasetResponse {
   status: DatasetStatus;
   original_format: DatasetFormat;
   anonymization_algorithm?: string;
+  file_name?: string;
+  file_size_mb?: number;
+  file_size_bytes?: number;
 }

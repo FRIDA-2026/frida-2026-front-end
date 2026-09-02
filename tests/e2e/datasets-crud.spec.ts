@@ -155,7 +155,7 @@ test.describe('Dataset download', () => {
     await verifyDownload(page, 'JSON', 'json', 'application/json');
   });
 
-  test.skip('downloads a dataset as Excel', async ({ page }) => {
+  test('downloads a dataset as Excel', async ({ page }) => {
     await verifyDownload(
       page,
       'Excel',

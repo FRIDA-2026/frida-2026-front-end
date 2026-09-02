@@ -33,6 +33,8 @@ import type { TaskProgressData } from '@/models/dataset/TaskProgressData';
 import { TaskStatus } from '@/models/dataset/TaskStatus';
 import ColumnSelector from './ColumnSelector';
 
+import type { DatasetFormat } from '@/models/api/contracts';
+
 const UPLOAD_POLL_INTERVAL_MS = 1500;
 const UPLOAD_POLL_LIMIT = 60;
 
@@ -62,17 +64,26 @@ async function pollUploadTask(
     `/api/datasets/${datasetId}/preview`,
   );
 }
-
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
   initialDatasetId: string;
   initialColumns?: ColumnStatResponse[];
+  allowedUploadFormats?: string[];
+  maxFileSizeBytes?: number;
+  originalFormat?: DatasetFormat;
+  datasetTitle?: string;
+  fileName?: string;
 };
 
 export default function AnonymizationForm({
   initialAlgorithms,
   initialDatasetId,
   initialColumns = [],
+  allowedUploadFormats,
+  maxFileSizeBytes,
+  originalFormat,
+  datasetTitle,
+  fileName,
 }: Props) {
   const [datasetFile, setDatasetFile] = useState<File | null>(null);
   const [configurationMode, setConfigurationMode] = useState<ConfigurationMode>(
@@ -301,6 +312,15 @@ export default function AnonymizationForm({
     }
   }, [selectedColumns, canSave]);
 
+  const formatKey = originalFormat?.toLowerCase() || '';
+  const extension = formatKey ? `.${formatKey}` : '';
+
+  const displayFileName =
+    fileName ||
+    (datasetTitle
+      ? `${datasetTitle.trim().toLowerCase().replace(/\s+/g, '_')}${extension}`
+      : `dataset${extension}`);
+
   return (
     <PageContainer>
       <div ref={containerRef}>
@@ -312,37 +332,35 @@ export default function AnonymizationForm({
           <FormSection>
             <section className="flex flex-col gap-5">
               <h3 className="text-lg font-semibold">Dataset</h3>
-
               <div className="flex flex-col gap-3">
                 <p className="font-medium text-foreground">Dataset File</p>
-                {hasUploadedDataset ? (
-                  <p className="text-sm text-muted-foreground">
-                    File already uploaded.
-                  </p>
-                ) : (
-                  <>
-                    <DatasetUploader
-                      inputName="csv_file"
-                      onFileSelected={handleFileSelected}
-                      onFileError={(message) => {
-                        setUploadError(message);
-                        setUploadStatus(message ? 'error' : 'idle');
-                      }}
-                    />
+                <DatasetUploader
+                  inputName="csv_file"
+                  onFileSelected={handleFileSelected}
+                  allowedFormats={allowedUploadFormats}
+                  maxFileSizeBytes={maxFileSizeBytes}
+                  hasUploadedDataset={hasUploadedDataset}
+                  uploadedFileName={displayFileName}
+                  uploadedFormat={originalFormat}
+                  onFileError={(message) => {
+                    setUploadError(message);
+                    setUploadStatus(message ? 'error' : 'idle');
+                  }}
+                />
 
-                    {uploadStatus === 'uploading' && (
-                      <InfoBox message="Uploading..." status="uploading" />
-                    )}
-
-                    {uploadStatus === 'processing' && (
-                      <InfoBox message="Processing..." status="processing" />
-                    )}
-
-                    {uploadStatus === 'error' && uploadError && (
-                      <InfoBox message={uploadError} status="error" />
-                    )}
-                  </>
+                {!hasUploadedDataset && uploadStatus === 'uploading' && (
+                  <InfoBox message="Uploading..." status="uploading" />
                 )}
+
+                {!hasUploadedDataset && uploadStatus === 'processing' && (
+                  <InfoBox message="Processing..." status="processing" />
+                )}
+
+                {!hasUploadedDataset &&
+                  uploadStatus === 'error' &&
+                  uploadError && (
+                    <InfoBox message={uploadError} status="error" />
+                  )}
               </div>
 
               {columns.length > 0 && (
