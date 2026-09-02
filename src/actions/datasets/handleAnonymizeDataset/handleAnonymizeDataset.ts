@@ -5,70 +5,59 @@ import { anonymizeWithProfileService } from '@/services/dataset/AnonymizeWithPro
 import { resolveApiErrorMessage } from '@/lib/http/errors';
 import { UNEXPECTED_ERROR_MESSAGE } from '@/lib/http/messages';
 
-export default function handleAnonymizeDataset(
+function parseColumns(raw: FormDataEntryValue | null): string[] {
+  if (typeof raw !== 'string') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export default async function handleAnonymizeDataset(
   payload: FormData,
   configuration_mode: ConfigurationMode,
 ): Promise<AnonymizationResultState> {
-  if (configuration_mode === ConfigurationMode.GUIDED) {
-    const datasetIdRaw = payload.get('dataset_id');
-    const profileIdRaw = payload.get('profile_id');
-    const columnsRaw = payload.get('columns');
+  try {
+    let res: { task_id?: string };
 
-    const datasetId = Number(datasetIdRaw);
-    const profileId = Number(profileIdRaw);
+    if (configuration_mode === ConfigurationMode.GUIDED) {
+      const datasetId = Number(payload.get('dataset_id'));
+      const profileId = Number(payload.get('profile_id'));
+      const columns = parseColumns(payload.get('columns'));
 
-    if (!datasetId || !profileId) {
-      return Promise.resolve({
-        type: 'fail',
-        error: 'Dataset and privacy profile are required.',
-      });
-    }
-
-    let columns: string[] = [];
-    if (typeof columnsRaw === 'string') {
-      try {
-        columns = JSON.parse(columnsRaw);
-      } catch {
-        columns = [];
+      if (!datasetId || !profileId) {
+        return {
+          type: 'fail',
+          error: 'Dataset and privacy profile are required.',
+        };
       }
-    }
 
-    if (columns.length === 0) {
-      return Promise.resolve({
-        type: 'fail',
-        error: 'At least one column must be selected.',
+      if (columns.length === 0) {
+        return {
+          type: 'fail',
+          error: 'At least one column must be selected.',
+        };
+      }
+
+      res = await anonymizeWithProfileService(datasetId, {
+        columns,
+        profile_id: profileId,
       });
+    } else {
+      res = await requestAnonymizationService(payload);
     }
 
-    return anonymizeWithProfileService(datasetId, {
-      columns,
-      profile_id: profileId,
-    })
-      .then(
-        (res) =>
-          ({
-            type: 'success',
-            taskId: res.task_id,
-            configurationMode: configuration_mode,
-          }) as const,
-      )
-      .catch((e) => ({
-        type: 'fail',
-        error: resolveApiErrorMessage(e, UNEXPECTED_ERROR_MESSAGE),
-      }));
-  }
-
-  return requestAnonymizationService(payload)
-    .then(
-      (res) =>
-        ({
-          type: 'success',
-          taskId: res.task_id,
-          configurationMode: configuration_mode,
-        }) as const,
-    )
-    .catch((e) => ({
+    return {
+      type: 'success',
+      taskId: res.task_id,
+      configurationMode: configuration_mode,
+    };
+  } catch (e) {
+    return {
       type: 'fail',
       error: resolveApiErrorMessage(e, UNEXPECTED_ERROR_MESSAGE),
-    }));
+    };
+  }
 }
