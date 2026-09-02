@@ -34,8 +34,6 @@ import { TaskStatus } from '@/models/dataset/TaskStatus';
 import ColumnSelector from './ColumnSelector';
 
 import type { DatasetFormat } from '@/models/api/contracts';
-import { FORMAT_ICONS } from '@/models/dataset/DatasetFormatOptions';
-import { File as FileIcon, CheckCircle2 } from 'lucide-react';
 
 const UPLOAD_POLL_INTERVAL_MS = 1500;
 const UPLOAD_POLL_LIMIT = 60;
@@ -315,7 +313,6 @@ export default function AnonymizationForm({
   }, [selectedColumns, canSave]);
 
   const formatKey = originalFormat?.toLowerCase() || '';
-  const UploadedFormatIcon = FORMAT_ICONS[formatKey] || FileIcon;
   const extension = formatKey ? `.${formatKey}` : '';
 
   const displayFileName =
@@ -337,52 +334,33 @@ export default function AnonymizationForm({
               <h3 className="text-lg font-semibold">Dataset</h3>
               <div className="flex flex-col gap-3">
                 <p className="font-medium text-foreground">Dataset File</p>
-                {hasUploadedDataset ? (
-                  <div className="flex items-center justify-between border border-border bg-card rounded-xl p-4 shadow-xs animate-fade-in">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="p-2.5 bg-brand/10 text-brand rounded-lg">
-                        <UploadedFormatIcon className="h-6 w-6" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">
-                          {displayFileName}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          File already uploaded and ready for anonymization
-                        </p>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60 shrink-0">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Uploaded
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <DatasetUploader
-                      inputName="csv_file"
-                      onFileSelected={handleFileSelected}
-                      allowedFormats={allowedUploadFormats}
-                      maxFileSizeBytes={maxFileSizeBytes}
-                      onFileError={(message) => {
-                        setUploadError(message);
-                        setUploadStatus(message ? 'error' : 'idle');
-                      }}
-                    />
+                <DatasetUploader
+                  inputName="csv_file"
+                  onFileSelected={handleFileSelected}
+                  allowedFormats={allowedUploadFormats}
+                  maxFileSizeBytes={maxFileSizeBytes}
+                  hasUploadedDataset={hasUploadedDataset}
+                  uploadedFileName={displayFileName}
+                  uploadedFormat={originalFormat}
+                  onFileError={(message) => {
+                    setUploadError(message);
+                    setUploadStatus(message ? 'error' : 'idle');
+                  }}
+                />
 
-                    {uploadStatus === 'uploading' && (
-                      <InfoBox message="Uploading..." status="uploading" />
-                    )}
-
-                    {uploadStatus === 'processing' && (
-                      <InfoBox message="Processing..." status="processing" />
-                    )}
-
-                    {uploadStatus === 'error' && uploadError && (
-                      <InfoBox message={uploadError} status="error" />
-                    )}
-                  </>
+                {!hasUploadedDataset && uploadStatus === 'uploading' && (
+                  <InfoBox message="Uploading..." status="uploading" />
                 )}
+
+                {!hasUploadedDataset && uploadStatus === 'processing' && (
+                  <InfoBox message="Processing..." status="processing" />
+                )}
+
+                {!hasUploadedDataset &&
+                  uploadStatus === 'error' &&
+                  uploadError && (
+                    <InfoBox message={uploadError} status="error" />
+                  )}
               </div>
 
               {columns.length > 0 && (

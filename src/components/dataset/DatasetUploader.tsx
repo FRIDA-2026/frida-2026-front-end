@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useRef, createElement } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { UploadCloud, File as FileIcon, RefreshCw } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { UploadCloud } from 'lucide-react';
 import type { DatasetFormat } from '@/models/api/contracts';
 import {
   FORMAT_LABELS,
   FORMAT_EXTENSIONS,
-  EXTENSION_ICONS,
+  FALLBACK_DATASET_FORMATS,
 } from '@/models/dataset/DatasetFormatOptions';
+import DatasetFileCard from './DatasetFileCard';
 
 type Props = {
   onFileSelected?: (file: File | null) => void;
@@ -16,15 +16,10 @@ type Props = {
   inputName?: string;
   allowedFormats?: string[];
   maxFileSizeBytes?: number;
+  hasUploadedDataset?: boolean;
+  uploadedFileName?: string;
+  uploadedFormat?: string;
 };
-
-function getFormatIcon(file: File | null): LucideIcon {
-  if (!file) return UploadCloud;
-  const dotIndex = file.name.lastIndexOf('.');
-  if (dotIndex === -1) return FileIcon;
-  const ext = file.name.substring(dotIndex).toLowerCase();
-  return EXTENSION_ICONS[ext] ?? FileIcon;
-}
 
 export default function DatasetUploader({
   onFileSelected,
@@ -32,6 +27,9 @@ export default function DatasetUploader({
   inputName,
   allowedFormats,
   maxFileSizeBytes,
+  hasUploadedDataset,
+  uploadedFileName,
+  uploadedFormat,
 }: Props) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -41,7 +39,7 @@ export default function DatasetUploader({
   const formats =
     allowedFormats && allowedFormats.length > 0
       ? allowedFormats
-      : ['csv', 'xlsx', 'xls', 'json', 'parquet', 'sqlite'];
+      : FALLBACK_DATASET_FORMATS;
 
   const extensions = formats.flatMap((fmt) => {
     const cleanFmt = fmt.startsWith('.') ? fmt.substring(1) : fmt;
@@ -65,6 +63,14 @@ export default function DatasetUploader({
       }),
     ),
   );
+
+  function formatFileSize(bytes: number) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
 
   function validateAndSelectFile(file: File | null) {
     if (!file) {
@@ -147,12 +153,16 @@ export default function DatasetUploader({
     }
   }
 
-  function formatFileSize(bytes: number) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) {
-      return `${(bytes / 1024).toFixed(1)} KB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (hasUploadedDataset) {
+    return (
+      <div className="flex flex-col gap-2 w-full text-foreground">
+        <DatasetFileCard
+          variant="uploaded"
+          fileName={uploadedFileName ?? 'dataset'}
+          format={uploadedFormat}
+        />
+      </div>
+    );
   }
 
   return (
@@ -206,43 +216,16 @@ export default function DatasetUploader({
           />
         </div>
       ) : (
-        <div className="flex items-center justify-between border border-border bg-card rounded-xl p-4 shadow-sm animate-fade-in">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 bg-brand/10 text-brand rounded-lg">
-              {createElement(getFormatIcon(selectedFile), {
-                className: 'h-6 w-6',
-              })}
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">
-                {selectedFile.name}
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-                {formatFileSize(selectedFile.size)}
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <input
-              ref={replaceInputRef}
-              type="file"
-              name={inputName}
-              onChange={handleFileChange}
-              accept={acceptString}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={handleReplaceClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-muted hover:bg-muted/80 rounded-lg transition-colors cursor-pointer border border-border"
-              title="Replace file"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Replace file</span>
-            </button>
-          </div>
-        </div>
+        <DatasetFileCard
+          variant="pending"
+          fileName={selectedFile.name}
+          fileSize={selectedFile.size}
+          inputName={inputName}
+          acceptString={acceptString}
+          replaceInputRef={replaceInputRef}
+          onReplaceClick={handleReplaceClick}
+          onFileChange={handleFileChange}
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-1.5 pl-1 pt-1">

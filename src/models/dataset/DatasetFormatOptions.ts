@@ -19,18 +19,15 @@ export const FORMAT_EXTENSIONS: Record<string, string[]> = {
   sqlite: ['.sqlite', '.db', '.sqlite3'],
 };
 
-export const EXTENSION_ICONS: Record<string, LucideIcon> = {
-  '.csv': FileSpreadsheet,
-  '.tsv': FileSpreadsheet,
-  '.xlsx': FileSpreadsheet,
-  '.xls': FileSpreadsheet,
-  '.xlsm': FileSpreadsheet,
-  '.json': FileJson,
-  '.parquet': Database,
-  '.sqlite': Database,
-  '.db': Database,
-  '.sqlite3': Database,
-};
+export const FALLBACK_DATASET_FORMATS: string[] = [
+  'csv',
+  'xlsx',
+  'xls',
+  'json',
+  'parquet',
+  'sqlite',
+];
+export const DEFAULT_ALLOWED_FORMATS = FALLBACK_DATASET_FORMATS;
 
 export const FORMAT_ICONS: Record<string, LucideIcon> = {
   csv: FileSpreadsheet,
