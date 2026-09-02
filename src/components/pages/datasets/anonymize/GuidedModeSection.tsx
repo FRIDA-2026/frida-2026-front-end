@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 
 interface GuidedModeSectionProps {
   visible: boolean;
+  disabled?: boolean;
   profiles?: PrivacyProfile[];
   selectedProfileId: number;
   onSelectProfileId: (profileId: number) => void;
@@ -32,29 +33,9 @@ const DEFAULT_FALLBACK_PROFILES: PrivacyProfile[] = [
   },
 ];
 
-const LEVEL_DESCRIPTIONS: Record<string, string> = {
-  high_utility:
-    'Retains the most detail for accurate analysis, with greater re-identification risk.',
-  balanced:
-    'Reduces identifying detail while keeping the dataset broadly useful.',
-  high_privacy:
-    'Minimizes re-identification risk by sacrificing more analytical detail.',
-};
-
-function getProfileDescription(profile: PrivacyProfile): string {
-  const norm = profile.level?.toLowerCase() ?? '';
-  if (norm.includes('utility')) return LEVEL_DESCRIPTIONS.high_utility;
-  if (norm.includes('privacy')) return LEVEL_DESCRIPTIONS.high_privacy;
-  if (norm.includes('balanced')) return LEVEL_DESCRIPTIONS.balanced;
-
-  if (profile.strategy_params?.epsilon != null) {
-    return `Differential privacy profile with ε = ${profile.strategy_params.epsilon}.`;
-  }
-  return profile.name;
-}
-
 export default function GuidedModeSection({
   visible,
+  disabled,
   profiles = [],
   selectedProfileId,
   onSelectProfileId,
@@ -80,6 +61,11 @@ export default function GuidedModeSection({
       ? 50
       : Math.round(10 + (currentIndex / (activeProfiles.length - 1)) * 90);
 
+  const epsilonHint =
+    currentProfile?.strategy_params?.epsilon != null
+      ? `Differential privacy profile (ε = ${currentProfile.strategy_params.epsilon})`
+      : undefined;
+
   return (
     <div hidden={!visible}>
       <div className="flex flex-col gap-7">
@@ -93,6 +79,7 @@ export default function GuidedModeSection({
         <RadioGroup
           aria-label="Privacy level"
           orientation="horizontal"
+          disabled={disabled}
           value={String(currentProfile?.id ?? '')}
           onValueChange={(value) => onSelectProfileId(Number(value))}
           className="grid w-full grid-flow-col auto-cols-fr gap-10"
@@ -102,6 +89,7 @@ export default function GuidedModeSection({
               key={profile.id}
               label={profile.name}
               value={String(profile.id)}
+              disabled={disabled}
             />
           ))}
         </RadioGroup>
@@ -110,9 +98,7 @@ export default function GuidedModeSection({
           heatLevel={heatLevel}
           lowerLimitLabel="<- More Utility"
           upperLimitLabel="More Privacy ->"
-          hint={
-            currentProfile ? getProfileDescription(currentProfile) : undefined
-          }
+          hint={epsilonHint}
         />
       </div>
     </div>

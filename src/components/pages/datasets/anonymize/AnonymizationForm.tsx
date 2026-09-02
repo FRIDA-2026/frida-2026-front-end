@@ -94,18 +94,9 @@ export default function AnonymizationForm({
     ConfigurationMode.GUIDED,
   );
 
-  const defaultProfileId = useMemo(() => {
-    if (initialProfiles.length === 0) return 2;
-    const balanced = initialProfiles.find(
-      (p) =>
-        p.level?.toUpperCase() === 'BALANCED' ||
-        p.name.toLowerCase().includes('balanced'),
-    );
-    return balanced?.id ?? initialProfiles[0]?.id ?? 2;
-  }, [initialProfiles]);
-
-  const [selectedProfileId, setSelectedProfileId] =
-    useState<number>(defaultProfileId);
+  const [selectedProfileId, setSelectedProfileId] = useState<number>(
+    initialProfiles[0]?.id ?? 2,
+  );
 
   const [columns, setColumns] = useState<ColumnStatResponse[]>(initialColumns);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
@@ -126,16 +117,14 @@ export default function AnonymizationForm({
       payload: FormData,
     ) => {
       if (datasetFile) payload.set('csv_file', datasetFile);
+      payload.set('dataset_id', initialDatasetId);
+      payload.set('columns', JSON.stringify(selectedColumns));
 
       if (configurationMode === ConfigurationMode.GUIDED) {
-        payload.set('dataset_id', initialDatasetId);
-        payload.set('columns', JSON.stringify(selectedColumns));
         payload.set('profile_id', String(selectedProfileId));
         return handleAnonymizeDataset(payload, ConfigurationMode.GUIDED);
       } else {
-        payload.set('dataset_id', initialDatasetId);
         payload.set('algorithm', algorithm);
-        payload.set('columns', JSON.stringify(selectedColumns));
         Object.entries(params).forEach(([name, value]) => {
           payload.set(name, value);
         });
@@ -278,7 +267,7 @@ export default function AnonymizationForm({
 
     setColumns([]);
     setSelectedColumns([]);
-    setSelectedProfileId(defaultProfileId);
+    setSelectedProfileId(initialProfiles[0]?.id ?? 2);
     setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
@@ -468,6 +457,9 @@ export default function AnonymizationForm({
 
                 <GuidedModeSection
                   visible={configurationMode === ConfigurationMode.GUIDED}
+                  disabled={
+                    isPending || uploadStatus !== 'idle' || !!submittedTaskId
+                  }
                   profiles={initialProfiles}
                   selectedProfileId={selectedProfileId}
                   onSelectProfileId={setSelectedProfileId}

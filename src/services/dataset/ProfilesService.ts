@@ -3,6 +3,7 @@ import 'server-only';
 import { apiServerFetch } from '@/lib/apiServerFetch';
 import { resolveAnonymizationError } from './anonymizationError';
 import type { ListProfilesResponse } from '@/models/anonymization/PrivacyProfile';
+import { PROFILES_FETCH_FAILED_MESSAGE } from '@/lib/http/messages';
 
 export function listProfilesRequest(
   page: number = 1,
@@ -15,12 +16,8 @@ export function listProfilesRequest(
 
   return apiServerFetch<ListProfilesResponse>(
     `/api/v1/profiles/?${searchParams.toString()}`,
-    {
-      method: 'GET',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    },
+    { signal: AbortSignal.timeout(8000) },
   ).catch((e) => {
-    return resolveAnonymizationError(e, 'Failed to load privacy profiles.');
+    return resolveAnonymizationError(e, PROFILES_FETCH_FAILED_MESSAGE);
   });
 }

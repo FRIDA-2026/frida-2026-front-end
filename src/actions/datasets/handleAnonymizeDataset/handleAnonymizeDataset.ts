@@ -1,63 +1,55 @@
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
 import { requestAnonymizationService } from '@/services/dataset/RequestAnonymizationService';
-import { anonymizeWithProfileService } from '@/services/dataset/AnonymizeWithProfileService';
+import { apiClientFetch } from '@/lib/apiClientFetch';
 import { resolveApiErrorMessage } from '@/lib/http/errors';
 import { UNEXPECTED_ERROR_MESSAGE } from '@/lib/http/messages';
+import { anonymizeWithProfileSchema } from '@/schemas/dataset/AnonymizeWithProfileSchema';
 
-function parseColumns(raw: FormDataEntryValue | null): string[] {
-  if (typeof raw !== 'string') return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function handleGuidedAnonymization(
-  payload: FormData,
-): Promise<{ task_id?: string }> {
-  const datasetId = Number(payload.get('dataset_id'));
-  const profileId = Number(payload.get('profile_id'));
-  const columns = parseColumns(payload.get('columns'));
-
-  if (!datasetId || !profileId) {
-    return Promise.reject(
-      new Error('Dataset and privacy profile are required.'),
-    );
-  }
-
-  if (columns.length === 0) {
-    return Promise.reject(new Error('At least one column must be selected.'));
-  }
-
-  return anonymizeWithProfileService(datasetId, {
-    columns,
-    profile_id: profileId,
-  });
-}
-
-export default function handleAnonymizeDataset(
+export default async function handleAnonymizeDataset(
   payload: FormData,
   configuration_mode: ConfigurationMode,
 ): Promise<AnonymizationResultState> {
-  const taskPromise =
-    configuration_mode === ConfigurationMode.GUIDED
-      ? handleGuidedAnonymization(payload)
-      : requestAnonymizationService(payload);
+  try {
+    let taskId: string | undefined;
 
-  return taskPromise
-    .then(
-      (res) =>
-        ({
-          type: 'success',
-          taskId: res.task_id,
-          configurationMode: configuration_mode,
-        }) as const,
-    )
-    .catch((e) => ({
+    if (configuration_mode === ConfigurationMode.GUIDED) {
+      const parsed = anonymizeWithProfileSchema.safeParse({
+        dataset_id: payload.get('dataset_id'),
+        profile_id: payload.get('profile_id'),
+        columns: payload.get('columns'),
+      });
+
+      if (!parsed.success) {
+        throw new Error(
+          parsed.error.issues[0]?.message ?? 'Invalid guided configuration.',
+        );
+      }
+
+      const { dataset_id, profile_id, columns } = parsed.data;
+
+      const res = await apiClientFetch<{ task_id: string }>(
+        `/api/anonymization/${dataset_id}/anonymize-with-profile`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ columns, profile_id }),
+        },
+      );
+      taskId = res.task_id;
+    } else {
+      const res = await requestAnonymizationService(payload);
+      taskId = res.task_id;
+    }
+
+    return {
+      type: 'success',
+      taskId,
+      configurationMode: configuration_mode,
+    };
+  } catch (e) {
+    return {
       type: 'fail',
       error: resolveApiErrorMessage(e, UNEXPECTED_ERROR_MESSAGE),
-    }));
+    };
+  }
 }
