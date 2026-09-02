@@ -6,66 +6,71 @@ import { UNAUTHORIZED_MESSAGE } from '@/lib/http/messages';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(
+function extractErrorMessage(data: unknown): string {
+  if (data && typeof data === 'object') {
+    const record = data as Record<string, unknown>;
+    if (typeof record.detail === 'string') return record.detail;
+    if (
+      typeof record.error === 'object' &&
+      record.error &&
+      'message' in record.error
+    ) {
+      return String((record.error as { message: unknown }).message);
+    }
+  }
+  return 'Anonymization with profile failed. Please try again.';
+}
+
+export function POST(
   request: Request,
   { params }: { params: Promise<{ datasetId: string }> },
 ): Promise<NextResponse> {
-  try {
-    const { datasetId } = await params;
-    const accessToken = await getCookie(StoredCookies.access_token);
+  return Promise.all([
+    params,
+    getCookie(StoredCookies.access_token),
+    request.json().catch(() => ({})),
+  ])
+    .then(([{ datasetId }, accessToken, body]) => {
+      if (!accessToken) {
+        return NextResponse.json(
+          { error: UNAUTHORIZED_MESSAGE },
+          { status: 401 },
+        );
+      }
 
-    if (!accessToken) {
-      return NextResponse.json(
-        { error: UNAUTHORIZED_MESSAGE },
-        { status: 401 },
+      const backendBaseUrl = process.env.BACKEND_URL;
+      if (!backendBaseUrl) {
+        return NextResponse.json(
+          { error: 'Server configuration error.' },
+          { status: 500 },
+        );
+      }
+
+      const url = `${backendBaseUrl.replace(/\/$/, '')}/api/v1/anonymization/${datasetId}/anonymize-with-profile`;
+
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+      }).then((response) =>
+        response
+          .json()
+          .catch(() => ({}))
+          .then((data) => {
+            if (!response.ok) {
+              return NextResponse.json(
+                { error: extractErrorMessage(data) },
+                { status: response.status },
+              );
+            }
+            return NextResponse.json(data);
+          }),
       );
-    }
-
-    const backendBaseUrl = process.env.BACKEND_URL;
-    if (!backendBaseUrl) {
-      return NextResponse.json(
-        { error: 'Server configuration error.' },
-        { status: 500 },
-      );
-    }
-
-    const body = await request.json().catch(() => ({}));
-    const url = `${backendBaseUrl.replace(/\/$/, '')}/api/v1/anonymization/${datasetId}/anonymize-with-profile`;
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      cache: 'no-store',
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      const detail =
-        typeof data === 'object' &&
-        data !== null &&
-        'detail' in data &&
-        typeof data.detail === 'string'
-          ? data.detail
-          : typeof data === 'object' &&
-              data !== null &&
-              'error' in data &&
-              typeof data.error === 'object' &&
-              data.error &&
-              'message' in data.error
-            ? String(data.error.message)
-            : 'Anonymization with profile failed. Please try again.';
-
-      return NextResponse.json({ error: detail }, { status: response.status });
-    }
-
-    return NextResponse.json(data);
-  } catch (error) {
-    return apiErrorResponse(error);
-  }
+    })
+    .catch((error) => apiErrorResponse(error));
 }

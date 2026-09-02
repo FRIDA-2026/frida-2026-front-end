@@ -15,49 +15,49 @@ function parseColumns(raw: FormDataEntryValue | null): string[] {
   }
 }
 
-export default async function handleAnonymizeDataset(
+function handleGuidedAnonymization(
+  payload: FormData,
+): Promise<{ task_id?: string }> {
+  const datasetId = Number(payload.get('dataset_id'));
+  const profileId = Number(payload.get('profile_id'));
+  const columns = parseColumns(payload.get('columns'));
+
+  if (!datasetId || !profileId) {
+    return Promise.reject(
+      new Error('Dataset and privacy profile are required.'),
+    );
+  }
+
+  if (columns.length === 0) {
+    return Promise.reject(new Error('At least one column must be selected.'));
+  }
+
+  return anonymizeWithProfileService(datasetId, {
+    columns,
+    profile_id: profileId,
+  });
+}
+
+export default function handleAnonymizeDataset(
   payload: FormData,
   configuration_mode: ConfigurationMode,
 ): Promise<AnonymizationResultState> {
-  try {
-    let res: { task_id?: string };
+  const taskPromise =
+    configuration_mode === ConfigurationMode.GUIDED
+      ? handleGuidedAnonymization(payload)
+      : requestAnonymizationService(payload);
 
-    if (configuration_mode === ConfigurationMode.GUIDED) {
-      const datasetId = Number(payload.get('dataset_id'));
-      const profileId = Number(payload.get('profile_id'));
-      const columns = parseColumns(payload.get('columns'));
-
-      if (!datasetId || !profileId) {
-        return {
-          type: 'fail',
-          error: 'Dataset and privacy profile are required.',
-        };
-      }
-
-      if (columns.length === 0) {
-        return {
-          type: 'fail',
-          error: 'At least one column must be selected.',
-        };
-      }
-
-      res = await anonymizeWithProfileService(datasetId, {
-        columns,
-        profile_id: profileId,
-      });
-    } else {
-      res = await requestAnonymizationService(payload);
-    }
-
-    return {
-      type: 'success',
-      taskId: res.task_id,
-      configurationMode: configuration_mode,
-    };
-  } catch (e) {
-    return {
+  return taskPromise
+    .then(
+      (res) =>
+        ({
+          type: 'success',
+          taskId: res.task_id,
+          configurationMode: configuration_mode,
+        }) as const,
+    )
+    .catch((e) => ({
       type: 'fail',
       error: resolveApiErrorMessage(e, UNEXPECTED_ERROR_MESSAGE),
-    };
-  }
+    }));
 }
