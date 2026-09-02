@@ -1,55 +1,84 @@
 import RadioButton from '@/components/ui/buttons/RadioButton';
-import { SliderToggleOption } from '@/components/ui/data-display/SliderToggle';
 import ProgressBar from '@/components/ui/progress-bars/ProgressBar';
 import { RadioGroup } from '@/components/ui/shadcn/radio-group';
-import { useState } from 'react';
+import type { PrivacyProfile } from '@/models/anonymization/PrivacyProfile';
+import { useMemo } from 'react';
 
 interface GuidedModeSectionProps {
   visible: boolean;
-  privacyLevel: string;
-  setPrivacyLevel: (privacyLevel: string) => void;
+  profiles?: PrivacyProfile[];
+  selectedProfileId: number;
+  onSelectProfileId: (profileId: number) => void;
+}
+
+const DEFAULT_FALLBACK_PROFILES: PrivacyProfile[] = [
+  {
+    id: 3,
+    name: 'High Utility',
+    level: 'HIGH_UTILITY',
+    strategy_params: { epsilon: 15.0 },
+  },
+  {
+    id: 2,
+    name: 'Balanced',
+    level: 'BALANCED',
+    strategy_params: { epsilon: 5.0 },
+  },
+  {
+    id: 1,
+    name: 'High Privacy',
+    level: 'HIGH_PRIVACY',
+    strategy_params: { epsilon: 1.0 },
+  },
+];
+
+const LEVEL_DESCRIPTIONS: Record<string, string> = {
+  high_utility:
+    'Retains the most detail for accurate analysis, with greater re-identification risk.',
+  balanced:
+    'Reduces identifying detail while keeping the dataset broadly useful.',
+  high_privacy:
+    'Minimizes re-identification risk by sacrificing more analytical detail.',
+};
+
+function getProfileDescription(profile: PrivacyProfile): string {
+  const norm = profile.level?.toLowerCase() ?? '';
+  if (norm.includes('utility')) return LEVEL_DESCRIPTIONS.high_utility;
+  if (norm.includes('privacy')) return LEVEL_DESCRIPTIONS.high_privacy;
+  if (norm.includes('balanced')) return LEVEL_DESCRIPTIONS.balanced;
+
+  if (profile.strategy_params?.epsilon != null) {
+    return `Differential privacy profile with ε = ${profile.strategy_params.epsilon}.`;
+  }
+  return profile.name;
 }
 
 export default function GuidedModeSection({
   visible,
-  privacyLevel,
-  setPrivacyLevel,
+  profiles = [],
+  selectedProfileId,
+  onSelectProfileId,
 }: GuidedModeSectionProps) {
-  const options: Record<string, SliderToggleOption> = {
-    high_utility: {
-      value: 'high_utility',
-      label: 'High Utility',
-      description:
-        'Retains the most detail for accurate analysis, with greater re-identification risk.',
-    },
-    balanced: {
-      value: 'balanced',
-      label: 'Balanced',
-      description:
-        'Reduces identifying detail while keeping the dataset broadly useful.',
-    },
+  const activeProfiles = useMemo(() => {
+    const list = profiles.length > 0 ? profiles : DEFAULT_FALLBACK_PROFILES;
+    // Order from More Utility (higher epsilon / utility) to More Privacy (lower epsilon / privacy)
+    return [...list].sort((a, b) => {
+      const epsA = a.strategy_params?.epsilon ?? 0;
+      const epsB = b.strategy_params?.epsilon ?? 0;
+      return epsB - epsA;
+    });
+  }, [profiles]);
 
-    high_privacy: {
-      value: 'high_privacy',
-      label: 'High Privacy',
-      description:
-        'Minimizes re-identification risk by sacrificing more analytical detail.',
-    },
-  };
+  const currentProfile =
+    activeProfiles.find((p) => p.id === selectedProfileId) ?? activeProfiles[0];
 
-  const progressPrivacyRelation: Record<string, number> = {
-    high_utility: 10,
-    balanced: 50,
-    high_privacy: 100,
-  };
-
-  const [selectedOption, setSelectedOption] = useState<SliderToggleOption>(
-    options[privacyLevel],
+  const currentIndex = activeProfiles.findIndex(
+    (p) => p.id === currentProfile?.id,
   );
-
-  const [progress, setProgress] = useState<number>(
-    progressPrivacyRelation[selectedOption.value],
-  );
+  const heatLevel =
+    activeProfiles.length <= 1
+      ? 50
+      : Math.round(10 + (currentIndex / (activeProfiles.length - 1)) * 90);
 
   return (
     <div hidden={!visible}>
@@ -64,28 +93,26 @@ export default function GuidedModeSection({
         <RadioGroup
           aria-label="Privacy level"
           orientation="horizontal"
-          value={selectedOption.value}
-          onValueChange={(value) => {
-            setPrivacyLevel(value);
-            setSelectedOption(options[value]);
-            setProgress(progressPrivacyRelation[value]);
-          }}
+          value={String(currentProfile?.id ?? '')}
+          onValueChange={(value) => onSelectProfileId(Number(value))}
           className="grid w-full grid-flow-col auto-cols-fr gap-10"
         >
-          {Object.values(options).map((option) => (
+          {activeProfiles.map((profile) => (
             <RadioButton
-              key={option.value}
-              label={option.label}
-              value={option.value}
+              key={profile.id}
+              label={profile.name}
+              value={String(profile.id)}
             />
           ))}
         </RadioGroup>
 
         <ProgressBar
-          heatLevel={progress}
+          heatLevel={heatLevel}
           lowerLimitLabel="<- More Utility"
           upperLimitLabel="More Privacy ->"
-          hint={selectedOption.description}
+          hint={
+            currentProfile ? getProfileDescription(currentProfile) : undefined
+          }
         />
       </div>
     </div>

@@ -5,6 +5,7 @@ import { getDatasetById } from '@/services/dataset/getDatasetById';
 import { getDatasetPreview } from '@/services/dataset/getDatasetPreview';
 import { notFound } from 'next/navigation';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import { listProfilesRequest } from '@/services/dataset/ProfilesService';
 import { getDatasetFormatsService } from '@/services/dataset/getDatasetFormatsService';
 import NotFound from '@/app/not-found';
 import type { ReactElement } from 'react';
@@ -25,10 +26,19 @@ export default function AnonymizationPage(props: {
       getDatasetById(id),
       listAnonymizationAlgorithmsRequest(),
       getDatasetFormatsService(),
-    ]).then(([user, dataset, initialAlgorithms, formats]) => {
+      listProfilesRequest().catch(() => ({
+        items: [],
+        total: 0,
+        page: 1,
+        page_size: 50,
+        total_pages: 0,
+      })),
+    ]).then(([user, dataset, initialAlgorithms, formats, profilesResponse]) => {
       if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
 
       if (initialAlgorithms.length <= 0) return NotFound();
+
+      const initialProfiles = profilesResponse?.items ?? [];
 
       const loadColumns: Promise<ColumnStatResponse[]> =
         dataset.status === DatasetStatus.uploaded
@@ -40,6 +50,7 @@ export default function AnonymizationPage(props: {
       return loadColumns.then((columns) => (
         <AnonymizationForm
           initialAlgorithms={initialAlgorithms}
+          initialProfiles={initialProfiles}
           initialDatasetId={datasetId}
           initialColumns={columns}
           allowedUploadFormats={formats.upload}

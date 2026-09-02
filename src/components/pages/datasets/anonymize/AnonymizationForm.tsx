@@ -31,6 +31,8 @@ import type {
 } from '@/models/dataset/DatasetPreviewResponse';
 import type { TaskProgressData } from '@/models/dataset/TaskProgressData';
 import { TaskStatus } from '@/models/dataset/TaskStatus';
+import type { PrivacyProfile } from '@/models/anonymization/PrivacyProfile';
+
 import ColumnSelector from './ColumnSelector';
 
 import type { DatasetFormat } from '@/models/api/contracts';
@@ -66,6 +68,7 @@ async function pollUploadTask(
 }
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
+  initialProfiles?: PrivacyProfile[];
   initialDatasetId: string;
   initialColumns?: ColumnStatResponse[];
   allowedUploadFormats?: string[];
@@ -77,6 +80,7 @@ type Props = {
 
 export default function AnonymizationForm({
   initialAlgorithms,
+  initialProfiles = [],
   initialDatasetId,
   initialColumns = [],
   allowedUploadFormats,
@@ -90,7 +94,18 @@ export default function AnonymizationForm({
     ConfigurationMode.GUIDED,
   );
 
-  const [privacyLevel, setPrivacyLevel] = useState<string>('balanced');
+  const defaultProfileId = useMemo(() => {
+    if (initialProfiles.length === 0) return 2;
+    const balanced = initialProfiles.find(
+      (p) =>
+        p.level?.toUpperCase() === 'BALANCED' ||
+        p.name.toLowerCase().includes('balanced'),
+    );
+    return balanced?.id ?? initialProfiles[0]?.id ?? 2;
+  }, [initialProfiles]);
+
+  const [selectedProfileId, setSelectedProfileId] =
+    useState<number>(defaultProfileId);
 
   const [columns, setColumns] = useState<ColumnStatResponse[]>(initialColumns);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
@@ -113,8 +128,10 @@ export default function AnonymizationForm({
       if (datasetFile) payload.set('csv_file', datasetFile);
 
       if (configurationMode === ConfigurationMode.GUIDED) {
-        payload.set('privacy_level', privacyLevel);
-        return handleAnonymizeDataset(payload, 'guided');
+        payload.set('dataset_id', initialDatasetId);
+        payload.set('columns', JSON.stringify(selectedColumns));
+        payload.set('profile_id', String(selectedProfileId));
+        return handleAnonymizeDataset(payload, ConfigurationMode.GUIDED);
       } else {
         payload.set('dataset_id', initialDatasetId);
         payload.set('algorithm', algorithm);
@@ -137,9 +154,7 @@ export default function AnonymizationForm({
       return;
     }
 
-    if (state.configurationMode === ConfigurationMode.GUIDED)
-      toast.success('[SIMULATED] Dataset sent for anonymization!');
-    else toast.success('Dataset sent for anonymization!');
+    toast.success('Dataset sent for anonymization!');
 
     if (!state.taskId) {
       const timer = window.setTimeout(() => {
@@ -208,8 +223,14 @@ export default function AnonymizationForm({
         return true;
 
       case ConfigurationMode.GUIDED:
-        if (datasetReady && selectedColumns.length > 0) return true;
-        else return false;
+        if (
+          initialDatasetId.trim().length > 0 &&
+          datasetReady &&
+          selectedColumns.length > 0
+        ) {
+          return true;
+        }
+        return false;
     }
   }, [
     configurationMode,
@@ -257,7 +278,7 @@ export default function AnonymizationForm({
 
     setColumns([]);
     setSelectedColumns([]);
-    setPrivacyLevel('balanced');
+    setSelectedProfileId(defaultProfileId);
     setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
@@ -447,8 +468,9 @@ export default function AnonymizationForm({
 
                 <GuidedModeSection
                   visible={configurationMode === ConfigurationMode.GUIDED}
-                  privacyLevel={privacyLevel}
-                  setPrivacyLevel={setPrivacyLevel}
+                  profiles={initialProfiles}
+                  selectedProfileId={selectedProfileId}
+                  onSelectProfileId={setSelectedProfileId}
                 />
               </section>
             </FormSection>
