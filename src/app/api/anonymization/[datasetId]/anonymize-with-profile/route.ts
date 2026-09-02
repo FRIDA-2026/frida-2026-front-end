@@ -4,24 +4,20 @@ import { apiErrorResponse } from '@/lib/http/apiErrorResponse';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(
+export function POST(
   request: Request,
   { params }: { params: Promise<{ datasetId: string }> },
 ): Promise<NextResponse> {
-  try {
-    const { datasetId } = await params;
-    const body = await request.json().catch(() => ({}));
-
-    const data = await apiServerFetch(
-      `/api/v1/anonymization/${datasetId}/anonymize-with-profile`,
-      {
-        method: 'POST',
-        body: JSON.stringify(body),
-      },
-    );
-
-    return NextResponse.json(data);
-  } catch (error) {
-    return apiErrorResponse(error);
-  }
+  return Promise.all([params, request.json().catch(() => ({}))])
+    .then(([{ datasetId }, body]) =>
+      apiServerFetch(
+        `/api/v1/anonymization/${datasetId}/anonymize-with-profile`,
+        {
+          method: 'POST',
+          body: JSON.stringify(body),
+        },
+      ),
+    )
+    .then((data) => NextResponse.json(data))
+    .catch((error) => apiErrorResponse(error));
 }
