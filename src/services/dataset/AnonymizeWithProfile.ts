@@ -4,7 +4,7 @@ import { apiServerFetch } from '@/lib/apiServerFetch';
 import { AnonymizationResponse } from '@/models/dataset/Anonymization';
 import { resolveAnonymizationError } from './anonymizationError';
 
-export function AnonymizeWithProfile(
+export async function AnonymizeWithProfile(
   dataset_id: number,
   profile_id: number,
   columns: string[],
