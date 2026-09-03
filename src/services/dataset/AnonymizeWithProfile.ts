@@ -10,7 +10,7 @@ export async function AnonymizeWithProfile(
   columns: string[],
 ): Promise<AnonymizationResponse> {
   try {
-    return await apiServerFetch(
+    return apiServerFetch(
       `/api/v1/anonymization/${dataset_id}/anonymize-with-profile`,
       {
         method: 'POST',
