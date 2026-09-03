@@ -293,6 +293,35 @@ test.describe('Guided anonymization', () => {
 
     await mockUploadFlow(page);
 
+    await page.route(
+      '**/api/anonymization/*/anonymize-with-profile',
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            task_id: 'guided-task-1',
+          }),
+        });
+      },
+    );
+
+    let guidedPolls = 0;
+    await page.route('**/api/tasks/guided-task-1', async (route) => {
+      guidedPolls += 1;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          task_id: 'guided-task-1',
+          type: 'ANONYMIZATION',
+          status: guidedPolls < 2 ? 'PROCESSING' : 'SUCCESS',
+          result: { rows_processed: 3 },
+          meta_data: { progress: 100, stage: 'complete' },
+        }),
+      });
+    });
+
     await page.goto(`/datasets?view=mine&search=${tag}`);
     await page.waitForTimeout(1500);
     await page.locator(`a[aria-label*="Upload dataset for"]`).first().click();
@@ -315,9 +344,9 @@ test.describe('Guided anonymization', () => {
 
     await page.getByRole('button', { name: 'Anonymize Dataset' }).click();
     await expect(
-      page.getByText('[SIMULATED] Dataset sent for anonymization!'),
+      page.getByText('Dataset sent for anonymization!'),
     ).toBeVisible();
-    await page.waitForURL(/\/datasets\?view=all/);
+    await page.waitForURL(/\/datasets\?view=mine/);
   });
 });
 

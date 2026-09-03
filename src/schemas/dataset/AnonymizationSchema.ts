@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { DATASET_FILE_REQUIRED_MESSAGE } from '@/lib/http/messages';
 
-function parseColumns(value: unknown, ctx: z.RefinementCtx) {
+export function parseColumns(value: unknown, ctx: z.RefinementCtx) {
   if (typeof value !== 'string') {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

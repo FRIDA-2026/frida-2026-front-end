@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
+import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset';
 import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormSection } from '@/components/ui/form';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';
@@ -31,6 +31,8 @@ import type {
 } from '@/models/dataset/DatasetPreviewResponse';
 import type { TaskProgressData } from '@/models/dataset/TaskProgressData';
 import { TaskStatus } from '@/models/dataset/TaskStatus';
+import type { PrivacyProfile } from '@/models/anonymization/PrivacyProfile';
+
 import ColumnSelector from './ColumnSelector';
 
 import type { DatasetFormat } from '@/models/api/contracts';
@@ -66,6 +68,7 @@ async function pollUploadTask(
 }
 type Props = {
   initialAlgorithms: AnonymizationAlgorithm[];
+  initialProfiles?: PrivacyProfile[];
   initialDatasetId: string;
   initialColumns?: ColumnStatResponse[];
   allowedUploadFormats?: string[];
@@ -77,6 +80,7 @@ type Props = {
 
 export default function AnonymizationForm({
   initialAlgorithms,
+  initialProfiles = [],
   initialDatasetId,
   initialColumns = [],
   allowedUploadFormats,
@@ -90,7 +94,9 @@ export default function AnonymizationForm({
     ConfigurationMode.GUIDED,
   );
 
-  const [privacyLevel, setPrivacyLevel] = useState<string>('balanced');
+  const [selectedProfileId, setSelectedProfileId] = useState<number>(
+    initialProfiles[0]?.id ?? 2,
+  );
 
   const [columns, setColumns] = useState<ColumnStatResponse[]>(initialColumns);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
@@ -111,14 +117,14 @@ export default function AnonymizationForm({
       payload: FormData,
     ) => {
       if (datasetFile) payload.set('csv_file', datasetFile);
+      payload.set('dataset_id', initialDatasetId);
+      payload.set('columns', JSON.stringify(selectedColumns));
 
       if (configurationMode === ConfigurationMode.GUIDED) {
-        payload.set('privacy_level', privacyLevel);
-        return handleAnonymizeDataset(payload, 'guided');
+        payload.set('profile_id', String(selectedProfileId));
+        return handleAnonymizeDataset(payload, ConfigurationMode.GUIDED);
       } else {
-        payload.set('dataset_id', initialDatasetId);
         payload.set('algorithm', algorithm);
-        payload.set('columns', JSON.stringify(selectedColumns));
         Object.entries(params).forEach(([name, value]) => {
           payload.set(name, value);
         });
@@ -137,9 +143,7 @@ export default function AnonymizationForm({
       return;
     }
 
-    if (state.configurationMode === ConfigurationMode.GUIDED)
-      toast.success('[SIMULATED] Dataset sent for anonymization!');
-    else toast.success('Dataset sent for anonymization!');
+    toast.success('Dataset sent for anonymization!');
 
     if (!state.taskId) {
       const timer = window.setTimeout(() => {
@@ -208,8 +212,14 @@ export default function AnonymizationForm({
         return true;
 
       case ConfigurationMode.GUIDED:
-        if (datasetReady && selectedColumns.length > 0) return true;
-        else return false;
+        if (
+          initialDatasetId.trim().length > 0 &&
+          datasetReady &&
+          selectedColumns.length > 0
+        ) {
+          return true;
+        }
+        return false;
     }
   }, [
     configurationMode,
@@ -257,7 +267,7 @@ export default function AnonymizationForm({
 
     setColumns([]);
     setSelectedColumns([]);
-    setPrivacyLevel('balanced');
+    setSelectedProfileId(initialProfiles[0]?.id ?? 2);
     setAlgorithm('');
     setParams({});
     setTouchedFields(new Set());
@@ -447,8 +457,12 @@ export default function AnonymizationForm({
 
                 <GuidedModeSection
                   visible={configurationMode === ConfigurationMode.GUIDED}
-                  privacyLevel={privacyLevel}
-                  setPrivacyLevel={setPrivacyLevel}
+                  disabled={
+                    isPending || uploadStatus !== 'idle' || !!submittedTaskId
+                  }
+                  profiles={initialProfiles}
+                  selectedProfileId={selectedProfileId}
+                  onSelectProfileId={setSelectedProfileId}
                 />
               </section>
             </FormSection>

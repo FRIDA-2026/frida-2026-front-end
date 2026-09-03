@@ -12,3 +12,9 @@ export interface AnonymizationAlgorithm {
   description: string;
   params: AnonymizationAlgorithmParam[];
 }
+
+export interface AnonymizationResponse {
+  status: string;
+  task_id: string;
+  message: string;
+}

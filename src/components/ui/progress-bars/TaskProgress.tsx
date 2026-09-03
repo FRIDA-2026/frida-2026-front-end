@@ -35,6 +35,8 @@ export default function TaskProgress({
   const [data, setData] = useState<TaskData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
   const toast = useToast();
   const errorShownRef = useRef(false);
 
@@ -49,7 +51,7 @@ export default function TaskProgress({
         // Stop polling when done
         if (json.status === 'SUCCESS' || json.status === 'FAILURE') {
           if (intervalRef.current) clearInterval(intervalRef.current);
-          if (json.status === 'SUCCESS') onComplete?.();
+          if (json.status === 'SUCCESS') onCompleteRef.current?.();
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Error');
@@ -63,7 +65,7 @@ export default function TaskProgress({
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [taskId, onComplete]);
+  }, [taskId]);
 
   useEffect(() => {
     if (error && !errorShownRef.current) {
