@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset/handleAnonymizeDataset';
+import handleAnonymizeDataset from '@/actions/datasets/handleAnonymizeDataset';
 import { PageContainer, PageHeader } from '@/components/ui/layout';
 import { FormSection } from '@/components/ui/form';
 import { SliderToggle } from '@/components/ui/data-display/SliderToggle';

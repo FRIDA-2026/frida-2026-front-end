@@ -61,11 +61,6 @@ export default function GuidedModeSection({
       ? 50
       : Math.round(10 + (currentIndex / (activeProfiles.length - 1)) * 90);
 
-  const epsilonHint =
-    currentProfile?.strategy_params?.epsilon != null
-      ? `Differential privacy profile (ε = ${currentProfile.strategy_params.epsilon})`
-      : undefined;
-
   return (
     <div hidden={!visible}>
       <div className="flex flex-col gap-7">
@@ -98,7 +93,6 @@ export default function GuidedModeSection({
           heatLevel={heatLevel}
           lowerLimitLabel="<- More Utility"
           upperLimitLabel="More Privacy ->"
-          hint={epsilonHint}
         />
       </div>
     </div>

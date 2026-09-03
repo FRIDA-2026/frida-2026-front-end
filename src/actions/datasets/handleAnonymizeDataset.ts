@@ -1,14 +1,12 @@
 import { AnonymizationResultState } from '@/models/states/AnonymizationResultState';
 import { ConfigurationMode } from '@/models/anonymization/ConfigurationMode';
 import { requestAnonymizationService } from '@/services/dataset/RequestAnonymizationService';
-import { apiClientFetch } from '@/lib/apiClientFetch';
 import { resolveApiErrorMessage } from '@/lib/http/errors';
 import { UNEXPECTED_ERROR_MESSAGE } from '@/lib/http/messages';
 import { anonymizeWithProfileSchema } from '@/schemas/dataset/AnonymizeWithProfileSchema';
+import { AnonymizeWithProfile } from '@/services/dataset/AnonymizeWithProfile';
 
-function submitGuidedAnonymization(
-  payload: FormData,
-): Promise<{ task_id: string }> {
+function submitGuidedAnonymization(payload: FormData) {
   const parsed = anonymizeWithProfileSchema.safeParse({
     dataset_id: payload.get('dataset_id'),
     profile_id: payload.get('profile_id'),
@@ -25,13 +23,7 @@ function submitGuidedAnonymization(
 
   const { dataset_id, profile_id, columns } = parsed.data;
 
-  return apiClientFetch<{ task_id: string }>(
-    `/api/anonymization/${dataset_id}/anonymize-with-profile`,
-    {
-      method: 'POST',
-      body: JSON.stringify({ columns, profile_id }),
-    },
-  );
+  return AnonymizeWithProfile(dataset_id, profile_id, columns);
 }
 
 export default function handleAnonymizeDataset(
