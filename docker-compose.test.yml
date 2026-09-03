@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: frida
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 3s
       timeout: 3s
       retries: 10
@@ -16,7 +16,7 @@ services:
   redis:
     image: redis:7-alpine
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 2s
       timeout: 2s
       retries: 10
@@ -25,7 +25,7 @@ services:
   rabbitmq:
     image: rabbitmq:3-management-alpine
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -34,12 +34,29 @@ services:
   backend:
     build: ../frida-2026-back-end
     env_file: ./tests/.env.test
+    volumes:
+      - backend-data:/app/.temp
+      - backend-data:/app/.processed
     healthcheck:
-      test: ["CMD", "curl", "-f", "-s", "http://localhost:8000/api/v1/health/ping"]
+      test:
+        ['CMD', 'curl', '-f', '-s', 'http://localhost:8000/api/v1/health/ping']
       interval: 5s
       timeout: 5s
       retries: 15
       start_period: 30s
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks: [test-net]
+
+  celery-worker:
+    build: ../frida-2026-back-end
+    command: /app/.venv/bin/celery -A app.core.celery_app worker -Q small_datasets,large_datasets,notifications -l info
+    env_file: ./tests/.env.test
+    volumes:
+      - backend-data:/app/.temp
+      - backend-data:/app/.processed
     depends_on:
       db:    { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -52,7 +69,7 @@ services:
       BACKEND_URL: http://backend:8000
       HOSTNAME: 0.0.0.0
     healthcheck:
-      test: ["CMD", "curl", "-f", "-s", "http://localhost:3000"]
+      test: ['CMD', 'curl', '-f', '-s', 'http://localhost:3000']
       interval: 5s
       timeout: 5s
       retries: 15
@@ -74,3 +91,6 @@ services:
 
 networks:
   test-net:
+
+volumes:
+  backend-data:

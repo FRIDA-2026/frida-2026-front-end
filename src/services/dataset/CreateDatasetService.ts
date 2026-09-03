@@ -1,6 +1,11 @@
 'use server';
 
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  DATASET_CREATION_FAILED_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+} from '@/lib/http/messages';
 import { createDatasetSchema } from '@/schemas/dataset/CreateDatasetSchema';
 import z from 'zod';
 import UploadDatasetImage from './UploadDatasetImage';
@@ -27,18 +32,10 @@ export async function createDatasetRequest(
 
     return response;
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'auth') {
-      throw new Error('You must be logged in to perform this action.');
-    }
-
-    if (e instanceof ApiServerError && e.kind === 'http') {
-      throw new Error(e.message);
-    }
-
     throw new Error(
-      e instanceof Error
-        ? e.message
-        : 'Dataset creation failed. Please try again later.',
+      resolveApiErrorMessage(e, DATASET_CREATION_FAILED_MESSAGE, {
+        byKind: { auth: UNAUTHENTICATED_MESSAGE },
+      }),
     );
   }
 }

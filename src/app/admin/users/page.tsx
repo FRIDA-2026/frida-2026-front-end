@@ -4,7 +4,7 @@ import { TableWrapper } from '@/components/pages/userManagement/data-table/table
 import { redirect } from 'next/navigation';
 import type { UserListPageProps } from '@/models/UserListPageProps';
 import { asString, asNumber } from '@/services/data-table/params';
-import { ApiServerError } from '@/lib/apiServerFetch';
+import { ApiError } from '@/lib/apiServerFetch';
 import { Suspense } from 'react';
 
 export default async function UserListPage({
@@ -33,7 +33,7 @@ export default async function UserListPage({
       order: sort === 'asc' || sort === 'desc' ? sort : undefined,
     });
   } catch (error) {
-    if (error instanceof ApiServerError && error.kind === 'auth') {
+    if (error instanceof ApiError && error.kind === 'auth') {
       redirect('/login');
     }
     throw error;

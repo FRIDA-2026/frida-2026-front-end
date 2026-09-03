@@ -1,6 +1,8 @@
 'use server';
 
-import { ApiServerError, apiServerFetch } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import { EMAIL_SEND_FAILED_MESSAGE } from '@/lib/http/messages';
 
 export async function sendRecoveryEmailRequest(email: string): Promise<void> {
   try {
@@ -12,13 +14,6 @@ export async function sendRecoveryEmailRequest(email: string): Promise<void> {
       signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
-    if (error instanceof ApiServerError) {
-      if (error.kind === 'network') {
-        throw new Error(
-          'Unable to connect to the server. Please try again later.',
-        );
-      }
-    }
-    throw new Error('Unable to send the email. Please try again later.');
+    throw new Error(resolveApiErrorMessage(error, EMAIL_SEND_FAILED_MESSAGE));
   }
 }

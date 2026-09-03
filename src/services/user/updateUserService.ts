@@ -1,7 +1,12 @@
 'use server';
 
 import { updateUserSchema } from '@/schemas/auth/updateUserSchema';
-import { apiServerFetch, ApiServerError } from '@/lib/apiServerFetch';
+import { apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  USER_UPDATE_FAILED_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+} from '@/lib/http/messages';
 import type { z } from 'zod';
 
 export async function updateUserRequest(
@@ -16,14 +21,10 @@ export async function updateUserRequest(
       cache: 'no-store',
     });
   } catch (e) {
-    if (e instanceof ApiServerError && e.kind === 'auth') {
-      throw new Error('You must be logged in to perform this action.');
-    }
-    if (e instanceof ApiServerError && e.kind === 'network') {
-      throw new Error(
-        'Unable to connect to the server. Please try again later.',
-      );
-    }
-    throw new Error('User update failed. Please try again later.');
+    throw new Error(
+      resolveApiErrorMessage(e, USER_UPDATE_FAILED_MESSAGE, {
+        byKind: { auth: UNAUTHENTICATED_MESSAGE },
+      }),
+    );
   }
 }

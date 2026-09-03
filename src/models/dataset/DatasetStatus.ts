@@ -1,5 +1,6 @@
 export enum DatasetStatus {
-    metadata_only = "METADATA_ONLY",
-    processed = "PROCESSED",
-    processing = "PROCESSING",
+  metadata_only = 'METADATA_ONLY',
+  uploaded = 'UPLOADED',
+  processed = 'PROCESSED',
+  processing = 'PROCESSING',
 }

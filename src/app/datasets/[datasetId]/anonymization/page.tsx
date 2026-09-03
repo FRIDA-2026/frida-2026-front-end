@@ -1,33 +1,54 @@
 import AnonymizationForm from '../../../../components/pages/datasets/anonymize/AnonymizationForm';
-import { AnonymizationAlgorithm } from '@/models/dataset/Anonymization';
+import { DatasetStatus } from '@/models/dataset/DatasetStatus';
 import { getMe } from '@/services/user/getMe';
 import { getDatasetById } from '@/services/dataset/getDatasetById';
+import { getDatasetPreview } from '@/services/dataset/getDatasetPreview';
 import { notFound } from 'next/navigation';
 import { listAnonymizationAlgorithmsRequest } from '@/services/dataset/AlgorithmsService';
+import { getDatasetFormatsService } from '@/services/dataset/getDatasetFormatsService';
 import NotFound from '@/app/not-found';
+import type { ReactElement } from 'react';
+import type { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
 type Params = Promise<{ datasetId: string }>;
 
-export default async function AnonymizationPage(props: { params: Params }) {
-  const params = await props.params;
-  const datasetId = Number(params.datasetId);
+export default function AnonymizationPage(props: {
+  params: Params;
+}): Promise<ReactElement> {
+  return props.params.then(({ datasetId }) => {
+    const id = Number(datasetId);
 
-  if (!Number.isInteger(datasetId) || datasetId <= 0) return notFound();
+    if (!Number.isInteger(id) || id <= 0) return notFound();
 
-  const user = await getMe();
-  const dataset = await getDatasetById(datasetId);
+    return Promise.all([
+      getMe(),
+      getDatasetById(id),
+      listAnonymizationAlgorithmsRequest(),
+      getDatasetFormatsService(),
+    ]).then(([user, dataset, initialAlgorithms, formats]) => {
+      if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
 
-  if (!dataset || dataset.uploaded_by.id !== user.id) return notFound();
+      if (initialAlgorithms.length <= 0) return NotFound();
 
-  const initialAlgorithms: AnonymizationAlgorithm[] =
-    await listAnonymizationAlgorithmsRequest();
+      const loadColumns: Promise<ColumnStatResponse[]> =
+        dataset.status === DatasetStatus.uploaded
+          ? getDatasetPreview(id)
+              .then((preview) => preview.columns)
+              .catch(() => [])
+          : Promise.resolve([]);
 
-  if (initialAlgorithms.length <= 0) return NotFound();
-
-  return (
-    <AnonymizationForm
-      initialAlgorithms={initialAlgorithms}
-      initialDatasetId={params.datasetId}
-    />
-  );
+      return loadColumns.then((columns) => (
+        <AnonymizationForm
+          initialAlgorithms={initialAlgorithms}
+          initialDatasetId={datasetId}
+          initialColumns={columns}
+          allowedUploadFormats={formats.upload}
+          maxFileSizeBytes={formats.max_file_size_bytes}
+          originalFormat={dataset.original_format}
+          datasetTitle={dataset.title}
+          fileName={dataset.file_name}
+        />
+      ));
+    });
+  });
 }

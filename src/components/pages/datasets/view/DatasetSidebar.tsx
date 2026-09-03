@@ -2,7 +2,11 @@
 
 import type { GetDatasetResponse } from '@/models/dataset/GetDatasetResponse';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
-import { resolveDisplayMethod } from '@/lib/utils';
+import {
+  anonymizationLabel,
+  canOpenAnonymization,
+  resolveDisplayMethod,
+} from '@/lib/utils';
 import { DeleteDatasetButton } from '../DeleteDatasetButton';
 import { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -12,28 +16,54 @@ import { downloadDatasetAction } from '@/actions/datasets/handleDownloadDataset'
 import type { DeleteState } from '@/models/states/DeleteState';
 import type { DownloadState } from '@/models/states/DownloadState';
 import { FormSelect } from '@/components/ui/form';
+import type { DatasetFormat } from '@/models/api/contracts';
+import { FORMAT_LABELS } from '@/models/dataset/DatasetFormatOptions';
 
 type Props = {
   dataset: GetDatasetResponse;
   isOwner: boolean;
+  allowedDownloadFormats?: string[];
 };
 
 const initialDeleteState: DeleteState = { type: 'idle' };
 const initialDownloadState: DownloadState = { type: 'idle' };
 
-export default function DatasetSidebar({ dataset, isOwner }: Props) {
-  const FILE_FORMAT_OPTIONS = [
-    { label: 'CSV', value: 'csv' },
-    { label: 'JSON', value: 'json' },
-    { label: 'Excel', value: 'xlsx' },
-    { label: 'PARQUET', value: 'parquet' },
-    { label: 'SQLite', value: 'sqlite' },
-  ];
+export default function DatasetSidebar({
+  dataset,
+  isOwner,
+  allowedDownloadFormats,
+}: Props) {
+  const formats =
+    allowedDownloadFormats && allowedDownloadFormats.length > 0
+      ? allowedDownloadFormats
+      : Object.keys(FORMAT_LABELS);
+
+  const fileFormatOptions = formats.map((fmt) => ({
+    label:
+      FORMAT_LABELS[fmt.toLowerCase() as DatasetFormat] || fmt.toUpperCase(),
+    value: fmt.toLowerCase(),
+  }));
+
+  function isValidDatasetFormat(value: string): value is DatasetFormat {
+    return fileFormatOptions.some((option) => option.value === value);
+  }
+
+  const initialFormat = fileFormatOptions.some(
+    (opt) => opt.value === dataset.original_format,
+  )
+    ? dataset.original_format
+    : (fileFormatOptions[0]?.value as DatasetFormat) || 'csv';
+
+  const [fileFormat, setFileFormat] = useState<DatasetFormat>(initialFormat);
+
+  const fileFormatLabel =
+    fileFormatOptions.find((option) => option.value === fileFormat)?.label ??
+    fileFormat;
 
   const displayMethod = resolveDisplayMethod(dataset);
 
   const [downloadState, downloadFormAction, isDownloading] = useActionState(
-    downloadDatasetAction.bind(null, dataset.id),
+    downloadDatasetAction,
     initialDownloadState,
   );
 
@@ -42,11 +72,6 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
       deleteDatasetAction(dataset.id, state, payload),
     initialDeleteState,
   );
-
-  const [fileFormat, setFileFormat] = useState<string>('csv');
-  const fileFormatLabel =
-    FILE_FORMAT_OPTIONS.find((option) => option.value === fileFormat)?.label ??
-    fileFormat;
 
   const toast = useToast();
   const router = useRouter();
@@ -73,6 +98,10 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
     [DatasetStatus.metadata_only]: {
       label: 'Metadata Only',
       color: 'bg-yellow-100 text-yellow-700',
+    },
+    [DatasetStatus.uploaded]: {
+      label: 'Uploaded',
+      color: 'bg-purple-100 text-purple-700',
     },
     [DatasetStatus.processing]: {
       label: 'Processing',
@@ -109,24 +138,25 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
         {dataset.status === DatasetStatus.processed && (
           <form
             action={downloadFormAction}
+            data-original-format={dataset.original_format}
             className="space-y-3 pt-2 border-t border-border"
           >
             <div className="mt-2 mb-4">
               <FormSelect
-                name="format"
+                name="file_format"
                 label="Format:"
-                options={[
-                  { label: 'CSV', value: 'csv' },
-                  { label: 'JSON', value: 'json' },
-                  { label: 'Excel', value: 'xlsx' },
-                  { label: 'PARQUET', value: 'parquet' },
-                  { label: 'SQLite', value: 'sqlite' },
-                ]}
+                options={fileFormatOptions}
                 value={fileFormat}
-                onValueChange={(value) => setFileFormat(value)}
-                placeholder="CSV"
+                onValueChange={(value) => {
+                  if (isValidDatasetFormat(value)) {
+                    setFileFormat(value);
+                  }
+                }}
+                placeholder={fileFormatOptions[0]?.label || 'CSV'}
                 orientation="horizontal"
               />
+
+              <input name="dataset_id" value={dataset.id} hidden readOnly />
             </div>
 
             <button
@@ -150,12 +180,12 @@ export default function DatasetSidebar({ dataset, isOwner }: Props) {
           </form>
         )}
 
-        {dataset.status === DatasetStatus.metadata_only && (
+        {canOpenAnonymization(dataset.status) && (
           <a
             href={`/datasets/${dataset.id}/anonymization`}
             className="flex w-full items-center justify-center rounded-lg bg-[#005FC9] px-4 py-3 font-bold text-white shadow-md transition-colors hover:bg-[#004EB5] text-sm"
           >
-            Upload & Anonymize
+            {anonymizationLabel(dataset.status)}
           </a>
         )}
 

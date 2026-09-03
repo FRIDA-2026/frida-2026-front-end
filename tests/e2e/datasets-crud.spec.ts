@@ -48,7 +48,7 @@ async function loginAs(
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', password);
   await page.click('button[type="submit"]');
-  await page.waitForURL(new RegExp(redirect.replace(/\//g, '\\/')));
+  await page.waitForURL((url) => url.pathname === redirect);
 }
 
 // ── Sprint 2/4: Dataset creation ─────────────────────────────────────
@@ -243,5 +243,78 @@ test.describe('Dataset creation — owners & keywords', () => {
     await expect(page.getByText(kw).first()).toBeVisible();
     await page.getByRole('button', { name: `Remove ${kw}` }).click();
     await expect(page.getByText(kw)).toBeHidden();
+  });
+
+  async function verifyDownload(
+    page: import('@playwright/test').Page,
+    label: string,
+    format: string,
+    contentType: string,
+  ) {
+    await loginAs(page, 'client@client.com', 'client', '/datasets');
+    await page.goto('/datasets?search=Complete%20Test%20Dataset');
+    await page
+      .getByRole('link', {
+        name: 'View details for Complete Test Dataset',
+      })
+      .click();
+
+    const downloadForm = page.locator('form[data-original-format]');
+    const originalFormat = await downloadForm.getAttribute(
+      'data-original-format',
+    );
+    expect(originalFormat).not.toBeNull();
+    await expect(downloadForm.locator('input[name="file_format"]')).toHaveValue(
+      originalFormat!,
+    );
+
+    const formatSelect = page.getByRole('combobox', { name: 'Format:' });
+    await formatSelect.click();
+    await page.getByRole('option', { name: label }).click();
+
+    const responsePromise = page.waitForResponse((response) =>
+      response.url().endsWith(`/download?format=${format}`),
+    );
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: `Download ${label}` }).click();
+
+    const response = await responsePromise;
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain(contentType);
+
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(new RegExp(`\\.${format}$`));
+  }
+
+  test.describe('Dataset download', () => {
+    test('downloads a dataset as CSV', async ({ page }) => {
+      await verifyDownload(page, 'CSV', 'csv', 'text/csv');
+    });
+
+    test('downloads a dataset as JSON', async ({ page }) => {
+      await verifyDownload(page, 'JSON', 'json', 'application/json');
+    });
+
+    test('downloads a dataset as Excel', async ({ page }) => {
+      await verifyDownload(
+        page,
+        'Excel',
+        'xlsx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+    });
+
+    test('downloads a dataset as Parquet', async ({ page }) => {
+      await verifyDownload(
+        page,
+        'Parquet',
+        'parquet',
+        'application/octet-stream',
+      );
+    });
+
+    test('downloads a dataset as SQLite', async ({ page }) => {
+      await verifyDownload(page, 'SQLite', 'sqlite', 'application/x-sqlite3');
+    });
   });
 });

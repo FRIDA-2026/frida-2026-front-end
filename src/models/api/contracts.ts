@@ -7,34 +7,28 @@
  * Field names follow the backend JSON wire format and are written in
  * snake_case.
  *
- * Roadmap naming notes:
- * - Strategies were previously exposed as "algorithms" with kebab-case
- *   names (structure-aware, k-anonymity, differential-privacy). They are
- *   now "strategies" with snake_case names (structure_aware, k_anonymity,
- *   differential_privacy).
+ * Roadmap notes:
+ * - One strategy per anonymization run: the selected profile defines a
+ *   single strategy and its params, applied to every anonymized column.
+ *   There are no per-column strategies, recommendations, or overrides.
  * - The guided flow UI shows privacy levels (high_privacy, balanced,
  *   high_utility). The API identifies the same concept through profile_id:
  *   every level maps to the built-in profile with that level. Expert
  *   profiles have no level, so their level field is null.
- * - Column overrides use the "strategy" key. The audit snapshot previously
- *   used "method"; the API only uses "strategy".
  */
 
 /** Supported dataset file formats. The backend converts every format to a canonical Parquet file. */
-export type DatasetFormat = 'csv' | 'xlsx' | 'json' | 'parquet' | 'sqlite';
+export const DATASET_FORMATS = [
+  'csv',
+  'xlsx',
+  'json',
+  'parquet',
+  'sqlite',
+] as const;
+export type DatasetFormat = (typeof DATASET_FORMATS)[number];
 
 /** Privacy levels shown in the guided flow segmented control. */
 export type PrivacyLevel = 'high_privacy' | 'balanced' | 'high_utility';
-
-/** Anonymization strategies. Previously called algorithms with kebab-case names. */
-export type Strategy =
-  | 'proportional'
-  | 'structure_aware'
-  | 'k_anonymity'
-  | 'differential_privacy';
-
-/** Parameter values of a strategy. */
-export type StrategyParams = Record<string, number>;
 
 /** Multipart form data for POST /datasets/{id}/upload. The file is sent under the field name "file". */
 export type UploadDatasetRequest = FormData;
@@ -74,37 +68,22 @@ export type DownloadDatasetRequest = {
 /** Binary file response of GET /datasets/{id}/download. The file name comes from the Content-Disposition header. */
 export type DownloadDatasetResponse = Blob;
 
-/** Manual strategy assignment for one column, replacing the recommendation. */
-export interface ColumnOverride {
-  /** Strategy the user assigned. */
-  strategy: Strategy;
-  /** Parameter values for that strategy. */
-  params: StrategyParams;
-}
-
 /**
  * Request body of POST /datasets/{id}/anonymize-with-profile.
  * Used by guided mode only; expert mode keeps the existing manual submit flow.
+ * The profile defines the single strategy + params applied to all columns.
  */
 export interface AnonymizeWithProfileRequest {
-  /** Columns to anonymize; every column must resolve to a strategy. */
+  /** Columns to anonymize. */
   columns: string[];
-  /** Built-in profile of the selected level; the backend applies its pre-defined params. */
+  /** Built-in profile of the selected level; the backend applies its strategy + params to every column. */
   profile_id: number;
-  /** Optional per-column tweaks on top of the profile params. */
-  overrides: Record<string, ColumnOverride>;
 }
 
 /** Response of POST /datasets/{id}/anonymize-with-profile. */
 export interface AnonymizeWithProfileResponse {
   /** Identifier of the background task; poll GET /tasks/{id} for progress. */
   task_id: string;
-}
-
-/** Error body returned when selected columns have no assigned strategy. */
-export interface UnmatchedColumnsError {
-  /** Columns that need a strategy assigned or to be deselected. */
-  unmatched_columns: Array<{ column: string; reason: string }>;
 }
 
 /** A saved privacy configuration, built-in or user-owned. */

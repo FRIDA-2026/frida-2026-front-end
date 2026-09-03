@@ -4,7 +4,7 @@ type Handler = {
   name: string;
   run: (
     datasetId: number,
-    file: File,
+    file: File | undefined,
     selectedColumns: string[],
     params: Record<string, number>,
   ) => Promise<unknown>;
