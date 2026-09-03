@@ -1,6 +1,6 @@
 'use client';
 
-import Header from '@/components/pages/datasets/create/Header';
+import Header from '@/components/pages/datasets/view/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveDisplayMethod } from '@/lib/utils';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
