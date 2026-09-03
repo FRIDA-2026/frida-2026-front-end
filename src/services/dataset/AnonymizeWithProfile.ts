@@ -3,6 +3,7 @@
 import { apiServerFetch } from '@/lib/apiServerFetch';
 import { AnonymizationResponse } from '@/models/dataset/Anonymization';
 import { resolveAnonymizationError } from './anonymizationError';
+import { FAILED_TO_ANONYMIZE_MESSAGE } from '@/lib/http/messages';
 
 export async function AnonymizeWithProfile(
   dataset_id: number,
@@ -17,5 +18,5 @@ export async function AnonymizeWithProfile(
       cache: 'no-store',
       signal: AbortSignal.timeout(15000),
     },
-  ).catch((e) => resolveAnonymizationError(e, 'test'));
+  ).catch((e) => resolveAnonymizationError(e, FAILED_TO_ANONYMIZE_MESSAGE));
 }

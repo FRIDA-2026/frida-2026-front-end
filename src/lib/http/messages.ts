@@ -74,6 +74,7 @@ export const FORBIDDEN_MESSAGE = 'Forbidden.';
 export const UNKNOWN_ALGORITHM_MESSAGE = 'Unknown algorithm.';
 export const INVALID_COLUMNS_PAYLOAD_MESSAGE = 'Invalid columns payload.';
 export const PROFILES_FETCH_FAILED_MESSAGE = 'Failed to load privacy profiles.';
+export const FAILED_TO_ANONYMIZE_MESSAGE = 'Failed to anonymize dataset.';
 
 // Certificates
 export const CERTIFICATES_FETCH_FAILED_MESSAGE =
