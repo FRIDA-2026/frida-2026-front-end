@@ -5,7 +5,7 @@ import { AnonymizationResponse } from '@/models/dataset/Anonymization';
 import { resolveAnonymizationError } from './anonymizationError';
 import { FAILED_TO_ANONYMIZE_MESSAGE } from '@/lib/http/messages';
 
- 
+//eslint-disable-next-line complexity
 export async function AnonymizeWithProfile(
   dataset_id: number,
   profile_id: number,
