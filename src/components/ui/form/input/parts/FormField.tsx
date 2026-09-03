@@ -9,7 +9,7 @@ import {
 } from '@/lib/a11y';
 import { cn } from '@/lib/utils';
 
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { FormFieldContext } from './FormFieldContext';
 
 export interface FormFieldProps {
@@ -41,11 +41,21 @@ export function FormField({
   const errId = errorId(name, id);
   const descId = descriptionId(name, id);
 
-  const hasError = error
+  const hasErrorRaw = error
     ? typeof error === 'boolean'
       ? error
       : error.errors.length > 0
     : false;
+
+  // Typing dismisses the field error until the next submit. Compared by
+  // errors-array identity so toast-timer re-renders don't resurrect it.
+  const errorToken: string[] | boolean | undefined =
+    typeof error === 'boolean' ? error || undefined : error?.errors;
+  const [dismissedToken, setDismissedToken] = useState<
+    string[] | boolean | undefined
+  >(undefined);
+
+  const hasError = hasErrorRaw && dismissedToken !== errorToken;
 
   const errorMessage =
     typeof error === 'boolean' ? '' : (error?.errors?.[0] ?? '');
@@ -65,13 +75,11 @@ export function FormField({
           'sm:grid sm:grid-cols-4 sm:items-center sm:gap-4 sm:space-y-0',
         className,
       )}
+      onInput={() => {
+        if (hasErrorRaw) setDismissedToken(errorToken);
+      }}
     >
-      <Label
-        htmlFor={fieldId}
-        className={cn(
-          hasError && 'text-destructive',
-        )}
-      >
+      <Label htmlFor={fieldId} className={cn(hasError && 'text-destructive')}>
         {label}
         {required && (
           <span className="ml-1 text-destructive" aria-hidden="true">

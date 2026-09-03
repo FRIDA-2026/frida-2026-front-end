@@ -17,8 +17,9 @@ async function addKeyword(
   page: import('@playwright/test').Page,
   keyword: string,
 ) {
-  await page.locator('input[aria-label="Add keyword"]').fill(keyword);
-  await page.locator('input[aria-label="Add keyword"]').press('Enter');
+  const input = page.getByLabel('Keywords');
+  await input.fill(keyword);
+  await input.press('Enter');
   await expect(page.getByText(keyword).first()).toBeVisible({ timeout: 5000 });
   await page.waitForTimeout(500);
 }
@@ -34,11 +35,11 @@ async function addOwner(
   firstName: string,
   lastName: string,
 ) {
-  await page.locator('button:has-text("+ Add Owner")').click();
+  await page.getByRole('button', { name: 'Add Owner' }).click();
   await page.waitForSelector('input[name="first_name"]', { timeout: 5000 });
   await page.fill('input[name="first_name"]', firstName);
   await page.fill('input[name="last_name"]', lastName);
-  await page.locator('.fixed button:has-text("Save")').first().click();
+  await page.getByRole('button', { name: 'Add Owner', exact: true }).click();
   await expect(page.getByText(firstName).first()).toBeVisible({
     timeout: 5000,
   });
@@ -220,9 +221,8 @@ test.describe('Sprint 3/5 — Upload and column extraction', () => {
       timeout: 10000,
     });
 
-    const body = (await page.textContent('body'))?.toLowerCase();
-    expect(body).toContain('name');
-    expect(body).toContain('age');
+    await expect(page.getByRole('checkbox', { name: 'Hour' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Age' })).toBeVisible();
   });
 
   test('uploading an unsupported format shows an actionable error', async ({

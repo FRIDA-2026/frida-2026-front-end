@@ -17,7 +17,7 @@ interface FormPasswordInnerProps extends Omit<
 }
 
 const FormPasswordInner = forwardRef<HTMLInputElement, FormPasswordInnerProps>(
-  ({ error, visible, toggleVisibility, ...inputProps }, ref) => {
+  ({ error: _error, visible, toggleVisibility, ...inputProps }, ref) => {
     const { fieldId, hasError, hasDescription, errId, descId } = useFormField();
 
     const describedBy =
@@ -33,7 +33,7 @@ const FormPasswordInner = forwardRef<HTMLInputElement, FormPasswordInnerProps>(
           id={fieldId}
           aria-invalid={hasError || undefined}
           aria-describedby={describedBy}
-          data-error={error ? 'true' : undefined}
+          data-error={hasError ? 'true' : undefined}
           {...inputProps}
           className="pr-10"
         />

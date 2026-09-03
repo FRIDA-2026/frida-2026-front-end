@@ -1,6 +1,6 @@
 'use client';
 
-import Header from '@/components/pages/datasets/create/Header';
+import Header from '@/components/pages/datasets/view/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveDisplayMethod } from '@/lib/utils';
 import { DatasetStatus } from '@/models/dataset/DatasetStatus';
@@ -15,7 +15,10 @@ type Props = {
   allowedDownloadFormats?: string[];
 };
 
-export default function DatasetView({ dataset, allowedDownloadFormats }: Props) {
+export default function DatasetView({
+  dataset,
+  allowedDownloadFormats,
+}: Props) {
   const displayMethod = resolveDisplayMethod(dataset);
   const auth = useAuth();
 

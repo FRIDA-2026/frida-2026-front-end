@@ -13,7 +13,7 @@ interface FormInputInnerProps extends Omit<
 }
 
 const FormInputInner = forwardRef<HTMLInputElement, FormInputInnerProps>(
-  ({ error, ...inputProps }, ref) => {
+  ({ error: _error, ...inputProps }, ref) => {
     const { fieldId, hasError, hasDescription, errId, descId } = useFormField();
 
     const describedBy =
@@ -27,7 +27,7 @@ const FormInputInner = forwardRef<HTMLInputElement, FormInputInnerProps>(
         id={fieldId}
         aria-invalid={hasError || undefined}
         aria-describedby={describedBy}
-        data-error={error ? 'true' : undefined}
+        data-error={hasError ? 'true' : undefined}
         {...inputProps}
       />
     );
