@@ -12,14 +12,14 @@ export default function SideLogo({ expanded }: SideLogoProps) {
     >
       <Image
         src={'/navbar/logo.svg'}
-        alt="Frida 2026"
+        alt="PACSD"
         height={32}
         width={32}
         className={'-ml-1'}
       />
-      <div className="font-semibold flex gap-1 text-lg ml-0.5">
-        <span>Frida</span>
-        <span className="text-brand">2026</span>
+      <div className="font-semibold flex text-lg ml-0.5">
+        <span>PAC</span>
+        <span className="text-brand">SD</span>
       </div>
     </div>
   );

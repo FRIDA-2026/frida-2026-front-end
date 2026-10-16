@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Frida 2026',
+  title: 'PACSD',
   description: 'Dataset anonymization system',
 };
 

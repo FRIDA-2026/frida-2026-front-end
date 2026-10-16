@@ -28,7 +28,7 @@ export default function LoginClient() {
       <div className="animate-fade-up [animation-delay:200ms] max-w-md w-full bg-card rounded-2xl shadow-xl border border-border p-8">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold animate-fade-up [animation-delay:100ms] text-foreground tracking-tight">
-            Frida <span className="text-brand">2026</span>
+            PAC<span className="text-brand">SD</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-2 animate-fade-up [animation-delay:150ms]">
             Access to the anonymized data repository

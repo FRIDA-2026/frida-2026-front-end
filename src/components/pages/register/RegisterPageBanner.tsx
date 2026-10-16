@@ -14,7 +14,7 @@ export default function RegisterPageBanner() {
       <div className="absolute inset-0 opacity-[0.20] bg-[linear-gradient(var(--color-teal-grid)_1px,transparent_1px),linear-gradient(90deg,var(--color-teal-grid)_1px,transparent_1px)] bg-size-[32px_32px]" />
       <div className="text-left">
         <h2 className="font-bold text-xl text-slate-50 mb-10 animate-slide-in [animation-delay:100ms]">
-          Frida 2026
+          PACSD
         </h2>
 
         <div className="grid col-1 gap-1.5 ">
