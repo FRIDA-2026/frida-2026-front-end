@@ -27,8 +27,8 @@ function SelectAllButton({
   return (
     <button
       className={`text-sm px-3 py-2 border-2 rounded-lg
-        hover:cursor-pointer transition-colors duration-200
-        font-medium
+        hover:cursor-pointer transition-all duration-200
+        hover:scale-105 font-medium
         ${
           areAllSelected
             ? 'bg-brand border-brand text-card'
@@ -53,10 +53,10 @@ function AskAIButton() {
   return (
     <button
       className="text-sm text-white px-3 py-2  rounded-lg
-        hover:cursor-pointer transition-colors duration-200
-        font-medium inline-flex items-center gap-1.5
-        bg-linear-to-r from-blue-400 to-blue-800
-        "
+        hover:cursor-pointer transition-all duration-200
+        hover:scale-105 font-medium inline-flex items-center gap-1.5
+        bg-linear-to-r from-blue-400 to-blue-800"
+      type="button"
     >
       Ask AI
       <Sparkle className="size-4 fill-blue-400 text-blue-400" />
