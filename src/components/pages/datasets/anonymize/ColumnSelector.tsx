@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction, useState } from 'react';
+import { Sparkle } from 'lucide-react';
 import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
@@ -48,6 +49,21 @@ function SelectAllButton({
   );
 }
 
+function AskAIButton() {
+  return (
+    <button
+      className="text-sm text-white px-3 py-2  rounded-lg
+        hover:cursor-pointer transition-colors duration-200
+        font-medium inline-flex items-center gap-1.5
+        bg-linear-to-r from-blue-400 to-blue-800
+        "
+    >
+      Ask AI
+      <Sparkle className="size-4 fill-blue-400 text-blue-400" />
+    </button>
+  );
+}
+
 function PaginationButton({
   label,
   disabled,
@@ -93,11 +109,15 @@ export default function ColumnSelector({
       rounded-md flex flex-col gap-6"
     >
       <div className="flex items-center">
-        <SelectAllButton
-          columns={columns}
-          selectedColumns={selectedColumns}
-          setSelectedColumns={setSelectedColumns}
-        />
+        <div className="flex gap-2">
+          <SelectAllButton
+            columns={columns}
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+          />
+
+          <AskAIButton />
+        </div>
 
         <div
           className="ml-auto flex gap-3 items-center
