@@ -2,18 +2,28 @@ import { Dispatch, SetStateAction, useState } from 'react';
 import { Sparkle } from 'lucide-react';
 import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
+import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
+import { getSuggestedColumnsRequest } from '@/services/dataset/GetSuggestedColumnsService';
 
 interface ColumnSelectorProps {
+  datasetId: string;
   columns: ColumnStatResponse[];
   selectedColumns: string[];
   setSelectedColumns: Dispatch<SetStateAction<string[]>>;
+  suggestions: ColumnSuggestion[];
+  setSuggestions: Dispatch<SetStateAction<ColumnSuggestion[]>>;
+  columnsWereSuggested: boolean;
+  setColumnsWereSuggested: Dispatch<SetStateAction<boolean>>;
 }
 
 function SelectAllButton({
   columns,
   selectedColumns,
   setSelectedColumns,
-}: ColumnSelectorProps) {
+}: Pick<
+  ColumnSelectorProps,
+  'columns' | 'selectedColumns' | 'setSelectedColumns'
+>) {
   const onlyColumnNames: string[] = columns.map((column) => column.name);
 
   function equalsIgnoreOrder(a: string[], b: string[]) {
@@ -49,16 +59,54 @@ function SelectAllButton({
   );
 }
 
-function AskAIButton() {
+function AskAIButton({
+  datasetId,
+  suggestions,
+  setSuggestions,
+  setSelectedColumns,
+  columnsWereSuggested,
+  setColumnsWereSuggested,
+}: Pick<
+  ColumnSelectorProps,
+  | 'datasetId'
+  | 'suggestions'
+  | 'setSuggestions'
+  | 'setSelectedColumns'
+  | 'columnsWereSuggested'
+  | 'setColumnsWereSuggested'
+>) {
+  async function getSuggestions() {
+    const suggestions = await getSuggestedColumnsRequest(datasetId);
+    setSuggestions(suggestions);
+    setColumnsWereSuggested(true);
+  }
+
+  function selectAllSuggested(suggestions: ColumnSuggestion[]) {
+    setSelectedColumns(
+      suggestions
+        .filter((suggestion) => suggestion.should_anonymize)
+        .map((suggestion) => suggestion.column_name),
+    );
+  }
+
   return (
     <button
-      className="text-sm text-white px-3 py-2  rounded-lg
+      className={`text-sm text-white px-3 py-2  rounded-lg
         hover:cursor-pointer transition-all duration-200
         hover:scale-105 font-medium inline-flex items-center gap-1.5
-        bg-linear-to-r from-blue-400 to-blue-800"
+        bg-linear-to-r ${
+          columnsWereSuggested
+            ? 'from-blue-400 to-blue-500'
+            : 'from-blue-400 to-blue-800'
+        }`}
       type="button"
+      onClick={
+        columnsWereSuggested
+          ? () => selectAllSuggested(suggestions)
+          : getSuggestions
+      }
     >
-      Ask AI
+      {columnsWereSuggested ? 'Select All Suggested' : 'Ask AI'}
       <Sparkle className="size-4 fill-blue-400 text-blue-400" />
     </button>
   );
@@ -92,11 +140,15 @@ function PaginationButton({
 }
 
 export default function ColumnSelector({
+  datasetId,
   columns,
   selectedColumns,
   setSelectedColumns,
+  suggestions,
+  setSuggestions,
+  columnsWereSuggested,
+  setColumnsWereSuggested,
 }: ColumnSelectorProps) {
-  console.log(columns);
   const [startAt, setStartAt] = useState(0);
 
   const visibleColumns = columns.slice(startAt, startAt + 6);
@@ -116,7 +168,14 @@ export default function ColumnSelector({
             setSelectedColumns={setSelectedColumns}
           />
 
-          <AskAIButton />
+          <AskAIButton
+            datasetId={datasetId}
+            suggestions={suggestions}
+            setSuggestions={setSuggestions}
+            columnsWereSuggested={columnsWereSuggested}
+            setColumnsWereSuggested={setColumnsWereSuggested}
+            setSelectedColumns={setSelectedColumns}
+          />
         </div>
 
         <div

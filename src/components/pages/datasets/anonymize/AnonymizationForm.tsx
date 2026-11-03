@@ -36,6 +36,7 @@ import type { PrivacyProfile } from '@/models/anonymization/PrivacyProfile';
 import ColumnSelector from './ColumnSelector';
 
 import type { DatasetFormat } from '@/models/api/contracts';
+import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 
 const UPLOAD_POLL_INTERVAL_MS = 1500;
 const UPLOAD_POLL_LIMIT = 60;
@@ -100,6 +101,9 @@ export default function AnonymizationForm({
 
   const [columns, setColumns] = useState<ColumnStatResponse[]>(initialColumns);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<ColumnSuggestion[]>([]);
+  const [columnsWereSuggested, setColumnsWereSuggested] =
+    useState<boolean>(false);
   const [uploadStatus, setUploadStatus] = useState<
     'idle' | 'uploading' | 'processing' | 'error'
   >('idle');
@@ -383,9 +387,14 @@ export default function AnonymizationForm({
                     </p>
                   </div>
                   <ColumnSelector
+                    datasetId={initialDatasetId}
                     columns={columns}
                     selectedColumns={selectedColumns}
                     setSelectedColumns={setSelectedColumns}
+                    suggestions={suggestions}
+                    setSuggestions={setSuggestions}
+                    columnsWereSuggested={columnsWereSuggested}
+                    setColumnsWereSuggested={setColumnsWereSuggested}
                   />
                 </div>
               )}
