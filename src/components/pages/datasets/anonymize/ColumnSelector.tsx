@@ -203,6 +203,12 @@ export default function ColumnSelector({
             key={column.name}
             column={column}
             selected={selectedColumns.includes(column.name)}
+            suggested={
+              suggestions.length > 0 &&
+              suggestions.filter(
+                (suggestion) => column.name === suggestion.column_name,
+              )[0].should_anonymize
+            }
             onClick={() => {
               setSelectedColumns((prev) =>
                 prev.includes(column.name)

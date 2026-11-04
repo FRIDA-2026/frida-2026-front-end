@@ -21,7 +21,6 @@ function MetadataRow({
   );
 }
 
-// TODO: use css classes!
 function ColumnDTypeTag({
   dataType,
   className,
@@ -44,17 +43,37 @@ function ColumnDTypeTag({
   );
 }
 
+function ColumnSuggestedTag({ suggested }: { suggested: boolean }) {
+  if (suggested) {
+    return (
+      <div
+        className="rounded-full px-3 py-1 text-xs font-medium
+        text-white bg-linear-to-r from-blue-400 to-blue-800"
+      >
+        <p>Suggested</p>
+      </div>
+    );
+  } else {
+    return <></>;
+  }
+}
+
 function ItemHeader({
   columnName,
   dataType,
+  suggested,
 }: {
   selected: boolean;
   columnName: string;
   dataType: string;
+  suggested?: boolean;
 }) {
   return (
     <div className="flex min-w-0">
-      <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
+      <div className="flex gap-2">
+        <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
+        {suggested && <ColumnSuggestedTag suggested={suggested} />}
+      </div>
 
       <ColumnDTypeTag dataType={dataType} className="ml-auto" />
     </div>
@@ -65,10 +84,12 @@ export default function ColumnSelectorItem({
   column,
   selected,
   onClick,
+  suggested,
 }: {
   selected: boolean;
   onClick: () => void;
   column: ColumnStatResponse;
+  suggested?: boolean;
 }) {
   const item = (
     <button
@@ -85,6 +106,7 @@ export default function ColumnSelectorItem({
           selected={selected}
           columnName={column.name}
           dataType={column.dtype}
+          suggested={suggested}
         />
 
         <div className="flex flex-col gap-1">
