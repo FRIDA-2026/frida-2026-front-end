@@ -50,7 +50,7 @@ function ColumnSuggestedTag({ suggested }: { suggested: boolean }) {
         className="rounded-full px-3 py-1 text-xs font-medium
         text-white bg-linear-to-r from-blue-400 to-blue-800"
       >
-        <p>Suggested</p>
+        <p>suggested</p>
       </div>
     );
   } else {
@@ -69,13 +69,11 @@ function ItemHeader({
   suggested?: boolean;
 }) {
   return (
-    <div className="flex min-w-0">
-      <div className="flex gap-2">
-        <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
-        {suggested && <ColumnSuggestedTag suggested={suggested} />}
-      </div>
+    <div className="flex min-w-0 gap-2 flex-col lg:flex-row">
+      <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
+      {suggested && <ColumnSuggestedTag suggested={suggested} />}
 
-      <ColumnDTypeTag dataType={dataType} className="ml-auto" />
+      <ColumnDTypeTag dataType={dataType} className="lg:ml-auto" />
     </div>
   );
 }
