@@ -3,7 +3,7 @@ import { Sparkle } from 'lucide-react';
 import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
-import { getSuggestedColumnsRequest } from '@/services/dataset/GetSuggestedColumnsService';
+import { getSuggestedColumnsRequest } from '@/services/dataset/getSuggestedColumnsService';
 
 interface ColumnSelectorProps {
   datasetId: string;
