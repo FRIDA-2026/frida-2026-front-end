@@ -1,6 +1,11 @@
 'use server';
 
 import { ApiError, apiServerFetch } from '@/lib/apiServerFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  FORBIDDEN_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+} from '@/lib/http/messages';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 
 export async function getSuggestedColumnsRequest(
@@ -16,23 +21,13 @@ export async function getSuggestedColumnsRequest(
       },
     );
   } catch (e) {
-    if (e instanceof ApiError && e.kind === 'network') {
-      throw new Error('Unable to connect to server.');
-    }
-
-    if (e instanceof ApiError && e.kind === 'http') {
-      switch (e.status) {
-        case 400:
-          throw new Error('No file attached to the dataset.');
-        case 401:
-          throw new Error('Not authorized.');
-        case 403:
-          throw new Error('Not authorized.');
-        case 404:
-          throw new Error('Dataset not found.');
-        case 409:
-          throw new Error('Dataset processing or processed.');
-      }
+    if (e instanceof ApiError) {
+      throw new Error(
+        resolveApiErrorMessage(e, 'Failed to get column recommendations', {
+          byKind: { auth: UNAUTHENTICATED_MESSAGE },
+          byStatus: { 403: FORBIDDEN_MESSAGE },
+        }),
+      );
     }
 
     throw e instanceof Error
