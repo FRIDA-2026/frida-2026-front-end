@@ -5,6 +5,7 @@ import { resolveApiErrorMessage } from '@/lib/http/errors';
 import {
   FORBIDDEN_MESSAGE,
   UNAUTHENTICATED_MESSAGE,
+  UNEXPECTED_ERROR_MESSAGE,
 } from '@/lib/http/messages';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 
@@ -30,8 +31,6 @@ export async function getSuggestedColumnsRequest(
       );
     }
 
-    throw e instanceof Error
-      ? e
-      : new Error('An unexpected error occurred. Please try again.');
+    throw e instanceof Error ? e : new Error(UNEXPECTED_ERROR_MESSAGE);
   }
 }

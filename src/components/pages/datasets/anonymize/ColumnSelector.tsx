@@ -3,8 +3,8 @@ import { Sparkle } from 'lucide-react';
 import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
-import { getSuggestedColumnsRequest } from '@/services/dataset/getSuggestedColumnsService';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
+import { handleGetSuggestedColumns } from '@/actions/datasets/handleGetSuggestedColumns';
 
 interface ColumnSelectorProps {
   datasetId: string;
@@ -78,14 +78,12 @@ function AskAIButton({
 >) {
   const toast = useToast();
   async function getSuggestions() {
-    try {
-      const suggestions = await getSuggestedColumnsRequest(datasetId);
-      setSuggestions(suggestions);
+    const state = await handleGetSuggestedColumns(datasetId);
+    if (state.type === 'success') {
+      setSuggestions(state.content);
       setColumnsWereSuggested(true);
-    } catch (e) {
-      if (e instanceof Error) {
-        toast.error(e.message);
-      }
+    } else {
+      toast.error(state.error);
     }
   }
 
