@@ -4,6 +4,7 @@ import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 import { getSuggestedColumnsRequest } from '@/services/dataset/getSuggestedColumnsService';
+import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 
 interface ColumnSelectorProps {
   datasetId: string;
@@ -75,10 +76,17 @@ function AskAIButton({
   | 'columnsWereSuggested'
   | 'setColumnsWereSuggested'
 >) {
+  const toast = useToast();
   async function getSuggestions() {
-    const suggestions = await getSuggestedColumnsRequest(datasetId);
-    setSuggestions(suggestions);
-    setColumnsWereSuggested(true);
+    try {
+      const suggestions = await getSuggestedColumnsRequest(datasetId);
+      setSuggestions(suggestions);
+      setColumnsWereSuggested(true);
+    } catch (e) {
+      if (e instanceof Error) {
+        toast.error(e.message);
+      }
+    }
   }
 
   function selectAllSuggested(suggestions: ColumnSuggestion[]) {
@@ -106,7 +114,7 @@ function AskAIButton({
           : getSuggestions
       }
     >
-      {columnsWereSuggested ? 'Select All Suggested' : 'Ask AI'}
+      {columnsWereSuggested ? 'Select All Recommended' : 'Ask AI'}
       <Sparkle className="size-4 fill-blue-400 text-blue-400" />
     </button>
   );

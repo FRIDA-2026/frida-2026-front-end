@@ -50,7 +50,7 @@ function ColumnSuggestedTag({ suggested }: { suggested: boolean }) {
         className="rounded-full px-3 py-1 text-xs font-medium
         text-white bg-linear-to-r from-blue-400 to-blue-800"
       >
-        <p>suggested</p>
+        <p>recommended</p>
       </div>
     );
   } else {
