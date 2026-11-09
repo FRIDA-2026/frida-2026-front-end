@@ -271,6 +271,8 @@ export default function AnonymizationForm({
 
     setColumns([]);
     setSelectedColumns([]);
+    setSuggestions([]);
+    setColumnsWereSuggested(false);
     setSelectedProfileId(initialProfiles[0]?.id ?? 2);
     setAlgorithm('');
     setParams({});
