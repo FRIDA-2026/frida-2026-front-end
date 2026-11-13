@@ -5,7 +5,7 @@ import {
 } from '@/components/ui/shadcn/tooltip';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
-function MetadataRow({
+export function MetadataRow({
   metadata,
   value,
 }: {
@@ -58,7 +58,7 @@ function ColumnSuggestedTag({ suggested }: { suggested: boolean }) {
   }
 }
 
-function ItemHeader({
+export function ItemHeader({
   columnName,
   dataType,
   suggested,
@@ -70,7 +70,7 @@ function ItemHeader({
 }) {
   return (
     <div className="flex min-w-0 gap-2 flex-col lg:flex-row">
-      <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
+      <p className="font-bold truncate">{columnName}</p>
       {suggested && <ColumnSuggestedTag suggested={suggested} />}
 
       <ColumnDTypeTag dataType={dataType} className="lg:ml-auto" />

@@ -1,0 +1,94 @@
+'use client';
+
+import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
+import { ItemHeader, MetadataRow } from './ColumnSelectorItem';
+import { Form, FormSection, FormTextarea } from '@/components/ui/form';
+import { Button } from '@/components/ui/shadcn/button';
+import { X } from 'lucide-react';
+
+function ColumnDescriptionPopUpItem({
+  column,
+}: {
+  column: ColumnStatResponse;
+}) {
+  return (
+    <div
+      className="flex border-2 flex-col
+      w-full rounded-md px-4 py-3 gap-3
+      bg-card border-border"
+    >
+      <ItemHeader
+        columnName={column.name}
+        dataType={column.dtype}
+        selected={false}
+      />
+
+      <div className="flex flex-col gap-2 w-full">
+        <div className="flex flex-col gap-1">
+          <MetadataRow
+            metadata="Null"
+            value={String(column.null_count)}
+            selected={false}
+          />
+
+          {column.dtype === 'categorical' && (
+            <MetadataRow
+              metadata="Unique"
+              value={String(column.unique)}
+              selected={false}
+            />
+          )}
+
+          {column.dtype === 'numeric' && (
+            <MetadataRow
+              metadata="Min-Max"
+              value={`${column.min_value} - ${column.max_value}`}
+              selected={false}
+            />
+          )}
+        </div>
+      </div>
+      <FormTextarea
+        name="description"
+        label="Description"
+        placeholder="Briefly describe the column's contents."
+      />
+    </div>
+  );
+}
+
+export default function ColumnDescriptionPopUp({
+  columns,
+}: {
+  columns: ColumnStatResponse[];
+}) {
+  return (
+    <Form
+      action={() => {
+        return;
+      }}
+    >
+      <FormSection>
+        <div className="flex pb-3 border-b-2">
+          <div>
+            <p className="font-medium">Column Description</p>
+            <p className="text-sm text-muted-foreground">
+              Provide a brief description about the contents of the columns.
+              This step is OPTIONAL.
+            </p>
+          </div>
+
+          <X className="hover:cursor-pointer ml-auto" />
+        </div>
+
+        <div className="h-128 flex flex-col gap-5 overflow-y-scroll">
+          {columns.map((column) => (
+            <ColumnDescriptionPopUpItem key={column.name} column={column} />
+          ))}
+        </div>
+
+        <Button className="w-full">Confirm</Button>
+      </FormSection>
+    </Form>
+  );
+}
