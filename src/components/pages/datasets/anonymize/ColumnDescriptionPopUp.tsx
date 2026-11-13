@@ -5,6 +5,8 @@ import { ItemHeader, MetadataRow } from './ColumnSelectorItem';
 import { Form, FormSection, FormTextarea } from '@/components/ui/form';
 import { Button } from '@/components/ui/shadcn/button';
 import { X } from 'lucide-react';
+import { useState } from 'react';
+import { PaginationButton } from './ColumnSelector';
 
 function ColumnDescriptionPopUpItem({
   column,
@@ -66,7 +68,14 @@ export default function ColumnDescriptionPopUp({
   closeAction: () => void;
   isOpen: boolean;
 }) {
+  const [startAt, setStartAt] = useState(0);
+
+  const visibleColumns = columns.slice(startAt, startAt + 3);
+  const maxPage = Math.ceil(columns.length / 3);
+  const currentPage = startAt / 3 + 1;
+
   if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/20 animate-in fade-in duration-300" />
@@ -92,13 +101,33 @@ export default function ColumnDescriptionPopUp({
             />
           </div>
 
-          <div className="h-128 flex flex-col gap-5 overflow-y-scroll">
-            {columns.map((column) => (
+          <div className="h-128 flex flex-col gap-5 p-2 overflow-y-scroll">
+            {visibleColumns.map((column) => (
               <ColumnDescriptionPopUpItem key={column.name} column={column} />
             ))}
           </div>
 
-          <Button className="w-full">Confirm</Button>
+          <div className="flex flex-col gap-3">
+            <Button className="w-full">Confirm</Button>
+
+            <div
+              className="justify-center flex gap-3 items-center
+              text-muted-foreground text-sm"
+            >
+              <PaginationButton
+                label="<-"
+                disabled={startAt <= 0}
+                onClick={() => setStartAt(startAt - 3)}
+              />
+
+              <p>{`${currentPage} / ${maxPage}`}</p>
+              <PaginationButton
+                label="->"
+                disabled={startAt + 3 >= columns.length}
+                onClick={() => setStartAt(startAt + 3)}
+              />
+            </div>
+          </div>
         </FormSection>
       </Form>
     </div>

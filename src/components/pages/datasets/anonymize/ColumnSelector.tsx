@@ -118,7 +118,7 @@ function AskAIButton({
   );
 }
 
-function PaginationButton({
+export function PaginationButton({
   label,
   disabled,
   onClick,
