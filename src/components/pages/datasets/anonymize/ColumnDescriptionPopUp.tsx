@@ -2,7 +2,7 @@
 
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 import { ItemHeader, MetadataRow } from './ColumnSelectorItem';
-import { Form, FormSection, FormTextarea } from '@/components/ui/form';
+import { FormSection, FormTextarea } from '@/components/ui/form';
 import { Button } from '@/components/ui/shadcn/button';
 import { X } from 'lucide-react';
 import { useState } from 'react';
@@ -63,9 +63,11 @@ export default function ColumnDescriptionPopUp({
   columns,
   closeAction,
   isOpen,
+  action,
 }: {
   columns: ColumnStatResponse[];
   closeAction: () => void;
+  action: () => void;
   isOpen: boolean;
 }) {
   const [startAt, setStartAt] = useState(0);
@@ -79,57 +81,49 @@ export default function ColumnDescriptionPopUp({
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/20 animate-in fade-in duration-300" />
-      <Form
-        className="animate-fade-up"
-        action={() => {
-          return;
-        }}
-      >
-        <FormSection>
-          <div className="flex pb-3 gap-10 border-b-2">
-            <div>
-              <p className="font-medium">Column Description</p>
-              <p className="text-sm text-muted-foreground">
-                Provide a brief description about the contents of the columns.
-                This step is OPTIONAL.
-              </p>
-            </div>
+      <FormSection className="animate-fade-up">
+        <div className="flex pb-3 gap-10 border-b-2">
+          <div>
+            <p className="font-medium">Column Description</p>
+            <p className="text-sm text-muted-foreground">
+              Provide a brief description about the contents of the columns.
+              This step is OPTIONAL.
+            </p>
+          </div>
 
-            <X
-              onClick={() => closeAction()}
-              className="hover:cursor-pointer ml-auto"
+          <X onClick={closeAction} className="hover:cursor-pointer ml-auto" />
+        </div>
+
+        <div className="h-128 flex flex-col gap-5 p-2 overflow-y-scroll">
+          {visibleColumns.map((column) => (
+            <ColumnDescriptionPopUpItem key={column.name} column={column} />
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <Button className="w-full" type="button" onClick={action}>
+            Confirm
+          </Button>
+
+          <div
+            className="justify-center flex gap-3 items-center
+            text-muted-foreground text-sm"
+          >
+            <PaginationButton
+              label="<-"
+              disabled={startAt <= 0}
+              onClick={() => setStartAt(startAt - 3)}
+            />
+
+            <p>{`${currentPage} / ${maxPage}`}</p>
+            <PaginationButton
+              label="->"
+              disabled={startAt + 3 >= columns.length}
+              onClick={() => setStartAt(startAt + 3)}
             />
           </div>
-
-          <div className="h-128 flex flex-col gap-5 p-2 overflow-y-scroll">
-            {visibleColumns.map((column) => (
-              <ColumnDescriptionPopUpItem key={column.name} column={column} />
-            ))}
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <Button className="w-full">Confirm</Button>
-
-            <div
-              className="justify-center flex gap-3 items-center
-              text-muted-foreground text-sm"
-            >
-              <PaginationButton
-                label="<-"
-                disabled={startAt <= 0}
-                onClick={() => setStartAt(startAt - 3)}
-              />
-
-              <p>{`${currentPage} / ${maxPage}`}</p>
-              <PaginationButton
-                label="->"
-                disabled={startAt + 3 >= columns.length}
-                onClick={() => setStartAt(startAt + 3)}
-              />
-            </div>
-          </div>
-        </FormSection>
-      </Form>
+        </div>
+      </FormSection>
     </div>
   );
 }

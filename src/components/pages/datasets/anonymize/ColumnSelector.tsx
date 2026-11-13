@@ -5,6 +5,7 @@ import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { handleGetSuggestedColumns } from '@/actions/datasets/handleGetSuggestedColumns';
+import ColumnDescriptionPopUp from './ColumnDescriptionPopUp';
 
 interface ColumnSelectorProps {
   datasetId: string;
@@ -61,32 +62,14 @@ function SelectAllButton({
 }
 
 function AskAIButton({
-  datasetId,
   suggestions,
-  setSuggestions,
   setSelectedColumns,
   columnsWereSuggested,
-  setColumnsWereSuggested,
+  setIsPopUpOpen,
 }: Pick<
   ColumnSelectorProps,
-  | 'datasetId'
-  | 'suggestions'
-  | 'setSuggestions'
-  | 'setSelectedColumns'
-  | 'columnsWereSuggested'
-  | 'setColumnsWereSuggested'
->) {
-  const toast = useToast();
-  async function getSuggestions() {
-    const state = await handleGetSuggestedColumns(datasetId);
-    if (state.type === 'success') {
-      setSuggestions(state.content);
-      setColumnsWereSuggested(true);
-    } else {
-      toast.error(state.error);
-    }
-  }
-
+  'suggestions' | 'setSelectedColumns' | 'columnsWereSuggested'
+> & { setIsPopUpOpen: Dispatch<SetStateAction<boolean>> }) {
   function selectAllSuggested(suggestions: ColumnSuggestion[]) {
     setSelectedColumns(
       suggestions
@@ -109,7 +92,7 @@ function AskAIButton({
       onClick={
         columnsWereSuggested
           ? () => selectAllSuggested(suggestions)
-          : getSuggestions
+          : () => setIsPopUpOpen(true)
       }
     >
       {columnsWereSuggested ? 'Select All Recommended' : 'Ask AI'}
@@ -161,11 +144,34 @@ export default function ColumnSelector({
   const maxPage = Math.ceil(columns.length / 6);
   const currentPage = startAt / 6 + 1;
 
+  const [isPopUpOpen, setIsPopUpOpen] = useState<boolean>(false);
+
+  const toast = useToast();
+  async function getSuggestions() {
+    const state = await handleGetSuggestedColumns(datasetId);
+    if (state.type === 'success') {
+      setSuggestions(state.content);
+      setColumnsWereSuggested(true);
+    } else {
+      toast.error(state.error);
+    }
+  }
+
   return (
     <div
       className="border border-border p-5 shadow-sm 
       rounded-md flex flex-col gap-6"
     >
+      <ColumnDescriptionPopUp
+        columns={columns}
+        isOpen={isPopUpOpen}
+        closeAction={() => setIsPopUpOpen(false)}
+        action={() => {
+          setIsPopUpOpen(false);
+          getSuggestions();
+        }}
+      />
+
       <div className="flex items-center">
         <div className="flex gap-2">
           <SelectAllButton
@@ -175,12 +181,10 @@ export default function ColumnSelector({
           />
 
           <AskAIButton
-            datasetId={datasetId}
             suggestions={suggestions}
-            setSuggestions={setSuggestions}
             columnsWereSuggested={columnsWereSuggested}
-            setColumnsWereSuggested={setColumnsWereSuggested}
             setSelectedColumns={setSelectedColumns}
+            setIsPopUpOpen={setIsPopUpOpen}
           />
         </div>
 
