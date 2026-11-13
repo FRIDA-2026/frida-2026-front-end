@@ -59,36 +59,48 @@ function ColumnDescriptionPopUpItem({
 
 export default function ColumnDescriptionPopUp({
   columns,
+  closeAction,
+  isOpen,
 }: {
   columns: ColumnStatResponse[];
+  closeAction: () => void;
+  isOpen: boolean;
 }) {
+  if (!isOpen) return null;
   return (
-    <Form
-      action={() => {
-        return;
-      }}
-    >
-      <FormSection>
-        <div className="flex pb-3 border-b-2">
-          <div>
-            <p className="font-medium">Column Description</p>
-            <p className="text-sm text-muted-foreground">
-              Provide a brief description about the contents of the columns.
-              This step is OPTIONAL.
-            </p>
+    <div className="fixed inset-0 z-40 flex items-center justify-center">
+      <div className="absolute inset-0 bg-black/20 animate-in fade-in duration-300" />
+      <Form
+        className="animate-fade-up"
+        action={() => {
+          return;
+        }}
+      >
+        <FormSection>
+          <div className="flex pb-3 border-b-2">
+            <div>
+              <p className="font-medium">Column Description</p>
+              <p className="text-sm text-muted-foreground">
+                Provide a brief description about the contents of the columns.
+                This step is OPTIONAL.
+              </p>
+            </div>
+
+            <X
+              onClick={() => closeAction()}
+              className="hover:cursor-pointer ml-auto"
+            />
           </div>
 
-          <X className="hover:cursor-pointer ml-auto" />
-        </div>
+          <div className="h-128 flex flex-col gap-5 overflow-y-scroll">
+            {columns.map((column) => (
+              <ColumnDescriptionPopUpItem key={column.name} column={column} />
+            ))}
+          </div>
 
-        <div className="h-128 flex flex-col gap-5 overflow-y-scroll">
-          {columns.map((column) => (
-            <ColumnDescriptionPopUpItem key={column.name} column={column} />
-          ))}
-        </div>
-
-        <Button className="w-full">Confirm</Button>
-      </FormSection>
-    </Form>
+          <Button className="w-full">Confirm</Button>
+        </FormSection>
+      </Form>
+    </div>
   );
 }
