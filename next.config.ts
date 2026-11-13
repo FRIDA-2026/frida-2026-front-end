@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
     },
   },
   serverExternalPackages: ['parquetjs'],
+  async rewrites() {
+    const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
+    return [
+      {
+        source: '/static/:path*',
+        destination: `${backendUrl}/static/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
