@@ -77,7 +77,7 @@ export default function ColumnDescriptionPopUp({
         }}
       >
         <FormSection>
-          <div className="flex pb-3 border-b-2">
+          <div className="flex pb-3 gap-10 border-b-2">
             <div>
               <p className="font-medium">Column Description</p>
               <p className="text-sm text-muted-foreground">
