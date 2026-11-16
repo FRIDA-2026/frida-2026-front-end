@@ -7,11 +7,7 @@ import { Button } from '@/components/ui/shadcn/button';
 import { X } from 'lucide-react';
 import { Dispatch, SetStateAction, useState } from 'react';
 import { PaginationButton } from './ColumnSelector';
-
-interface ColumnDescription {
-  column_name: string;
-  column_description: string;
-}
+import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 
 function ColumnDescriptionPopUpItem({
   column,
