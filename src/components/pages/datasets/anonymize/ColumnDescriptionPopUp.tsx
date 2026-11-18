@@ -20,13 +20,22 @@ function ColumnDescriptionPopUpItem({
 }) {
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const column_description = e.target.value;
-    setColumnDescriptions((prev) =>
-      prev.some((cd) => cd.column_name === column.name)
-        ? prev.map((cd) =>
-            cd.column_name === column.name ? { ...cd, column_description } : cd,
-          )
-        : [...prev, { column_name: column.name, column_description }],
-    );
+
+    if (column_description.trim().length === 0) {
+      setColumnDescriptions((prev) =>
+        prev.filter((cd) => cd.column_name !== column.name),
+      );
+    } else {
+      setColumnDescriptions((prev) =>
+        prev.some((cd) => cd.column_name === column.name)
+          ? prev.map((cd) =>
+              cd.column_name === column.name
+                ? { ...cd, column_description }
+                : cd,
+            )
+          : [...prev, { column_name: column.name, column_description }],
+      );
+    }
   }
 
   return (
@@ -77,6 +86,53 @@ function ColumnDescriptionPopUpItem({
   );
 }
 
+function ColumnsNotDescribedConfirmationPopUp({
+  columnsWithMissingDescriptions,
+  isOpen,
+  action,
+  setIsOpen,
+}: {
+  columnsWithMissingDescriptions: number;
+  isOpen: boolean;
+  action: () => void;
+  setIsOpen: Dispatch<SetStateAction<boolean>>;
+}) {
+  if (!isOpen) return null;
+
+  const warningLabel: string =
+    columnsWithMissingDescriptions === 1
+      ? 'There is still 1 column with missing description.'
+      : `There are still ${columnsWithMissingDescriptions} columns with missing descriptions.`;
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center">
+      <div className="absolute inset-0 bg-black/40 animate-in fade-in duration-300" />
+      <FormSection className="animate-fade-up">
+        <div className="flex flex-col gap-2 items-center">
+          <p>{warningLabel}</p>
+          <p className="font-medium">Proceed anyways?</p>
+        </div>
+        <div className="flex gap-5">
+          <Button
+            className="w-full"
+            type="button"
+            onClick={() => setIsOpen(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            className="w-full bg-muted-foreground hover:bg-ring"
+            type="button"
+            onClick={action}
+          >
+            Confirm
+          </Button>
+        </div>
+      </FormSection>
+    </div>
+  );
+}
+
 export default function ColumnDescriptionPopUp({
   columns,
   closeAction,
@@ -97,12 +153,25 @@ export default function ColumnDescriptionPopUp({
   const [columnDescriptions, setColumnDescriptions] = useState<
     ColumnDescription[]
   >([]);
-  console.log(columnDescriptions);
+
+  const columnsWithMissingDescriptions =
+    columns.length - columnDescriptions.length;
+
+  const [isConfirmationPopUpOpen, setIsConfirmationPopUpOpen] =
+    useState<boolean>(false);
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/20 animate-in fade-in duration-300" />
+
+      <ColumnsNotDescribedConfirmationPopUp
+        columnsWithMissingDescriptions={columnsWithMissingDescriptions}
+        isOpen={isConfirmationPopUpOpen}
+        setIsOpen={setIsConfirmationPopUpOpen}
+        action={action}
+      />
+
       <FormSection className="animate-fade-up">
         <div className="flex pb-3 gap-10 border-b-2">
           <div>
@@ -131,7 +200,15 @@ export default function ColumnDescriptionPopUp({
         </div>
 
         <div className="flex flex-col gap-3">
-          <Button className="w-full" type="button" onClick={action}>
+          <Button
+            className="w-full"
+            type="button"
+            onClick={() =>
+              columnsWithMissingDescriptions === 0
+                ? action()
+                : setIsConfirmationPopUpOpen(true)
+            }
+          >
             Confirm
           </Button>
 
