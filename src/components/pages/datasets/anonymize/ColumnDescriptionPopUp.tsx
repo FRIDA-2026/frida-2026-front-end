@@ -5,7 +5,14 @@ import { ItemHeader, MetadataRow } from './ColumnSelectorItem';
 import { FormSection, FormTextarea } from '@/components/ui/form';
 import { Button } from '@/components/ui/shadcn/button';
 import { X } from 'lucide-react';
-import { Dispatch, SetStateAction, useState } from 'react';
+import {
+  Dispatch,
+  RefObject,
+  SetStateAction,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { PaginationButton } from './ColumnSelector';
 import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 
@@ -88,48 +95,55 @@ function ColumnDescriptionPopUpItem({
 
 function ColumnsNotDescribedConfirmationPopUp({
   columnsWithMissingDescriptions,
-  isOpen,
+  dialogRef,
   action,
-  setIsOpen,
 }: {
   columnsWithMissingDescriptions: number;
-  isOpen: boolean;
+  dialogRef: RefObject<HTMLDialogElement | null>;
   action: () => void;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
 }) {
-  if (!isOpen) return null;
-
+  const titleId = useId();
+  const descriptionId = useId();
   const warningLabel: string =
     columnsWithMissingDescriptions === 1
       ? 'There is still 1 column with missing description.'
       : `There are still ${columnsWithMissingDescriptions} columns with missing descriptions.`;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 animate-in fade-in duration-300" />
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      className="m-auto bg-transparent backdrop:bg-black/40"
+    >
       <FormSection className="animate-fade-up">
         <div className="flex flex-col gap-2 items-center">
-          <p>{warningLabel}</p>
-          <p className="font-medium">Proceed anyways?</p>
+          <p id={descriptionId}>{warningLabel}</p>
+          <p id={titleId} className="font-medium">
+            Proceed anyways?
+          </p>
         </div>
         <div className="flex gap-5">
           <Button
             className="w-full"
             type="button"
-            onClick={() => setIsOpen(false)}
+            onClick={() => dialogRef.current?.close()}
           >
             Cancel
           </Button>
           <Button
             className="w-full bg-muted-foreground hover:bg-ring"
             type="button"
-            onClick={action}
+            onClick={() => {
+              dialogRef.current?.close();
+              action();
+            }}
           >
             Confirm
           </Button>
         </div>
       </FormSection>
-    </div>
+    </dialog>
   );
 }
 
@@ -157,8 +171,7 @@ export default function ColumnDescriptionPopUp({
   const columnsWithMissingDescriptions =
     columns.length - columnDescriptions.length;
 
-  const [isConfirmationPopUpOpen, setIsConfirmationPopUpOpen] =
-    useState<boolean>(false);
+  const confirmationDialogRef = useRef<HTMLDialogElement>(null);
   if (!isOpen) return null;
 
   return (
@@ -167,8 +180,7 @@ export default function ColumnDescriptionPopUp({
 
       <ColumnsNotDescribedConfirmationPopUp
         columnsWithMissingDescriptions={columnsWithMissingDescriptions}
-        isOpen={isConfirmationPopUpOpen}
-        setIsOpen={setIsConfirmationPopUpOpen}
+        dialogRef={confirmationDialogRef}
         action={action}
       />
 
@@ -203,11 +215,15 @@ export default function ColumnDescriptionPopUp({
           <Button
             className="w-full"
             type="button"
-            onClick={() =>
-              columnsWithMissingDescriptions === 0
-                ? action()
-                : setIsConfirmationPopUpOpen(true)
-            }
+            onClick={(event) => {
+              if (columnsWithMissingDescriptions === 0) {
+                action();
+                return;
+              }
+
+              event.currentTarget.focus();
+              confirmationDialogRef.current?.showModal();
+            }}
           >
             Confirm
           </Button>

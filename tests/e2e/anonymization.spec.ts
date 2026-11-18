@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Request } from '@playwright/test';
 
 const smallCsv = Buffer.from(
   [
@@ -148,6 +148,110 @@ async function mockUploadFlow(page: import('@playwright/test').Page) {
     });
   });
 }
+
+function isAnonymizationAction(request: Request) {
+  return (
+    request.method() === 'POST' &&
+    request.headers()['next-action'] !== undefined &&
+    new URL(request.url()).pathname.endsWith('/anonymization')
+  );
+}
+
+test.describe('Ask AI column suggestions', () => {
+  test.beforeEach(async ({ page }) => {
+    const tag = await createDataset(page);
+    await mockUploadFlow(page);
+
+    await page.goto(`/datasets?view=mine&search=${tag}`);
+    await page.getByRole('link', { name: /Upload dataset for/ }).click();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'test.csv',
+      mimeType: 'text/csv',
+      buffer: smallCsv,
+    });
+    await page.getByRole('button', { name: 'Ask AI' }).press('Enter');
+    await expect(
+      page.getByText('Column Description', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('keeps keyboard focus off background controls and returns to the editor on cancel', async ({
+    page,
+  }) => {
+    const requests: Request[] = [];
+    page.on('request', (request) => {
+      if (isAnonymizationAction(request)) requests.push(request);
+    });
+    const description = page
+      .getByRole('textbox', { name: 'Description', exact: true })
+      .first();
+    await description.fill('Full name');
+
+    const editorConfirm = page.getByRole('button', {
+      name: 'Confirm',
+      exact: true,
+    });
+    await editorConfirm.press('Enter');
+
+    const warning = page.getByRole('dialog', { name: 'Proceed anyways?' });
+    const cancel = warning.getByRole('button', { name: 'Cancel' });
+    await expect(warning).toHaveAccessibleDescription(
+      'There is still 1 column with missing description.',
+    );
+    await expect(cancel).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(
+      warning.getByRole('button', { name: 'Confirm' }),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    // Chromium may move focus to browser chrome, which leaves body active.
+    expect(
+      await warning.evaluate(
+        (dialog) =>
+          dialog.contains(document.activeElement) ||
+          document.activeElement === document.body,
+      ),
+    ).toBe(true);
+
+    await cancel.press('Enter');
+    await expect(warning).toBeHidden();
+    await expect(editorConfirm).toBeFocused();
+    await expect(description).toHaveValue('Full name');
+
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(warning).toBeHidden();
+    await expect(editorConfirm).toBeFocused();
+    expect(requests).toHaveLength(0);
+  });
+
+  test('requests suggestions directly when every column has a description', async ({
+    page,
+  }) => {
+    const descriptions = page.getByRole('textbox', {
+      name: 'Description',
+      exact: true,
+    });
+    await expect(descriptions).toHaveCount(2);
+    await descriptions.nth(0).fill('Full name');
+    await descriptions.nth(1).fill('Age in years');
+
+    await Promise.all([
+      page.waitForResponse((response) =>
+        isAnonymizationAction(response.request()),
+      ),
+      page.getByRole('button', { name: 'Confirm', exact: true }).click(),
+    ]);
+    await expect(
+      page.getByText('Column Description', { exact: true }),
+    ).toBeHidden();
+    await expect(
+      page.getByRole('dialog', { name: 'Proceed anyways?' }),
+    ).toBeHidden();
+  });
+});
 
 // ── Sprint 4: Algorithm listing ──────────────────────────────────────
 
