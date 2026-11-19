@@ -10,7 +10,7 @@ services:
     container_name: frida-frontend
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     networks: [frida-network]
     environment:
       BACKEND_URL: http://web_app:8000
