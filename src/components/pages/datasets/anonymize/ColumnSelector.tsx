@@ -1,23 +1,16 @@
-import { Dispatch, SetStateAction, useState } from 'react';
+import { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Sparkle } from 'lucide-react';
 import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
-import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
-import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
-import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
-import { handleGetSuggestedColumns } from '@/actions/datasets/handleGetSuggestedColumns';
 import ColumnDescriptionPopUp from './ColumnDescriptionPopUp';
 import { PaginationButton } from '@/components/ui/buttons/PaginationButton';
+import { useDatasetColumnSuggestions } from './useDatasetColumnSuggestions';
 
 interface ColumnSelectorProps {
   datasetId: string;
   columns: ColumnStatResponse[];
   selectedColumns: string[];
   setSelectedColumns: Dispatch<SetStateAction<string[]>>;
-  suggestions: ColumnSuggestion[];
-  setSuggestions: Dispatch<SetStateAction<ColumnSuggestion[]>>;
-  columnsWereSuggested: boolean;
-  setColumnsWereSuggested: Dispatch<SetStateAction<boolean>>;
 }
 
 function SelectAllButton({
@@ -64,41 +57,44 @@ function SelectAllButton({
 }
 
 function AskAIButton({
-  suggestions,
-  setSelectedColumns,
-  columnsWereSuggested,
-  setIsPopUpOpen,
-}: Pick<
-  ColumnSelectorProps,
-  'suggestions' | 'setSelectedColumns' | 'columnsWereSuggested'
-> & { setIsPopUpOpen: Dispatch<SetStateAction<boolean>> }) {
-  function selectAllSuggested(suggestions: ColumnSuggestion[]) {
-    setSelectedColumns(
-      suggestions
-        .filter((suggestion) => suggestion.should_anonymize)
-        .map((suggestion) => suggestion.column_name),
-    );
-  }
+  hasRecommendations,
+  isLoading,
+  onAskAI,
+  onSelectRecommended,
+}: {
+  hasRecommendations: boolean;
+  isLoading: boolean;
+  onAskAI: () => void;
+  onSelectRecommended: () => void;
+}) {
+  const label = isLoading
+    ? 'Asking AI...'
+    : hasRecommendations
+      ? 'Select All Recommended'
+      : 'Ask AI';
 
   return (
     <button
-      className={`text-sm text-white px-3 py-2  rounded-lg
+      className={`text-sm text-white px-3 py-2 rounded-lg
         hover:cursor-pointer transition-all duration-200
         hover:scale-105 font-medium inline-flex items-center gap-1.5
+        disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100
         bg-linear-to-r ${
-          columnsWereSuggested
+          hasRecommendations
             ? 'from-blue-400 to-blue-500'
             : 'from-blue-400 to-blue-800'
         }`}
       type="button"
-      onClick={
-        columnsWereSuggested
-          ? () => selectAllSuggested(suggestions)
-          : () => setIsPopUpOpen(true)
-      }
+      disabled={isLoading}
+      aria-busy={isLoading}
+      onClick={hasRecommendations ? onSelectRecommended : onAskAI}
     >
-      {columnsWereSuggested ? 'Select All Recommended' : 'Ask AI'}
-      <Sparkle className="size-4 fill-blue-400 text-blue-400" />
+      {label}
+      <Sparkle
+        className={`size-4 fill-blue-400 text-blue-400 ${
+          isLoading ? 'animate-pulse' : ''
+        }`}
+      />
     </button>
   );
 }
@@ -108,32 +104,33 @@ export default function ColumnSelector({
   columns,
   selectedColumns,
   setSelectedColumns,
-  suggestions,
-  setSuggestions,
-  columnsWereSuggested,
-  setColumnsWereSuggested,
 }: ColumnSelectorProps) {
   const [startAt, setStartAt] = useState(0);
-
-  const visibleColumns = columns.slice(startAt, startAt + 6);
-  const maxPage = Math.ceil(columns.length / 6);
-  const currentPage = startAt / 6 + 1;
-
   const [isPopUpOpen, setIsPopUpOpen] = useState<boolean>(false);
 
-  const toast = useToast();
-  async function getSuggestions(columnDescriptions: ColumnDescription[]) {
-    const state = await handleGetSuggestedColumns(
-      datasetId,
-      columnDescriptions,
-    );
-    if (state.type === 'success') {
-      setSuggestions(state.content);
-      setColumnsWereSuggested(true);
-    } else {
-      toast.error(state.error);
-    }
-  }
+  const { suggestions, status, request } =
+    useDatasetColumnSuggestions(datasetId);
+
+  const safeStartAt = startAt < columns.length ? startAt : 0;
+  const visibleColumns = columns.slice(safeStartAt, safeStartAt + 6);
+  const maxPage = Math.ceil(columns.length / 6);
+  const currentPage = safeStartAt / 6 + 1;
+
+  const recommendedColumns = useMemo(() => {
+    const availableColumns = new Set(columns.map((column) => column.name));
+    return suggestions
+      .filter(
+        (suggestion) =>
+          suggestion.should_anonymize &&
+          availableColumns.has(suggestion.column_name),
+      )
+      .map((suggestion) => suggestion.column_name);
+  }, [columns, suggestions]);
+
+  const recommendedColumnSet = useMemo(
+    () => new Set(recommendedColumns),
+    [recommendedColumns],
+  );
 
   return (
     <div
@@ -146,7 +143,7 @@ export default function ColumnSelector({
           closeAction={() => setIsPopUpOpen(false)}
           action={(columnDescriptions) => {
             setIsPopUpOpen(false);
-            getSuggestions(columnDescriptions);
+            void request(columnDescriptions);
           }}
         />
       )}
@@ -160,10 +157,10 @@ export default function ColumnSelector({
           />
 
           <AskAIButton
-            suggestions={suggestions}
-            columnsWereSuggested={columnsWereSuggested}
-            setSelectedColumns={setSelectedColumns}
-            setIsPopUpOpen={setIsPopUpOpen}
+            hasRecommendations={recommendedColumns.length > 0}
+            isLoading={status === 'loading'}
+            onAskAI={() => setIsPopUpOpen(true)}
+            onSelectRecommended={() => setSelectedColumns(recommendedColumns)}
           />
         </div>
 
@@ -173,15 +170,15 @@ export default function ColumnSelector({
         >
           <PaginationButton
             label="<-"
-            disabled={startAt <= 0}
-            onClick={() => setStartAt(startAt - 6)}
+            disabled={safeStartAt <= 0}
+            onClick={() => setStartAt(safeStartAt - 6)}
           />
 
           <p>{`${currentPage} / ${maxPage}`}</p>
           <PaginationButton
             label="->"
-            disabled={startAt + 6 >= columns.length}
-            onClick={() => setStartAt(startAt + 6)}
+            disabled={safeStartAt + 6 >= columns.length}
+            onClick={() => setStartAt(safeStartAt + 6)}
           />
         </div>
       </div>
@@ -192,10 +189,7 @@ export default function ColumnSelector({
             key={column.name}
             column={column}
             selected={selectedColumns.includes(column.name)}
-            suggested={
-              suggestions.find((s) => s.column_name === column.name)
-                ?.should_anonymize ?? false
-            }
+            suggested={recommendedColumnSet.has(column.name)}
             onClick={() => {
               setSelectedColumns((prev) =>
                 prev.includes(column.name)
