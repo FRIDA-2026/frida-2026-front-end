@@ -187,9 +187,11 @@ test.describe('Ask AI column suggestions', () => {
     });
 
     const editor = page.getByRole('dialog', { name: 'Column Description' });
-    const description = editor
-      .getByRole('textbox', { name: 'Description', exact: true })
-      .first();
+    expect(await editor.evaluate((el) => el.closest('form'))).toBeNull();
+    const description = editor.getByRole('textbox', {
+      name: 'Description for name',
+      exact: true,
+    });
     await description.fill('Full name');
 
     const editorConfirm = editor.getByRole('button', {
@@ -261,13 +263,12 @@ test.describe('Ask AI column suggestions', () => {
     });
 
     const editor = page.getByRole('dialog', { name: 'Column Description' });
-    const descriptions = editor.getByRole('textbox', {
-      name: 'Description',
-      exact: true,
-    });
-    await expect(descriptions).toHaveCount(2);
-    await descriptions.nth(0).fill('Full name');
-    await descriptions.nth(1).fill('Age in years');
+    await editor
+      .getByRole('textbox', { name: 'Description for name', exact: true })
+      .fill('Full name');
+    await editor
+      .getByRole('textbox', { name: 'Description for age', exact: true })
+      .fill('Age in years');
 
     const requestPromise = page.waitForRequest(isColumnSuggestionsRequest);
     const responsePromise = page.waitForResponse((response) =>
@@ -335,12 +336,12 @@ test.describe('Ask AI column suggestions', () => {
     });
 
     const editor = page.getByRole('dialog', { name: 'Column Description' });
-    const descriptions = editor.getByRole('textbox', {
-      name: 'Description',
-      exact: true,
-    });
-    await descriptions.nth(0).fill('Full name');
-    await descriptions.nth(1).fill('Age in years');
+    await editor
+      .getByRole('textbox', { name: 'Description for name', exact: true })
+      .fill('Full name');
+    await editor
+      .getByRole('textbox', { name: 'Description for age', exact: true })
+      .fill('Age in years');
 
     await Promise.all([
       page.waitForResponse((response) =>
@@ -386,12 +387,12 @@ test.describe('Ask AI column suggestions', () => {
     await page.getByRole('button', { name: 'Ask AI', exact: true }).click();
     await expect(editor).toBeVisible();
 
-    const descriptions = editor.getByRole('textbox', {
-      name: 'Description',
-      exact: true,
-    });
-    await descriptions.nth(0).fill('Full name');
-    await descriptions.nth(1).fill('Age in years');
+    await editor
+      .getByRole('textbox', { name: 'Description for name', exact: true })
+      .fill('Full name');
+    await editor
+      .getByRole('textbox', { name: 'Description for age', exact: true })
+      .fill('Age in years');
 
     await Promise.all([
       page.waitForResponse((response) =>

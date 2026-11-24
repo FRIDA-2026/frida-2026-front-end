@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 import { PaginationButton } from '@/components/ui/buttons/PaginationButton';
 
@@ -84,8 +85,8 @@ function ColumnDescriptionPopUpItem({
         </div>
       </div>
       <FormTextarea
-        name="description"
-        label="Description"
+        name={`description-${column.name.trim().replace(/\s+/g, '_')}`}
+        label={`Description for ${column.name}`}
         value={value}
         placeholder="Briefly describe the column's contents."
         onChange={handleChange}
@@ -202,7 +203,11 @@ export default function ColumnDescriptionPopUp({
     }
   }
 
-  return (
+  if (typeof document === 'undefined') {
+    return null;
+  }
+
+  return createPortal(
     <>
       <dialog
         ref={editorDialogRef}
@@ -300,6 +305,7 @@ export default function ColumnDescriptionPopUp({
         dialogRef={confirmationDialogRef}
         action={() => action(columnDescriptions)}
       />
-    </>
+    </>,
+    document.body,
   );
 }
