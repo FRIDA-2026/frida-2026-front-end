@@ -140,15 +140,16 @@ export default function ColumnSelector({
       className="border border-border p-5 shadow-sm 
       rounded-md flex flex-col gap-6"
     >
-      <ColumnDescriptionPopUp
-        columns={columns}
-        isOpen={isPopUpOpen}
-        closeAction={() => setIsPopUpOpen(false)}
-        action={(columnDescriptions) => {
-          setIsPopUpOpen(false);
-          getSuggestions(columnDescriptions);
-        }}
-      />
+      {isPopUpOpen && (
+        <ColumnDescriptionPopUp
+          columns={columns}
+          closeAction={() => setIsPopUpOpen(false)}
+          action={(columnDescriptions) => {
+            setIsPopUpOpen(false);
+            getSuggestions(columnDescriptions);
+          }}
+        />
+      )}
 
       <div className="flex items-center">
         <div className="flex gap-2">

@@ -150,13 +150,11 @@ function ColumnsNotDescribedConfirmationPopUp({
 export default function ColumnDescriptionPopUp({
   columns,
   closeAction,
-  isOpen,
   action,
 }: {
   columns: ColumnStatResponse[];
   closeAction: () => void;
   action: (columnDescriptions: ColumnDescription[]) => void;
-  isOpen: boolean;
 }) {
   const [startAt, setStartAt] = useState(0);
 
@@ -172,7 +170,6 @@ export default function ColumnDescriptionPopUp({
     columns.length - columnDescriptions.length;
 
   const confirmationDialogRef = useRef<HTMLDialogElement>(null);
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
@@ -194,8 +191,8 @@ export default function ColumnDescriptionPopUp({
             </p>
           </div>
 
-          <Button variant="ghost" aria-label="close">
-            <X onClick={closeAction} className="hover:cursor-pointer ml-auto" />
+          <Button variant="ghost" aria-label="close" onClick={closeAction}>
+            <X className="hover:cursor-pointer ml-auto" />
           </Button>
         </div>
 
