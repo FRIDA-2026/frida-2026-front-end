@@ -2,6 +2,7 @@ import { Dispatch, SetStateAction, useState } from 'react';
 import { Sparkle } from 'lucide-react';
 import ColumnSelectorItem from './ColumnSelectorItem';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
+import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { handleGetSuggestedColumns } from '@/actions/datasets/handleGetSuggestedColumns';
@@ -147,8 +148,11 @@ export default function ColumnSelector({
   const [isPopUpOpen, setIsPopUpOpen] = useState<boolean>(false);
 
   const toast = useToast();
-  async function getSuggestions() {
-    const state = await handleGetSuggestedColumns(datasetId);
+  async function getSuggestions(columnDescriptions: ColumnDescription[]) {
+    const state = await handleGetSuggestedColumns(
+      datasetId,
+      columnDescriptions,
+    );
     if (state.type === 'success') {
       setSuggestions(state.content);
       setColumnsWereSuggested(true);
@@ -166,9 +170,9 @@ export default function ColumnSelector({
         columns={columns}
         isOpen={isPopUpOpen}
         closeAction={() => setIsPopUpOpen(false)}
-        action={() => {
+        action={(columnDescriptions) => {
           setIsPopUpOpen(false);
-          getSuggestions();
+          getSuggestions(columnDescriptions);
         }}
       />
 

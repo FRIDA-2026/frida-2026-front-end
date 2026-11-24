@@ -7,16 +7,19 @@ import {
   UNAUTHENTICATED_MESSAGE,
   UNEXPECTED_ERROR_MESSAGE,
 } from '@/lib/http/messages';
+import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 
 export async function getSuggestedColumnsRequest(
   datasetId: string,
+  columns: ColumnDescription[],
 ): Promise<ColumnSuggestion[]> {
   try {
     return await apiServerFetch<ColumnSuggestion[]>(
       `/api/v1/datasets/${datasetId}/column-suggestions`,
       {
-        method: 'GET',
+        method: 'POST',
+        body: JSON.stringify({ columns }),
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       },

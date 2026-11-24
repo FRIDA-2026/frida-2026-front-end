@@ -155,7 +155,7 @@ export default function ColumnDescriptionPopUp({
 }: {
   columns: ColumnStatResponse[];
   closeAction: () => void;
-  action: () => void;
+  action: (columnDescriptions: ColumnDescription[]) => void;
   isOpen: boolean;
 }) {
   const [startAt, setStartAt] = useState(0);
@@ -181,7 +181,7 @@ export default function ColumnDescriptionPopUp({
       <ColumnsNotDescribedConfirmationPopUp
         columnsWithMissingDescriptions={columnsWithMissingDescriptions}
         dialogRef={confirmationDialogRef}
-        action={action}
+        action={() => action(columnDescriptions)}
       />
 
       <FormSection className="animate-fade-up">
@@ -217,7 +217,7 @@ export default function ColumnDescriptionPopUp({
             type="button"
             onClick={(event) => {
               if (columnsWithMissingDescriptions === 0) {
-                action();
+                action(columnDescriptions);
                 return;
               }
 
