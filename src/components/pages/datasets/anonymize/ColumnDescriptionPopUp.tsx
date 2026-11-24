@@ -194,7 +194,9 @@ export default function ColumnDescriptionPopUp({
             </p>
           </div>
 
-          <X onClick={closeAction} className="hover:cursor-pointer ml-auto" />
+          <Button variant="ghost" aria-label="close">
+            <X onClick={closeAction} className="hover:cursor-pointer ml-auto" />
+          </Button>
         </div>
 
         <div className="h-128 flex flex-col gap-5 p-2 overflow-y-scroll">
