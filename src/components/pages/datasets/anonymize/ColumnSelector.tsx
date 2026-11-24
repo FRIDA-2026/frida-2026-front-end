@@ -7,6 +7,7 @@ import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import { handleGetSuggestedColumns } from '@/actions/datasets/handleGetSuggestedColumns';
 import ColumnDescriptionPopUp from './ColumnDescriptionPopUp';
+import { PaginationButton } from '@/components/ui/buttons/PaginationButton';
 
 interface ColumnSelectorProps {
   datasetId: string;
@@ -98,33 +99,6 @@ function AskAIButton({
     >
       {columnsWereSuggested ? 'Select All Recommended' : 'Ask AI'}
       <Sparkle className="size-4 fill-blue-400 text-blue-400" />
-    </button>
-  );
-}
-
-export function PaginationButton({
-  label,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      className="size-8 shrink-0 inline-flex items-center
-      justify-center border border-border bg-card text-sm
-      font-medium rounded-lg cursor-pointer transition-all
-      duration-200 enabled:hover:bg-muted
-      disabled:bg-card
-      disabled:text-muted-foreground/20
-      disabled:cursor-not-allowed"
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {label}
     </button>
   );
 }

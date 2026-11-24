@@ -13,8 +13,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { PaginationButton } from './ColumnSelector';
 import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
+import { PaginationButton } from '@/components/ui/buttons/PaginationButton';
 
 function ColumnDescriptionPopUpItem({
   column,
