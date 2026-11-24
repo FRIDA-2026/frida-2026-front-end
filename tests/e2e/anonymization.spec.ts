@@ -149,11 +149,14 @@ async function mockUploadFlow(page: import('@playwright/test').Page) {
   });
 }
 
-function isAnonymizationAction(request: Request) {
+const COLUMN_SUGGESTIONS_ROUTE = '**/api/datasets/*/column-suggestions';
+
+function isColumnSuggestionsRequest(request: Request) {
   return (
     request.method() === 'POST' &&
-    request.headers()['next-action'] !== undefined &&
-    new URL(request.url()).pathname.endsWith('/anonymization')
+    /\/api\/datasets\/[^/]+\/column-suggestions$/.test(
+      new URL(request.url()).pathname,
+    )
   );
 }
 
@@ -171,7 +174,7 @@ test.describe('Ask AI column suggestions', () => {
     });
     await page.getByRole('button', { name: 'Ask AI' }).press('Enter');
     await expect(
-      page.getByText('Column Description', { exact: true }),
+      page.getByRole('dialog', { name: 'Column Description' }),
     ).toBeVisible();
   });
 
@@ -180,14 +183,16 @@ test.describe('Ask AI column suggestions', () => {
   }) => {
     const requests: Request[] = [];
     page.on('request', (request) => {
-      if (isAnonymizationAction(request)) requests.push(request);
+      if (isColumnSuggestionsRequest(request)) requests.push(request);
     });
-    const description = page
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    const description = editor
       .getByRole('textbox', { name: 'Description', exact: true })
       .first();
     await description.fill('Full name');
 
-    const editorConfirm = page.getByRole('button', {
+    const editorConfirm = editor.getByRole('button', {
       name: 'Confirm',
       exact: true,
     });
@@ -224,13 +229,39 @@ test.describe('Ask AI column suggestions', () => {
     await page.keyboard.press('Escape');
     await expect(warning).toBeHidden();
     await expect(editorConfirm).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeFocused();
     expect(requests).toHaveLength(0);
   });
 
-  test('requests suggestions directly when every column has a description', async ({
+  test('shows recommended tags and selects recommended columns after requesting suggestions', async ({
     page,
   }) => {
-    const descriptions = page.getByRole('textbox', {
+    let releaseResponse!: () => void;
+    const responseReleased = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    let capturedPayload: unknown = null;
+
+    await page.route(COLUMN_SUGGESTIONS_ROUTE, async (route) => {
+      capturedPayload = route.request().postDataJSON();
+      await responseReleased;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { column_name: 'name', should_anonymize: true },
+          { column_name: 'age', should_anonymize: false },
+        ]),
+      });
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    const descriptions = editor.getByRole('textbox', {
       name: 'Description',
       exact: true,
     });
@@ -238,18 +269,146 @@ test.describe('Ask AI column suggestions', () => {
     await descriptions.nth(0).fill('Full name');
     await descriptions.nth(1).fill('Age in years');
 
-    await Promise.all([
-      page.waitForResponse((response) =>
-        isAnonymizationAction(response.request()),
-      ),
-      page.getByRole('button', { name: 'Confirm', exact: true }).click(),
-    ]);
-    await expect(
-      page.getByText('Column Description', { exact: true }),
-    ).toBeHidden();
+    const requestPromise = page.waitForRequest(isColumnSuggestionsRequest);
+    const responsePromise = page.waitForResponse((response) =>
+      isColumnSuggestionsRequest(response.request()),
+    );
+
+    await editor.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(editor).toBeHidden();
     await expect(
       page.getByRole('dialog', { name: 'Proceed anyways?' }),
     ).toBeHidden();
+
+    await requestPromise;
+    const loadingTrigger = page.getByRole('button', { name: 'Asking AI...' });
+    await expect(loadingTrigger).toBeDisabled();
+    await expect(loadingTrigger).toHaveAttribute('aria-busy', 'true');
+
+    releaseResponse();
+    await responsePromise;
+
+    expect(capturedPayload).toEqual({
+      columns: [
+        { column_name: 'name', column_description: 'Full name' },
+        { column_name: 'age', column_description: 'Age in years' },
+      ],
+    });
+
+    const nameCard = page.locator('div.grid.grid-cols-3 button', {
+      hasText: 'name',
+    });
+    const ageCard = page.locator('div.grid.grid-cols-3 button', {
+      hasText: 'age',
+    });
+
+    await expect(
+      nameCard.getByText('recommended', { exact: true }),
+    ).toBeVisible();
+    await expect(ageCard.getByText('recommended', { exact: true })).toHaveCount(
+      0,
+    );
+
+    const selectRecommended = page.getByRole('button', {
+      name: 'Select All Recommended',
+    });
+    await expect(selectRecommended).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeHidden();
+
+    await selectRecommended.click();
+    await expect(nameCard).toHaveAttribute('aria-pressed', 'true');
+    await expect(ageCard).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Define Parameters')).toBeVisible();
+  });
+
+  test('shows an error toast and keeps the Ask AI trigger when suggestions fail', async ({
+    page,
+  }) => {
+    await page.route(COLUMN_SUGGESTIONS_ROUTE, async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Recommendation service unavailable' }),
+      });
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    const descriptions = editor.getByRole('textbox', {
+      name: 'Description',
+      exact: true,
+    });
+    await descriptions.nth(0).fill('Full name');
+    await descriptions.nth(1).fill('Age in years');
+
+    await Promise.all([
+      page.waitForResponse((response) =>
+        isColumnSuggestionsRequest(response.request()),
+      ),
+      editor.getByRole('button', { name: 'Confirm', exact: true }).click(),
+    ]);
+
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByText('Recommendation service unavailable'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Select All Recommended' }),
+    ).toBeHidden();
+    await expect(page.getByText('recommended', { exact: true })).toHaveCount(0);
+  });
+
+  test('keeps the Ask AI trigger and existing selection when no columns are recommended', async ({
+    page,
+  }) => {
+    await page.route(COLUMN_SUGGESTIONS_ROUTE, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([]),
+      });
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeHidden();
+
+    const ageCard = page.locator('div.grid.grid-cols-3 button', {
+      hasText: 'age',
+    });
+    await ageCard.click();
+    await expect(ageCard).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: 'Ask AI', exact: true }).click();
+    await expect(editor).toBeVisible();
+
+    const descriptions = editor.getByRole('textbox', {
+      name: 'Description',
+      exact: true,
+    });
+    await descriptions.nth(0).fill('Full name');
+    await descriptions.nth(1).fill('Age in years');
+
+    await Promise.all([
+      page.waitForResponse((response) =>
+        isColumnSuggestionsRequest(response.request()),
+      ),
+      editor.getByRole('button', { name: 'Confirm', exact: true }).click(),
+    ]);
+
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Select All Recommended' }),
+    ).toBeHidden();
+    await expect(page.getByText('recommended', { exact: true })).toHaveCount(0);
+    await expect(ageCard).toHaveAttribute('aria-pressed', 'true');
   });
 });
 

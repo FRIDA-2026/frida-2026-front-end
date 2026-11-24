@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { handleGetSuggestedColumns } from '@/actions/datasets/handleGetSuggestedColumns';
 import { useToast } from '@/components/ui/alerts/toastNotification/Toast';
 import type { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 import type { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
+import { getSuggestedColumnsRequest } from '@/services/dataset/getSuggestedColumnsService';
 
 export type ColumnSuggestionsStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -53,26 +53,17 @@ export function useDatasetColumnSuggestions(
       }));
 
       try {
-        const result = await handleGetSuggestedColumns(
+        const nextSuggestions = await getSuggestedColumnsRequest(
           datasetId,
           columnDescriptions,
         );
         if (requestIdRef.current !== requestId) return;
 
-        if (result.type === 'success') {
-          setState({
-            datasetId,
-            suggestions: result.content,
-            status: 'success',
-          });
-        } else {
-          setState((prev) => ({
-            datasetId,
-            suggestions: prev.datasetId === datasetId ? prev.suggestions : [],
-            status: 'error',
-          }));
-          toast.error(result.error);
-        }
+        setState({
+          datasetId,
+          suggestions: nextSuggestions,
+          status: 'success',
+        });
       } catch (error) {
         if (requestIdRef.current !== requestId) return;
 

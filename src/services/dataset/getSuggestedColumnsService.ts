@@ -1,6 +1,4 @@
-'use server';
-
-import { ApiError, apiServerFetch } from '@/lib/apiServerFetch';
+import { ApiError, apiClientFetch } from '@/lib/apiClientFetch';
 import { resolveApiErrorMessage } from '@/lib/http/errors';
 import {
   FORBIDDEN_MESSAGE,
@@ -15,13 +13,11 @@ export async function getSuggestedColumnsRequest(
   columns: ColumnDescription[],
 ): Promise<ColumnSuggestion[]> {
   try {
-    return await apiServerFetch<ColumnSuggestion[]>(
-      `/api/v1/datasets/${datasetId}/column-suggestions`,
+    return await apiClientFetch<ColumnSuggestion[]>(
+      `/api/datasets/${datasetId}/column-suggestions`,
       {
         method: 'POST',
         body: JSON.stringify({ columns }),
-        signal: AbortSignal.timeout(8000),
-        cache: 'no-store',
       },
     );
   } catch (e) {

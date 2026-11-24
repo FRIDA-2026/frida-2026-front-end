@@ -88,6 +88,7 @@ export default function ColumnSelectorItem({
   const item = (
     <button
       type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className={`flex border-2
       w-full rounded-md px-4 py-3 gap-5
