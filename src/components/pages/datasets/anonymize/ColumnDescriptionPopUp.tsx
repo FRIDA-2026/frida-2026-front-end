@@ -9,6 +9,7 @@ import {
   Dispatch,
   RefObject,
   SetStateAction,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -169,83 +170,136 @@ export default function ColumnDescriptionPopUp({
   const columnsWithMissingDescriptions =
     columns.length - columnDescriptions.length;
 
+  const titleId = useId();
+  const descriptionId = useId();
+  const editorDialogRef = useRef<HTMLDialogElement>(null);
   const confirmationDialogRef = useRef<HTMLDialogElement>(null);
+  const isMountedRef = useRef(false);
+
+  useEffect(() => {
+    const dialog = editorDialogRef.current;
+    if (!dialog) return;
+
+    isMountedRef.current = true;
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      isMountedRef.current = false;
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  function handleRequestClose() {
+    const dialog = editorDialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    } else {
+      closeAction();
+    }
+  }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/20 animate-in fade-in duration-300" />
+    <>
+      <dialog
+        ref={editorDialogRef}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        onClose={(event) => {
+          if (
+            !isMountedRef.current ||
+            event.target !== event.currentTarget ||
+            event.currentTarget.open
+          ) {
+            return;
+          }
+          closeAction();
+        }}
+        className="m-auto bg-transparent backdrop:bg-black/20"
+      >
+        <FormSection className="animate-fade-up">
+          <div className="flex pb-3 gap-10 border-b-2">
+            <div>
+              <p id={titleId} className="font-medium">
+                Column Description
+              </p>
+              <p id={descriptionId} className="text-sm text-muted-foreground">
+                Provide a brief description about the contents of the columns.
+                This step is OPTIONAL.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label="close"
+              onClick={handleRequestClose}
+            >
+              <X className="hover:cursor-pointer ml-auto" />
+            </Button>
+          </div>
+
+          <div className="h-128 flex flex-col gap-5 p-2 overflow-y-scroll">
+            {visibleColumns.map((column) => (
+              <ColumnDescriptionPopUpItem
+                key={column.name}
+                column={column}
+                value={
+                  columnDescriptions.find(
+                    (cd) => cd.column_name === column.name,
+                  )?.column_description ?? ''
+                }
+                setColumnDescriptions={setColumnDescriptions}
+              />
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <Button
+              className="w-full"
+              type="button"
+              onClick={(event) => {
+                if (columnsWithMissingDescriptions === 0) {
+                  action(columnDescriptions);
+                  return;
+                }
+
+                event.currentTarget.focus();
+                confirmationDialogRef.current?.showModal();
+              }}
+            >
+              Confirm
+            </Button>
+
+            <div
+              className="justify-center flex gap-3 items-center
+              text-muted-foreground text-sm"
+            >
+              <PaginationButton
+                label="<-"
+                disabled={startAt <= 0}
+                onClick={() => setStartAt(startAt - 3)}
+              />
+
+              <p>{`${currentPage} / ${maxPage}`}</p>
+              <PaginationButton
+                label="->"
+                disabled={startAt + 3 >= columns.length}
+                onClick={() => setStartAt(startAt + 3)}
+              />
+            </div>
+          </div>
+        </FormSection>
+      </dialog>
 
       <ColumnsNotDescribedConfirmationPopUp
         columnsWithMissingDescriptions={columnsWithMissingDescriptions}
         dialogRef={confirmationDialogRef}
         action={() => action(columnDescriptions)}
       />
-
-      <FormSection className="animate-fade-up">
-        <div className="flex pb-3 gap-10 border-b-2">
-          <div>
-            <p className="font-medium">Column Description</p>
-            <p className="text-sm text-muted-foreground">
-              Provide a brief description about the contents of the columns.
-              This step is OPTIONAL.
-            </p>
-          </div>
-
-          <Button variant="ghost" aria-label="close" onClick={closeAction}>
-            <X className="hover:cursor-pointer ml-auto" />
-          </Button>
-        </div>
-
-        <div className="h-128 flex flex-col gap-5 p-2 overflow-y-scroll">
-          {visibleColumns.map((column) => (
-            <ColumnDescriptionPopUpItem
-              key={column.name}
-              column={column}
-              value={
-                columnDescriptions.find((cd) => cd.column_name === column.name)
-                  ?.column_description ?? ''
-              }
-              setColumnDescriptions={setColumnDescriptions}
-            />
-          ))}
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <Button
-            className="w-full"
-            type="button"
-            onClick={(event) => {
-              if (columnsWithMissingDescriptions === 0) {
-                action(columnDescriptions);
-                return;
-              }
-
-              event.currentTarget.focus();
-              confirmationDialogRef.current?.showModal();
-            }}
-          >
-            Confirm
-          </Button>
-
-          <div
-            className="justify-center flex gap-3 items-center
-            text-muted-foreground text-sm"
-          >
-            <PaginationButton
-              label="<-"
-              disabled={startAt <= 0}
-              onClick={() => setStartAt(startAt - 3)}
-            />
-
-            <p>{`${currentPage} / ${maxPage}`}</p>
-            <PaginationButton
-              label="->"
-              disabled={startAt + 3 >= columns.length}
-              onClick={() => setStartAt(startAt + 3)}
-            />
-          </div>
-        </div>
-      </FormSection>
-    </div>
+    </>
   );
 }
