@@ -43,19 +43,15 @@ function ColumnDTypeTag({
   );
 }
 
-function ColumnSuggestedTag({ suggested }: { suggested: boolean }) {
-  if (suggested) {
-    return (
-      <div
-        className="rounded-full px-3 py-1 text-xs font-medium
-        text-white bg-linear-to-r from-blue-400 to-blue-800"
-      >
-        <p>recommended</p>
-      </div>
-    );
-  } else {
-    return <></>;
-  }
+function ColumnSuggestedTag() {
+  return (
+    <div
+      className="rounded-full px-3 py-1 text-xs font-medium
+      text-white bg-linear-to-r from-blue-400 to-blue-800"
+    >
+      <p>recommended</p>
+    </div>
+  );
 }
 
 export function ItemHeader({
@@ -71,7 +67,7 @@ export function ItemHeader({
   return (
     <div className="flex min-w-0 gap-2 flex-col lg:flex-row">
       <p className="font-bold truncate">{columnName}</p>
-      {suggested && <ColumnSuggestedTag suggested={suggested} />}
+      {suggested && <ColumnSuggestedTag />}
 
       <ColumnDTypeTag dataType={dataType} className="lg:ml-auto" />
     </div>
