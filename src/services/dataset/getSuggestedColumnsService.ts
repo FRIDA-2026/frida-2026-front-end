@@ -8,19 +8,17 @@ import {
 import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
 import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
 
-export async function getSuggestedColumnsRequest(
+export function getSuggestedColumnsRequest(
   datasetId: string,
   columns: ColumnDescription[],
 ): Promise<ColumnSuggestion[]> {
-  try {
-    return await apiClientFetch<ColumnSuggestion[]>(
-      `/api/datasets/${datasetId}/column-suggestions`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ columns }),
-      },
-    );
-  } catch (e) {
+  return apiClientFetch<ColumnSuggestion[]>(
+    `/api/datasets/${datasetId}/column-suggestions`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ columns }),
+    },
+  ).catch((e: unknown) => {
     if (e instanceof ApiError) {
       throw new Error(
         resolveApiErrorMessage(e, 'Failed to get column recommendations', {
@@ -31,5 +29,5 @@ export async function getSuggestedColumnsRequest(
     }
 
     throw e instanceof Error ? e : new Error(UNEXPECTED_ERROR_MESSAGE);
-  }
+  });
 }

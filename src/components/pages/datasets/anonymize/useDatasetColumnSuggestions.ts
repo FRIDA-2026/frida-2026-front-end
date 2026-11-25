@@ -44,7 +44,7 @@ export function useDatasetColumnSuggestions(
   }, [datasetId]);
 
   const request = useCallback(
-    async (columnDescriptions: ColumnDescription[]) => {
+    (columnDescriptions: ColumnDescription[]): Promise<void> => {
       const requestId = ++requestIdRef.current;
       setState((prev) => ({
         datasetId,
@@ -52,32 +52,30 @@ export function useDatasetColumnSuggestions(
         status: 'loading',
       }));
 
-      try {
-        const nextSuggestions = await getSuggestedColumnsRequest(
-          datasetId,
-          columnDescriptions,
-        );
-        if (requestIdRef.current !== requestId) return;
+      return getSuggestedColumnsRequest(datasetId, columnDescriptions)
+        .then((nextSuggestions) => {
+          if (requestIdRef.current !== requestId) return;
 
-        setState({
-          datasetId,
-          suggestions: nextSuggestions,
-          status: 'success',
+          setState({
+            datasetId,
+            suggestions: nextSuggestions,
+            status: 'success',
+          });
+        })
+        .catch((error: unknown) => {
+          if (requestIdRef.current !== requestId) return;
+
+          setState((prev) => ({
+            datasetId,
+            suggestions: prev.datasetId === datasetId ? prev.suggestions : [],
+            status: 'error',
+          }));
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : 'An unexpected error occurred. Please try again.',
+          );
         });
-      } catch (error) {
-        if (requestIdRef.current !== requestId) return;
-
-        setState((prev) => ({
-          datasetId,
-          suggestions: prev.datasetId === datasetId ? prev.suggestions : [],
-          status: 'error',
-        }));
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : 'An unexpected error occurred. Please try again.',
-        );
-      }
     },
     [datasetId, toast],
   );
