@@ -5,7 +5,7 @@ import {
 } from '@/components/ui/shadcn/tooltip';
 import { ColumnStatResponse } from '@/models/dataset/DatasetPreviewResponse';
 
-function MetadataRow({
+export function MetadataRow({
   metadata,
   value,
 }: {
@@ -21,7 +21,6 @@ function MetadataRow({
   );
 }
 
-// TODO: use css classes!
 function ColumnDTypeTag({
   dataType,
   className,
@@ -44,19 +43,33 @@ function ColumnDTypeTag({
   );
 }
 
-function ItemHeader({
+function ColumnSuggestedTag() {
+  return (
+    <div
+      className="rounded-full px-3 py-1 text-xs font-medium
+      text-white bg-linear-to-r from-blue-400 to-blue-800"
+    >
+      <p>recommended</p>
+    </div>
+  );
+}
+
+export function ItemHeader({
   columnName,
   dataType,
+  suggested,
 }: {
   selected: boolean;
   columnName: string;
   dataType: string;
+  suggested?: boolean;
 }) {
   return (
-    <div className="flex min-w-0">
-      <p className="font-bold max-w-[8ch] truncate">{columnName}</p>
+    <div className="flex min-w-0 gap-2 flex-col lg:flex-row">
+      <p className="font-bold truncate">{columnName}</p>
+      {suggested && <ColumnSuggestedTag />}
 
-      <ColumnDTypeTag dataType={dataType} className="ml-auto" />
+      <ColumnDTypeTag dataType={dataType} className="lg:ml-auto" />
     </div>
   );
 }
@@ -65,14 +78,17 @@ export default function ColumnSelectorItem({
   column,
   selected,
   onClick,
+  suggested,
 }: {
   selected: boolean;
   onClick: () => void;
   column: ColumnStatResponse;
+  suggested?: boolean;
 }) {
   const item = (
     <button
       type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className={`flex border-2
       w-full rounded-md px-4 py-3 gap-5
@@ -85,6 +101,7 @@ export default function ColumnSelectorItem({
           selected={selected}
           columnName={column.name}
           dataType={column.dtype}
+          suggested={suggested}
         />
 
         <div className="flex flex-col gap-1">

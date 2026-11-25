@@ -1,0 +1,33 @@
+import { ApiError, apiClientFetch } from '@/lib/apiClientFetch';
+import { resolveApiErrorMessage } from '@/lib/http/errors';
+import {
+  FORBIDDEN_MESSAGE,
+  UNAUTHENTICATED_MESSAGE,
+  UNEXPECTED_ERROR_MESSAGE,
+} from '@/lib/http/messages';
+import { ColumnDescription } from '@/models/anonymization/ColumnDescription';
+import { ColumnSuggestion } from '@/models/anonymization/ColumnSuggestion';
+
+export function getSuggestedColumnsRequest(
+  datasetId: string,
+  columns: ColumnDescription[],
+): Promise<ColumnSuggestion[]> {
+  return apiClientFetch<ColumnSuggestion[]>(
+    `/api/datasets/${datasetId}/column-suggestions`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ columns }),
+    },
+  ).catch((e: unknown) => {
+    if (e instanceof ApiError) {
+      throw new Error(
+        resolveApiErrorMessage(e, 'Failed to get column recommendations', {
+          byKind: { auth: UNAUTHENTICATED_MESSAGE },
+          byStatus: { 403: FORBIDDEN_MESSAGE },
+        }),
+      );
+    }
+
+    throw e instanceof Error ? e : new Error(UNEXPECTED_ERROR_MESSAGE);
+  });
+}

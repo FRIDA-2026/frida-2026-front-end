@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Request } from '@playwright/test';
 
 const smallCsv = Buffer.from(
   [
@@ -148,6 +148,270 @@ async function mockUploadFlow(page: import('@playwright/test').Page) {
     });
   });
 }
+
+const COLUMN_SUGGESTIONS_ROUTE = '**/api/datasets/*/column-suggestions';
+
+function isColumnSuggestionsRequest(request: Request) {
+  return (
+    request.method() === 'POST' &&
+    /\/api\/datasets\/[^/]+\/column-suggestions$/.test(
+      new URL(request.url()).pathname,
+    )
+  );
+}
+
+test.describe('Ask AI column suggestions', () => {
+  test.beforeEach(async ({ page }) => {
+    const tag = await createDataset(page);
+    await mockUploadFlow(page);
+
+    await page.goto(`/datasets?view=mine&search=${tag}`);
+    await page.getByRole('link', { name: /Upload dataset for/ }).click();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'test.csv',
+      mimeType: 'text/csv',
+      buffer: smallCsv,
+    });
+    await page.getByRole('button', { name: 'Ask AI' }).press('Enter');
+    await expect(
+      page.getByRole('dialog', { name: 'Column Description' }),
+    ).toBeVisible();
+  });
+
+  test('keeps keyboard focus off background controls and returns to the editor on cancel', async ({
+    page,
+  }) => {
+    const requests: Request[] = [];
+    page.on('request', (request) => {
+      if (isColumnSuggestionsRequest(request)) requests.push(request);
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    expect(await editor.evaluate((el) => el.closest('form'))).toBeNull();
+    const description = editor.getByRole('textbox', {
+      name: 'Description for name',
+      exact: true,
+    });
+    await description.fill('Full name');
+
+    const editorConfirm = editor.getByRole('button', {
+      name: 'Confirm',
+      exact: true,
+    });
+    await editorConfirm.press('Enter');
+
+    const warning = page.getByRole('dialog', { name: 'Proceed anyways?' });
+    const cancel = warning.getByRole('button', { name: 'Cancel' });
+    await expect(warning).toHaveAccessibleDescription(
+      'There is still 1 column with missing description.',
+    );
+    await expect(cancel).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(
+      warning.getByRole('button', { name: 'Confirm' }),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    // Chromium may move focus to browser chrome, which leaves body active.
+    expect(
+      await warning.evaluate(
+        (dialog) =>
+          dialog.contains(document.activeElement) ||
+          document.activeElement === document.body,
+      ),
+    ).toBe(true);
+
+    await cancel.press('Enter');
+    await expect(warning).toBeHidden();
+    await expect(editorConfirm).toBeFocused();
+    await expect(description).toHaveValue('Full name');
+
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(warning).toBeHidden();
+    await expect(editorConfirm).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeFocused();
+    expect(requests).toHaveLength(0);
+  });
+
+  test('shows recommended tags and selects recommended columns after requesting suggestions', async ({
+    page,
+  }) => {
+    let releaseResponse!: () => void;
+    const responseReleased = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    let capturedPayload: unknown = null;
+
+    await page.route(COLUMN_SUGGESTIONS_ROUTE, async (route) => {
+      capturedPayload = route.request().postDataJSON();
+      await responseReleased;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { column_name: 'name', should_anonymize: true },
+          { column_name: 'age', should_anonymize: false },
+        ]),
+      });
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    await editor
+      .getByRole('textbox', { name: 'Description for name', exact: true })
+      .fill('Full name');
+    await editor
+      .getByRole('textbox', { name: 'Description for age', exact: true })
+      .fill('Age in years');
+
+    const requestPromise = page.waitForRequest(isColumnSuggestionsRequest);
+    const responsePromise = page.waitForResponse((response) =>
+      isColumnSuggestionsRequest(response.request()),
+    );
+
+    await editor.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByRole('dialog', { name: 'Proceed anyways?' }),
+    ).toBeHidden();
+
+    await requestPromise;
+    const loadingTrigger = page.getByRole('button', { name: 'Asking AI...' });
+    await expect(loadingTrigger).toBeDisabled();
+    await expect(loadingTrigger).toHaveAttribute('aria-busy', 'true');
+
+    releaseResponse();
+    await responsePromise;
+
+    expect(capturedPayload).toEqual({
+      columns: [
+        { column_name: 'name', column_description: 'Full name' },
+        { column_name: 'age', column_description: 'Age in years' },
+      ],
+    });
+
+    const nameCard = page.locator('div.grid.grid-cols-3 button', {
+      hasText: 'name',
+    });
+    const ageCard = page.locator('div.grid.grid-cols-3 button', {
+      hasText: 'age',
+    });
+
+    await expect(
+      nameCard.getByText('recommended', { exact: true }),
+    ).toBeVisible();
+    await expect(ageCard.getByText('recommended', { exact: true })).toHaveCount(
+      0,
+    );
+
+    const selectRecommended = page.getByRole('button', {
+      name: 'Select All Recommended',
+    });
+    await expect(selectRecommended).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeHidden();
+
+    await selectRecommended.click();
+    await expect(nameCard).toHaveAttribute('aria-pressed', 'true');
+    await expect(ageCard).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Define Parameters')).toBeVisible();
+  });
+
+  test('shows an error toast and keeps the Ask AI trigger when suggestions fail', async ({
+    page,
+  }) => {
+    await page.route(COLUMN_SUGGESTIONS_ROUTE, async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Recommendation service unavailable' }),
+      });
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    await editor
+      .getByRole('textbox', { name: 'Description for name', exact: true })
+      .fill('Full name');
+    await editor
+      .getByRole('textbox', { name: 'Description for age', exact: true })
+      .fill('Age in years');
+
+    await Promise.all([
+      page.waitForResponse((response) =>
+        isColumnSuggestionsRequest(response.request()),
+      ),
+      editor.getByRole('button', { name: 'Confirm', exact: true }).click(),
+    ]);
+
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByText('Recommendation service unavailable'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Select All Recommended' }),
+    ).toBeHidden();
+    await expect(page.getByText('recommended', { exact: true })).toHaveCount(0);
+  });
+
+  test('keeps the Ask AI trigger and existing selection when no columns are recommended', async ({
+    page,
+  }) => {
+    await page.route(COLUMN_SUGGESTIONS_ROUTE, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([]),
+      });
+    });
+
+    const editor = page.getByRole('dialog', { name: 'Column Description' });
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeHidden();
+
+    const ageCard = page.locator('div.grid.grid-cols-3 button', {
+      hasText: 'age',
+    });
+    await ageCard.click();
+    await expect(ageCard).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: 'Ask AI', exact: true }).click();
+    await expect(editor).toBeVisible();
+
+    await editor
+      .getByRole('textbox', { name: 'Description for name', exact: true })
+      .fill('Full name');
+    await editor
+      .getByRole('textbox', { name: 'Description for age', exact: true })
+      .fill('Age in years');
+
+    await Promise.all([
+      page.waitForResponse((response) =>
+        isColumnSuggestionsRequest(response.request()),
+      ),
+      editor.getByRole('button', { name: 'Confirm', exact: true }).click(),
+    ]);
+
+    await expect(editor).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Ask AI', exact: true }),
+    ).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Select All Recommended' }),
+    ).toBeHidden();
+    await expect(page.getByText('recommended', { exact: true })).toHaveCount(0);
+    await expect(ageCard).toHaveAttribute('aria-pressed', 'true');
+  });
+});
 
 // ── Sprint 4: Algorithm listing ──────────────────────────────────────
 

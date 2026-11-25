@@ -383,6 +383,7 @@ export default function AnonymizationForm({
                     </p>
                   </div>
                   <ColumnSelector
+                    datasetId={initialDatasetId}
                     columns={columns}
                     selectedColumns={selectedColumns}
                     setSelectedColumns={setSelectedColumns}
