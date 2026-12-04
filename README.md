@@ -43,4 +43,6 @@ Open `http://localhost:3000` — seeded users:
 
 Copyright 2026 Universidade Estadual do Ceará (UECE).
 
-Source code is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
+Source code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): free for research, teaching and other noncommercial use. See [NOTICE](NOTICE).
+
+Commercial use requires a separate license from UECE.
