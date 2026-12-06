@@ -88,7 +88,7 @@ export function POST(
             {
               method: 'POST',
               body: JSON.stringify({ columns }),
-              signal: AbortSignal.timeout(8000),
+              signal: AbortSignal.timeout(310000),
               cache: 'no-store',
             },
           ).then((suggestions) => NextResponse.json(suggestions));
